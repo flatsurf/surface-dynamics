@@ -786,6 +786,9 @@ cdef class Origami_dense_pyx:
         r"""
         Return the list of widths and heights of cylinder.
 
+        A torus has a single cylinder, which is not bounded by any
+        singularity.
+
         EXAMPLES::
 
             sage: from surface_dynamics.all import Origami
@@ -797,11 +800,45 @@ cdef class Origami_dense_pyx:
             [(1, 2), (2, 1)]
             sage: Origami('(1,2)(3,4)', '(1,3,5,6)(2,4)').widths_and_heights()
             [(1, 2), (2, 2)]
+            sage: Origami('(1,2)', '(1,2)').widths_and_heights()
+            [(2, 1)]
+            sage: Origami('(1,2,3)(4,5,6)', '(1,4)(2,5)(3,6)').widths_and_heights()
+            [(3, 2)]
+
+        TESTS::
+
+            sage: Origami('(1)', '(1)').widths_and_heights()
+            [(1, 1)]
+            sage: Origami('(1)(2)(3)', '(1,2,3)').widths_and_heights()
+            [(1, 3)]
+            sage: Origami('(1,2,3,4)', '(1,2,3,4)').widths_and_heights()
+            [(4, 1)]
+            sage: Origami('(1,2)(3,4)', '(1,3)(2,4)').widths_and_heights()
+            [(2, 2)]
+            sage: Origami('(1,2,3)(4,5,6)', '(1,5,3,4,2,6)').widths_and_heights()
+            [(3, 2)]
+            sage: from surface_dynamics import origamis
+            sage: origamis.CyclicCover([1,1,1,1], 2).widths_and_heights()
+            [(2, 2)]
+            sage: Origami('(1,2)(3)', '(1)(2,3)').widths_and_heights()
+            [(2, 1), (1, 1)]
+
+        A disconnected origami with a torus component has no such list::
+
+            sage: Origami('(1,2)', '(3,4)').widths_and_heights()
+            Traceback (most recent call last):
+            ...
+            ValueError: widths_and_heights is not defined on a disconnected origami with a torus component
+            sage: Origami('(1,2)(3,4,5)', '(1,2)(3,5)').widths_and_heights()
+            Traceback (most recent call last):
+            ...
+            ValueError: widths_and_heights is not defined on a disconnected origami with a torus component
         """
         cdef int * r = self._r
         cdef int * u = self._u
         cdef int * seen = <int *> malloc(self._n * sizeof(int))
         cdef int w, h, i
+        cdef int area = 0
         cdef list wh = []
 
         # Compute the set of squares that are on a top of a cylinder.
@@ -825,9 +862,34 @@ cdef class Origami_dense_pyx:
                 i = u[i]
                 h += 1
             wh[j] = (smallInteger(w), smallInteger(h))
+            area += w * h
 
+        if area == self._n:
+            free(seen)
+            return wh
+
+        if wh:
+            free(seen)
+            raise ValueError("widths_and_heights is not defined on a disconnected origami with a torus component")
+
+        # No singularity: a connected torus is a single cylinder, the
+        # r-cycle of the square 0 closed up by u.
+        memset(seen, 0, self._n*sizeof(int))
+        w = 0
+        i = 0
+        while seen[i] == 0:
+            seen[i] = 1
+            i = r[i]
+            w += 1
+        h = 1
+        i = u[0]
+        while seen[i] == 0:
+            i = u[i]
+            h += 1
         free(seen)
-        return wh
+        if w * h != self._n:
+            raise ValueError("widths_and_heights is not defined on a disconnected origami with a torus component")
+        return [(smallInteger(w), smallInteger(h))]
 
     def period_generators(self):
         r"""
@@ -3540,6 +3602,12 @@ cdef class Origami_dense_pyx:
             sage: o = Origami('(1,2)(3,4)', '(2,3)')
             sage: o.sum_of_lyapunov_exponents()
             3/2
+
+        On a torus the sum is 1::
+
+            sage: o = Origami('(1,2)', '(1,2)')
+            sage: o.sum_of_lyapunov_exponents()
+            1
 
         TESTS:
 
