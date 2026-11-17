@@ -43,6 +43,7 @@ from sage.rings.integer import GCD_list
 
 from libc.stdlib cimport calloc, malloc, free
 from libc.string cimport memset, memcpy
+from libc.stdint cimport uint64_t
 
 from sage.groups.perm_gps.permgroup import PermutationGroupElement
 try:
@@ -69,11 +70,13 @@ cdef extern from "lyapunov_exponents.h":
     ctypedef struct origami_data
     origami_data * new_origami_data(size_t degree, size_t nb_vectors, int *pa, int *pb)
     void free_origami_data(origami_data *o)
+    void seed_origami_data(origami_data *o, uint64_t seed, uint64_t experiment)
     void lyapunov_exponents(origami_data *o, size_t nb_iterations, double *theta)
 
     ctypedef struct origami_with_involution_data
     origami_with_involution_data * new_origami_with_involution_data(size_t degree, size_t nb_vectors_p, size_t nb_vectors_m, int *pa, int *pb, int *s)
     void free_origami_with_involution_data(origami_with_involution_data *o)
+    void seed_origami_with_involution_data(origami_with_involution_data *o, uint64_t seed, uint64_t experiment)
     void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t NB_ITERATIONS, double * ttheta)
 
 
@@ -1879,6 +1882,10 @@ cdef class Origami_dense_pyx:
         - ``only_mean`` - boolean (default: ``True``) - if ``True``, return the
           list of mean exponents, otherwise return a list of lists.
 
+        - ``seed`` - an integer between 0 and `2^{64} - 1`, or ``None``
+          (default) to draw one from the random state of Sage; the same seed
+          gives the same output
+
         - ``nb_vectors`` - integer (default: genus-1) - the number of vectors to
           consider
 
@@ -1908,6 +1915,21 @@ cdef class Origami_dense_pyx:
              [0.8000, 0.4000])
             sage: print(len(lexp[0]), len(lexp[1]))
             2 2
+
+        The same seed gives the same output::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: a = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=3)
+            sage: b = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=3)
+            sage: a == b
+            True
+
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: a = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10, seed=3)
+            sage: b = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10, seed=3)
+            sage: a == b
+            True
 
         TESTS:
 
@@ -1945,7 +1967,8 @@ cdef class Origami_dense_pyx:
             ...
             RuntimeError: all 4 experiments gave a non-finite value
         """
-        # TODO: use the seed to init.
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64
+        seed = _seed_to_uint64(seed)
 
         if involution is None:
             if nb_vectors is None:
@@ -1957,7 +1980,8 @@ cdef class Origami_dense_pyx:
 
             return self.pyx_lyapunov_exponents_approx(nb_iterations,
                                                       nb_experiments,
-                                                      nb_vectors, only_mean)
+                                                      nb_vectors, only_mean,
+                                                      seed)
 
         else:
             if involution is True:
@@ -1991,19 +2015,22 @@ cdef class Origami_dense_pyx:
                     involution,
                     nb_iterations, nb_experiments,
                     nb_vectors_p, nb_vectors_m,
-                    only_mean)
+                    only_mean, seed)
 
     cdef pyx_lyapunov_exponents_approx_with_involution(self, involution,
                                                        nb_iterations,
                                                        nb_experiments,
                                                        nb_vectors_p,
                                                        nb_vectors_m,
-                                                       only_mean):
+                                                       only_mean,
+                                                       seed):
         cdef origami_with_involution_data * o = NULL
         cdef double * theta = NULL
         cdef int * s = NULL
         cdef int i
         cdef size_t j, n, n_p, n_m
+        cdef uint64_t seed_c = seed
+        cdef Py_ssize_t e
         cdef size_t nb_iterations_c = nb_iterations
         cdef Py_ssize_t nb_failed = 0
         cdef bint failed
@@ -2029,24 +2056,29 @@ cdef class Origami_dense_pyx:
             for i in range(self.nb_squares()):
                 s[i] = involution[i]
 
-            o = new_origami_with_involution_data(
-                self.nb_squares(),  # degree
-                n_p,                # nb_vectors_p
-                n_m,                # nb_vectors_m
-                self._r,            # r
-                self._u,            # u
-                s)                  # involution
-            if o == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
             # TODO: use Gauss measure for the random angles and not simply Lebesgue
             # would be better to feed the function with the angles
             from sage.rings.real_mpfr import RealField
             R = RealField()
-            for _ in range(nb_experiments):
+            for e in range(nb_experiments):
+                # the induction permutes the origami: each experiment
+                # starts from a fresh structure, so that it depends on its
+                # stream only
+                o = new_origami_with_involution_data(
+                    self.nb_squares(),  # degree
+                    n_p,                # nb_vectors_p
+                    n_m,                # nb_vectors_m
+                    self._r,            # r
+                    self._u,            # u
+                    s)                  # involution
+                if o == NULL:
+                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+                seed_origami_with_involution_data(o, seed_c, e)
                 sig_on()
                 lyapunov_exponents_with_involution(o, nb_iterations_c, theta)
                 sig_off()
+                free_origami_with_involution_data(o)
+                o = NULL
                 failed = False
                 for j in range(n+1):
                     if isnan(theta[j]) or isinf(theta[j]):
@@ -2077,9 +2109,11 @@ cdef class Origami_dense_pyx:
 
     cdef pyx_lyapunov_exponents_approx(self,
                                        nb_iterations, nb_experiments,
-                                       nb_vectors, only_mean):
+                                       nb_vectors, only_mean, seed):
         cdef origami_data * o = NULL
         cdef double * theta = NULL
+        cdef uint64_t seed_c = seed
+        cdef Py_ssize_t e
         cdef size_t i, n
         cdef size_t nb_iterations_c = nb_iterations
         cdef Py_ssize_t nb_failed = 0
@@ -2095,20 +2129,25 @@ cdef class Origami_dense_pyx:
             if theta == NULL:
                 raise MemoryError("allocation failure in the computation of Lyapunov exponents")
 
-            o = new_origami_data(
-                    self.nb_squares(),
-                    n,
-                    self._r,
-                    self._u)
-            if o == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
             from sage.rings.real_mpfr import RealField
             R = RealField()
-            for _ in range(nb_experiments):
+            for e in range(nb_experiments):
+                # the induction permutes the origami: each experiment
+                # starts from a fresh structure, so that it depends on its
+                # stream only
+                o = new_origami_data(
+                        self.nb_squares(),
+                        n,
+                        self._r,
+                        self._u)
+                if o == NULL:
+                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+                seed_origami_data(o, seed_c, e)
                 sig_on()
                 lyapunov_exponents(o, nb_iterations_c, theta)
                 sig_off()
+                free_origami_data(o)
+                o = NULL
                 failed = False
                 for i in range(n+1):
                     if isnan(theta[i]) or isinf(theta[i]):
@@ -2120,7 +2159,8 @@ cdef class Origami_dense_pyx:
                     for i in range(n):
                         res[i].append(R(theta[i+1] / (2*theta[0])))
         finally:
-            free_origami_data(o)
+            if o != NULL:
+                free_origami_data(o)
             free(theta)
 
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments

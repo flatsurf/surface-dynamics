@@ -41,7 +41,6 @@ extensions = [
             "surface_dynamics/interval_exchanges/generalized_permutation.c",
             "surface_dynamics/interval_exchanges/lin_alg.c",
             "surface_dynamics/interval_exchanges/quad_cover.c",
-            "surface_dynamics/interval_exchanges/random.c",
             "surface_dynamics/interval_exchanges/permutation.c",
         ],
         include_dirs=[numpy.get_include()],

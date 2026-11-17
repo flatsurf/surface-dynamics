@@ -15,10 +15,19 @@ cimport numpy as np
 from builtins import range
 
 from libc.stdlib cimport malloc, free
+from libc.string cimport memcpy
+from libc.stdint cimport uint64_t
 from cysignals.signals cimport sig_on, sig_off
 import warnings
 from math import isnan, isinf
 from operator import index
+
+cdef extern from "lyapunov_random.h":
+    ctypedef struct lyapunov_rng:
+        pass
+
+    void lyapunov_rng_seed(lyapunov_rng *r, uint64_t seed, uint64_t experiment)
+    uint64_t lyapunov_rng_next(lyapunov_rng *r)
 
 cdef extern from "lyapunov_exponents.h":
     ctypedef struct quad_cover:
@@ -37,8 +46,7 @@ cdef extern from "lyapunov_exponents.h":
     # initialisation/allocation/free
     generalized_permutation * new_generalized_permutation(int *perm, int *twin, int k, int n)
     quad_cover * new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree, size_t nb_vectors)
-    int set_random_lengths_quad_cover(quad_cover * qcc)
-    int set_random_vectors(quad_cover * qcc)
+    void seed_quad_cover(quad_cover * qcc, uint64_t seed, uint64_t experiment)
     int renormalize_length_quad_cover(quad_cover *qcc)
 
     # int check_generalized_permutation(generalized_permutation *p)
@@ -115,11 +123,89 @@ def _report_failed_experiments(nb_failed, nb_experiments):
         nb_failed, nb_experiments), RuntimeWarning, stacklevel=2)
 
 
+def _seed_to_uint64(seed):
+    r"""
+    Return the seed as an integer between 0 and `2^{64} - 1`.
+
+    INPUT:
+
+    - ``seed`` -- an integer between 0 and `2^{64} - 1`, or ``None`` to draw
+      64 bits from the random state of Sage
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64
+        sage: _seed_to_uint64(7)
+        7
+        sage: set_random_seed(42)
+        sage: _seed_to_uint64(None)
+        2448773346235960115
+
+    TESTS::
+
+        sage: _seed_to_uint64(2**64)
+        Traceback (most recent call last):
+        ...
+        ValueError: seed (=18446744073709551616) must be an integer between 0 and 2^64 - 1
+        sage: _seed_to_uint64(-1)
+        Traceback (most recent call last):
+        ...
+        ValueError: seed (=-1) must be an integer between 0 and 2^64 - 1
+        sage: _seed_to_uint64('a')
+        Traceback (most recent call last):
+        ...
+        ValueError: seed (=a) must be an integer between 0 and 2^64 - 1
+    """
+    if seed is None:
+        from sage.misc.randstate import current_randstate
+        return int(current_randstate().python_random().getrandbits(64))
+    try:
+        s = index(seed)
+    except TypeError:
+        s = -1
+    if not 0 <= s < (1 << 64):
+        raise ValueError("seed (={}) must be an integer between 0 and 2^64 - 1".format(seed))
+    return s
+
+
+def _random_stream(seed, experiment, n):
+    r"""
+    Return the first ``n`` outputs of the stream of an experiment.
+
+    INPUT:
+
+    - ``seed`` -- an integer between 0 and `2^{64} - 1`
+
+    - ``experiment`` -- an integer between 0 and `2^{64} - 1`
+
+    - ``n`` -- the number of outputs
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _random_stream
+        sage: _random_stream(42, 0, 3)
+        [12343323003495711280, 1641377365623878930, 16068605123119461831]
+        sage: _random_stream(42, 1, 3)
+        [1919976535055668815, 17546413030786267619, 15747774949844035586]
+        sage: _random_stream(0, 0, 3)
+        [9579327875526494010, 14425024493257680155, 12536166511277982743]
+        sage: _random_stream(2**64 - 1, 3, 3)
+        [16592266105517255574, 13341758161006036362, 18430938332127171179]
+    """
+    cdef lyapunov_rng r
+    cdef uint64_t seed_c = seed
+    cdef uint64_t experiment_c = experiment
+    cdef Py_ssize_t i
+    lyapunov_rng_seed(&r, seed_c, experiment_c)
+    return [lyapunov_rng_next(&r) for i in range(n)]
+
+
 def lyapunov_exponents_H_plus_cover(
         gp, k, twin, sigma,
         nb_experiments, nb_iterations,
         dimensions,
-        np.ndarray[np.float64_t, ndim=3] projections):
+        np.ndarray[np.float64_t, ndim=3] projections,
+        seed=None, first_experiment=0):
     r"""
     Compute the Lyapunov exponents of the H^+ part of the KZ-cocycle for covering locii.
 
@@ -147,12 +233,22 @@ def lyapunov_exponents_H_plus_cover(
       vectors are projected whatever their number, a single vector
       included
 
+    - ``seed`` -- an integer between 0 and `2^{64} - 1`, or ``None``
+      (default) to draw one from the random state of Sage; the same seed
+      gives the same output
+
+    - ``first_experiment`` -- a non-negative integer (default: 0); the
+      experiment number `i` runs on the random stream of index
+      ``first_experiment + i``, which must be less than `2^{64}`
+
     OUTPUT: a list of ``sum(dimensions) + 1`` lists, each with one value per
     experiment without a non-finite value: the speed of the geodesic first,
     then the exponents. An experiment with a NaN or an infinity is not run
     again and is left out; a ``RuntimeWarning`` gives their number, and a
     ``RuntimeError`` is raised when every experiment has one. Each
-    experiment starts from random lengths and random vectors.
+    experiment starts from the given permutation with random lengths and
+    random vectors drawn from its own stream, so that its values depend on
+    ``seed`` and on its index only.
 
     EXAMPLES::
 
@@ -165,7 +261,27 @@ def lyapunov_exponents_H_plus_cover(
         sage: [len(r) for r in res]
         [2, 2, 2]
 
+    The same seed gives the same output::
+
+        sage: a = lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=1)
+        sage: b = lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=1)
+        sage: a == b
+        True
+
     TESTS::
+
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=-1)
+        Traceback (most recent call last):
+        ...
+        ValueError: seed (=-1) must be an integer between 0 and 2^64 - 1
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=1, first_experiment=-1)
+        Traceback (most recent call last):
+        ...
+        ValueError: first_experiment (=-1) must be a non-negative integer with first_experiment + nb_experiments <= 2^64
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=1, first_experiment=2**64 - 1)
+        Traceback (most recent call last):
+        ...
+        ValueError: first_experiment (=18446744073709551615) must be a non-negative integer with first_experiment + nb_experiments <= 2^64
 
         sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [5], None)
         Traceback (most recent call last):
@@ -216,6 +332,10 @@ def lyapunov_exponents_H_plus_cover(
     cdef int *t = NULL   # twin
     cdef size_t **s = NULL   # sigma
     cdef size_t *s_data = NULL
+    cdef size_t *s_init = NULL
+    cdef uint64_t seed_c, first_c
+    cdef int mode
+    cdef Py_ssize_t e
     cdef size_t nc
     cdef size_t degree, j, nn, nb_vectors, size
     cdef size_t *dim = NULL
@@ -284,6 +404,16 @@ def lyapunov_exponents_H_plus_cover(
         raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
     nb_iterations_c = nb_iterations
 
+    try:
+        first_py = index(first_experiment)
+    except TypeError:
+        first_py = -1
+    if first_py < 0 or first_py + nb_experiments > (1 << 64):
+        raise ValueError("first_experiment (={}) must be a non-negative integer with "
+                         "first_experiment + nb_experiments <= 2^64".format(first_experiment))
+    first_c = first_py
+    seed_c = _seed_to_uint64(seed)
+
     nn = nb_vectors + 1
     # We add one to keep track of the length of the geodesic
 
@@ -299,13 +429,14 @@ def lyapunov_exponents_H_plus_cover(
 
         s = <size_t **> malloc(n * sizeof(size_t*))
         s_data = <size_t *> malloc(degree * n * sizeof(size_t))
-        if s == NULL or s_data == NULL:
+        s_init = <size_t *> malloc(degree * n * sizeof(size_t))
+        if s == NULL or s_data == NULL or s_init == NULL:
             raise MemoryError("allocation failure in the computation of Lyapunov exponents")
         for i in range(n):
             s[i] = s_data + i * degree
         for i in range(n):
             for j in range(degree):
-                s[i][j] = sigma[i][j]
+                s_init[i * degree + j] = sigma[i][j]
 
         theta = <double *> malloc(nn * sizeof(double))
         if theta == NULL:
@@ -314,68 +445,59 @@ def lyapunov_exponents_H_plus_cover(
         gp_c = new_generalized_permutation(p, t, k, n)
         if gp_c == NULL:
             raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-        # the quad_cover keeps pointers into s, which lives until the end
-        qcc = <quad_cover *> new_quad_cover(gp_c, s, degree, nb_vectors)
-        if qcc == NULL:
-            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
 
-        check_code(set_random_lengths_quad_cover(qcc))
+        if projections is not None:
+            dim = <size_t *> malloc(nc * sizeof(size_t))
+            proj = <double *> malloc(size * size * nc * sizeof(double))
+            if dim == NULL or proj == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+            for j in range(nc):
+                dim[j] = dims[j]
+
+            flat_projections = projections.flatten()
+            for j in range(size * size * nc):
+                proj[j] = flat_projections[j]
+            mode = 1
+        elif nb_vectors == 1:
+            mode = 0
+        else:
+            mode = 2
 
         res = [[] for _ in range(nn)]
 
-        # the C calls between sig_on() and sig_off() allocate nothing: on an
-        # interrupt, sig_on() jumps out of them and the finally clause below
-        # releases every buffer
-        if nb_vectors == 1 and projections is None:
-            for i in range(nb_experiments):
-                sig_on()
+        for e in range(nb_experiments):
+            # the induction permutes the intervals and the entries of sigma:
+            # each experiment starts from a fresh structure, so that it
+            # depends on its stream only
+            memcpy(s_data, s_init, degree * n * sizeof(size_t))
+            qcc = <quad_cover *> new_quad_cover(gp_c, s, degree, nb_vectors)
+            if qcc == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+            seed_quad_cover(qcc, seed_c, first_c + e)
+
+            # the C calls between sig_on() and sig_off() allocate nothing: on
+            # an interrupt, sig_on() jumps out of them and the finally clause
+            # below releases every buffer
+            sig_on()
+            if mode == 0:
                 code = top_lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
-                sig_off()
-                check_code(code)
-                if any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
-                    nb_failed += 1
-                else:
-                    for j in range(nn):
-                        res[j].append(theta[j])
-        else:
-            if projections is not None:
-                dim = <size_t *> malloc(nc * sizeof(size_t))
-                proj = <double *> malloc(size * size * nc * sizeof(double))
-                if dim == NULL or proj == NULL:
-                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-                for j in range(nc):
-                    dim[j] = dims[j]
-
-                flat_projections = projections.flatten()
-                for j in range(size * size * nc):
-                    proj[j] = flat_projections[j]
-
-                for i in range(nb_experiments):
-                    sig_on()
-                    code = lyapunov_exponents_isotypic(qcc, theta, nb_iterations_c, nc, dim, proj)
-                    sig_off()
-                    check_code(code)
-                    if any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
-                        nb_failed += 1
-                    else:
-                        for j in range(nn):
-                            res[j].append(theta[j])
-
+            elif mode == 1:
+                code = lyapunov_exponents_isotypic(qcc, theta, nb_iterations_c, nc, dim, proj)
             else:
-                for i in range(nb_experiments):
-                    sig_on()
-                    code = lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
-                    sig_off()
-                    check_code(code)
-                    if any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
-                        nb_failed += 1
-                    else:
-                        for j in range(nn):
-                            res[j].append(theta[j])
+                code = lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
+            sig_off()
+            free_quad_cover(&qcc)
+            check_code(code)
+            if any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
+                nb_failed += 1
+            else:
+                for j in range(nn):
+                    res[j].append(theta[j])
     finally:
         free(proj)
         free(dim)
         free_quad_cover(&qcc)
+        free(s_init)
         free_generalized_permutation(&gp_c)
         free(s_data)
         free(s)

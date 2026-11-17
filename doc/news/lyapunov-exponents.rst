@@ -1,3 +1,23 @@
+**Added:**
+
+* Added the argument ``seed`` to the Lyapunov exponents computations
+  (``Origami.lyapunov_exponents_approx``,
+  ``PermutationCover.lyapunov_exponents_H_plus``,
+  ``lyapunov_exponents_approx``, ``lyapunov_exponents_H_plus`` and
+  ``lyapunov_exponents_H_minus`` of the permutations, and
+  ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
+  with its argument ``first_experiment``): with the same seed a run gives the
+  same output. Without it, the seed is drawn from the random state of Sage, so
+  that ``set_random_seed`` makes a run reproducible.
+
+**Changed:**
+
+* The Lyapunov exponents computations draw from a generator of their own
+  (xoshiro256++, seeded per experiment) instead of the ``random()`` of the
+  libc, and every experiment starts from the given permutation instead of
+  where the previous one ended: the value of an experiment depends on the seed
+  and on its index only.
+
 **Removed:**
 
 * Removed the arguments ``lengths`` and ``verbose`` of
@@ -5,6 +25,9 @@
   which had no effect.
 
 **Fixed:**
+
+* Fixed the argument ``seed`` of ``Origami.lyapunov_exponents_approx``, which
+  was ignored.
 
 * Fixed the Lyapunov exponents computations running again, silently, an
   experiment with a non-finite value (NaN or infinity): it is now left out of

@@ -40,7 +40,7 @@ set_random_vectors(quad_cover * qcc)
     {
         vv = (qcc->labels)[j].v;
         for (i = 0; i < qcc->nb_vectors * qcc->degree; i++)
-            vv[i] = drand() - .5;
+            vv[i] = lyapunov_rng_double(&qcc->rng) - .5;
     }
     if (qcc->nb_vectors == 1)
     {

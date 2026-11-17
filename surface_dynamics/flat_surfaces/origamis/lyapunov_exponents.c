@@ -28,36 +28,28 @@
 
 /* what is the expectation of the maximum partial quotient of order < N for a random initial point */
 
-/* on intel centrino                */
-/* RAND_MAX = INT_MAX  =  2^31-1    */
-/* sizeof(int)         =  4*8 = 32  */
-/* sizeof(long)        =  8*8 = 64  */
-/* sizeof(double)      =  8*8 = 64  */
-/* sizeof(long double) = 16*8 = 128 */
-
-
-/* random uniform double in [0,1] */
-static inline double drand()
+/* random uniform double in [0,1) */
+static inline double drand(lyapunov_rng *r)
 {
-	return (((double) random() + (double) random() / ( (double) RAND_MAX) ) / ((double) RAND_MAX+1) );
+	return lyapunov_rng_double(r);
 }
 
-/* random uniform long double in [0,1] */
-static inline long double ldrand()
+/* random uniform long double in [0,1) */
+static inline long double ldrand(lyapunov_rng *r)
 {
-	return ((long double) random() + (((long double) random() + (long double) random() / ((long double) RAND_MAX)) / ((long double) RAND_MAX))) / ((long double) RAND_MAX+1);
+	return lyapunov_rng_long_double(r);
 }
 
 /* Gauss distribution in [0,1] with double precision */
-static inline double drandGauss()
+static inline double drandGauss(lyapunov_rng *r)
 {
-	return exp(LOG2 * drand()) - 1.;
+	return exp(LOG2 * drand(r)) - 1.;
 }
 
 /* Gauss distribution in [0,1] with long double precision */
-static inline double ldrandGauss()
+static inline long double ldrandGauss(lyapunov_rng *r)
 {
-	return expl(LOG2l * ldrand()) - 1.;
+	return expl(LOG2l * ldrand(r)) - 1.;
 }
 
 static inline size_t lcm(size_t a, size_t b)
@@ -321,6 +313,11 @@ void free_origami_data(origami_data *o)
 	}
 }
 
+void seed_origami_data(origami_data *o, uint64_t seed, uint64_t experiment)
+{
+	lyapunov_rng_seed(&o->rng, seed, experiment);
+}
+
 void set_random_lengths_and_vectors(origami_data *o)
 {
 	size_t i,j;
@@ -329,8 +326,8 @@ void set_random_lengths_and_vectors(origami_data *o)
 	for(i=0; i < o->nb_vectors; ++i)
 		for(j=0; j < o->degree; ++j)
 		{
-			o->va[i][j] = drand();
-			o->vb[i][j] = drand();
+			o->va[i][j] = drand(&o->rng);
+			o->vb[i][j] = drand(&o->rng);
 		}
 
 	QR(o->va, o->vb, o->degree, o->nb_vectors, NULL);
@@ -359,8 +356,8 @@ void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double * ttheta)
 	set_random_lengths_and_vectors(o);
     long double la;
 	long double lb;
-	la = ldrandGauss();
-	while(la > 0.5) la = ldrandGauss();
+	la = ldrandGauss(&o->rng);
+	while(la > 0.5) la = ldrandGauss(&o->rng);
 	lb = 1. - la;
 
 	/* get data from the origami */
@@ -458,8 +455,8 @@ void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double * ttheta)
 		/* TODO: stop the trajectory */
 		if(lb < CRITIC_LENGTH) /* restart with random data */
 		{
-			la = ldrandGauss();
-			while(la > 0.5) la = ldrandGauss();
+			la = ldrandGauss(&o->rng);
+			while(la > 0.5) la = ldrandGauss(&o->rng);
 			lb = 1.-la;
 		}
 
@@ -594,6 +591,11 @@ void free_origami_with_involution_data(origami_with_involution_data *o)
 
 }
 
+void seed_origami_with_involution_data(origami_with_involution_data *o, uint64_t seed, uint64_t experiment)
+{
+	lyapunov_rng_seed(&o->rng, seed, experiment);
+}
+
 void set_random_lengths_and_vectors_with_involution(origami_with_involution_data *o)
 {
 	size_t i,j;
@@ -608,8 +610,8 @@ void set_random_lengths_and_vectors_with_involution(origami_with_involution_data
 	{
 		for(i=0; i < o->nb_vectors_p + o->nb_vectors_m; ++i)
 		{
-			o->va[i][j] = drand();
-			o->vb[i][j] = drand();
+			o->va[i][j] = drand(&o->rng);
+			o->vb[i][j] = drand(&o->rng);
 		}
 	}
 
@@ -692,8 +694,8 @@ void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t 
 
 	/* get data from the origami */
 	set_random_lengths_and_vectors_with_involution(o);
-	long double la = ldrandGauss();
-	while(la > 0.5) la = ldrandGauss();
+	long double la = ldrandGauss(&o->rng);
+	while(la > 0.5) la = ldrandGauss(&o->rng);
    	long double lb = 1.0 - la;
 
 	size_t DEGREE = o->degree;
@@ -827,8 +829,8 @@ void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t 
 		/* TODO: stop the trajectory */
 		if(lb < CRITIC_LENGTH) /* restart with random data */
 		{
-			la = ldrandGauss();
-			while(la > 0.5) la = ldrandGauss();
+			la = ldrandGauss(&o->rng);
+			while(la > 0.5) la = ldrandGauss(&o->rng);
 			lb = 1.-la;
 		}
 

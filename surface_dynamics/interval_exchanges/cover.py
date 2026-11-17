@@ -1042,7 +1042,7 @@ class PermutationCover:
                                   return_speed=False,
                                   isotypic_decomposition=False,
                                   return_char=False, verbose=False,
-                                  floating_point=True):
+                                  floating_point=True, seed=None):
         r"""
         Compute the H^+ Lyapunov exponents in  the covering locus.
 
@@ -1091,6 +1091,10 @@ class PermutationCover:
          - ``floating_point`` -- whether the isotypic projectors are computed
            with floating point numbers (default) or exactly and then
            converted
+
+         - ``seed`` -- an integer between 0 and `2^{64} - 1`, or ``None``
+           (default) to draw one from the random state of Sage; the same seed
+           gives the same output
 
         EXAMPLES::
 
@@ -1164,9 +1168,16 @@ class PermutationCover:
 
         TESTS:
 
-        More vectors than the dimension::
+        The same seed gives the same output::
 
             sage: c = iet.Permutation([1,2,3],[3,2,1]).cover([[0]]*3, as_tuple=True)
+            sage: a = c.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=3)
+            sage: b = c.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=3)
+            sage: a == b
+            True
+
+        More vectors than the dimension::
+
             sage: c.lyapunov_exponents_H_plus(nb_vectors=4)
             Traceback (most recent call last):
             ...
@@ -1279,7 +1290,7 @@ class PermutationCover:
         t0 = time.time()
         res = lyapunov_exponents.lyapunov_exponents_H_plus_cover(
             gp, k, twin, self._permut_cover, nb_experiments, nb_iterations,
-            call_dimensions, projections)
+            call_dimensions, projections, seed=seed)
         t1 = time.time()
         nb_kept = len(res[0])
 

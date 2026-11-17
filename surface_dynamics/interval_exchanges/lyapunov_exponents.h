@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <stdint.h>
+
+#include "lyapunov_random.h"
 
 #define EPSILON_LENGTH_PROJECTION .0000000000000001L
 #define LENGTH_ERROR_TOLERANCE    .000000000001L
@@ -39,14 +42,6 @@
 /* actually, it would be good to store the teichmueller time */
 /* inside qcc and transparently renormalize the lengths      */
 /* depending on lbot and ltop                                */
-
-/****************************/
-/* custom random functions */
-/***************************/
-
-/*TODO: inline trouble*/
-double drand(void);
-long double ldrand(void);
 
 /***************************************************/
 /* data and functions for generalized permutations */
@@ -105,6 +100,8 @@ typedef struct{
   /* the scalar products of the current vector with the previous ones, and those */
   /* of the next vector, swapped from one vector to the next                     */
   double *scal, *scal_new;
+  /* the random stream of the experiment, drawn by the random lengths and vectors */
+  lyapunov_rng rng;
 } quad_cover;
 
 /*The convention for orientation of path around is given by polygonal representation
@@ -128,6 +125,8 @@ void inverse_permutation(size_t *sigma, size_t *perm_buffer, size_t degree);
 
 quad_cover * new_quad_cover(generalized_permutation * gp, size_t **sigma, size_t degree, size_t nb_vectors);
 void free_quad_cover(quad_cover ** qcc);
+/* start the random stream of the given experiment of a seed */
+void seed_quad_cover(quad_cover * qcc, uint64_t seed, uint64_t experiment);
 int check_quad_cover(quad_cover * qcc);
 void print_quad_cover(quad_cover * qcc);
 void set_lengths(quad_cover * qcc, long double * lengths);

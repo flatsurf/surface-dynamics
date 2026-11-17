@@ -369,9 +369,9 @@ set_random_lengths_quad_cover(quad_cover * qcc)
     {
         if (i->lab->same_interval)
             i->lab->length +=
-                ((nb_odd_top + nb_odd_bot) * ldrand()) / (2 * nb_odd_top);
+                ((nb_odd_top + nb_odd_bot) * lyapunov_rng_long_double(&qcc->rng)) / (2 * nb_odd_top);
         else
-            i->lab->length = ldrand();
+            i->lab->length = lyapunov_rng_long_double(&qcc->rng);
         qcc->length += i->lab->length;
         i = i->prev;
     }
@@ -381,9 +381,9 @@ set_random_lengths_quad_cover(quad_cover * qcc)
     {
         if (i->lab->same_interval)
             i->lab->length +=
-                ((nb_odd_top + nb_odd_bot) * ldrand()) / (2 * nb_odd_bot);
+                ((nb_odd_top + nb_odd_bot) * lyapunov_rng_long_double(&qcc->rng)) / (2 * nb_odd_bot);
         else
-            i->lab->length = ldrand();
+            i->lab->length = lyapunov_rng_long_double(&qcc->rng);
         qcc->length += i->lab->length;
         i = i->prev;
     }
@@ -394,9 +394,15 @@ set_random_lengths_quad_cover(quad_cover * qcc)
 int
 randomize_length_quad_cover(quad_cover * qcc)
 {
-    qcc->top->lab->length += ((long double) (.5 - drand())) / 0x4000000000000;  // we divide by 2^50 ~ 10^16
-    qcc->bot->lab->length += ((long double) (.5 - drand())) / 0x4000000000000;
+    qcc->top->lab->length += ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x4000000000000;  // we divide by 2^50 ~ 10^16
+    qcc->bot->lab->length += ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x4000000000000;
     return renormalize_length_quad_cover(qcc);
+}
+
+void
+seed_quad_cover(quad_cover * qcc, uint64_t seed, uint64_t experiment)
+{
+    lyapunov_rng_seed(&qcc->rng, seed, experiment);
 }
 
 void
@@ -760,9 +766,9 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
             if ((nb_ren + 1) % 500 == 0)    // a bit of salt
             {
                 qcc->top->lab->length +=
-                    ((long double) (.5 - drand())) / 0x40000000000;
+                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
                 qcc->bot->lab->length +=
-                    ((long double) (.5 - drand())) / 0x40000000000;
+                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
             }
 
             nb_ren += 1;
@@ -827,9 +833,9 @@ lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
             if ((nb_ren + 1) % 500 == 0)    // a bit of salt
             {
                 qcc->top->lab->length +=
-                    ((long double) (.5 - drand())) / 0x40000000000;
+                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
                 qcc->bot->lab->length +=
-                    ((long double) (.5 - drand())) / 0x40000000000;
+                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
             }
 
             nb_ren += 1;
@@ -897,9 +903,9 @@ lyapunov_exponents_isotypic(quad_cover * qcc, double *theta,
             if ((nb_ren + 1) % 500 == 0)    // a bit of salt
             {
                 qcc->top->lab->length +=
-                    ((long double) (.5 - drand())) / 0x40000000000;
+                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
                 qcc->bot->lab->length +=
-                    ((long double) (.5 - drand())) / 0x40000000000;
+                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
             }
 
             nb_ren += 1;
