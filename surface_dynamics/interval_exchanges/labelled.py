@@ -688,9 +688,9 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           gives the same output
 
         - ``return_error`` -- whether to return the pair ``(exponents,
-          errors)``, where ``errors`` are the standard errors of the means
-          over the experiments (default ``False``); they do not account for
-          the bias of a finite orbit piece
+          errors)``, where ``errors`` are the standard errors of the ratios
+          of the sums over the experiments (default ``False``); they do not
+          account for the bias of a finite orbit piece
 
         - ``teichmueller_time`` -- a positive real number or ``None``
           (default); the Teichmüller time of each experiment, which stops at
@@ -727,7 +727,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
         Each experiment stopped at a Teichmüller time::
 
             sage: speed, exponents = p.lyapunov_exponents_approx(nb_experiments=2, nb_iterations=2**14,
-            ....:                                                teichmueller_time=100, return_speed=True)
+            ....:                                                teichmueller_time=100, return_speed=True, seed=1)
             sage: len(exponents)
             2
             sage: speed, exponents  # random
@@ -1089,9 +1089,9 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           gives the same output
 
         - ``return_error`` -- whether to return the pair ``(exponents,
-          errors)``, where ``errors`` are the standard errors of the means
-          over the experiments (default ``False``); they do not account for
-          the bias of a finite orbit piece. See
+          errors)``, where ``errors`` are the standard errors of the ratios
+          of the sums over the experiments (default ``False``); they do not
+          account for the bias of a finite orbit piece. See
           :meth:`PermutationCover.lyapunov_exponents_H_plus`.
 
         - ``teichmueller_time`` -- a positive real number or ``None``
@@ -1125,7 +1125,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
         Each experiment stopped at a Teichmüller time::
 
             sage: lexp = p.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**14,
-            ....:                                    teichmueller_time=100)
+            ....:                                    teichmueller_time=100, seed=1)
             sage: len(lexp)
             1
             sage: lexp  # random
@@ -1205,8 +1205,9 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
         - ``return_error`` -- whether to return the errors too (default
           ``False``): the output is then ``(exponents, errors)``, or ``(speed,
           exponents, speed_error, errors)`` with ``return_speed``. The errors
-          are the standard errors of the means over the experiments and do
-          not account for the bias of a finite orbit piece. See
+          are the standard errors of the ratios of the sums over the
+          experiments and do not account for the bias of a finite orbit
+          piece. See
           :meth:`PermutationCover.lyapunov_exponents_H_plus`.
 
         - ``teichmueller_time`` -- a positive real number or ``None``

@@ -1061,8 +1061,11 @@ class PermutationCover:
            the sum of the dimensions of the characters.
 
          - ``nb_experiments`` -- the number of experiments to perform (default
-           10). The exponents are the means over the experiments, and an
-           error (see ``return_error``) needs at least two of them.
+           10). The exponents are the ratios of the sums over the experiments
+           of the logarithm of the norm growth to the Teichmüller time (a mean
+           of the exponents of the experiments weighted by their Teichmüller
+           time), and an error (see ``return_error``) needs at least two
+           experiments.
 
          - ``nb_iterations`` -- the number of iteration of the Rauzy induction
            to perform for each experiments. The default is `2^{16} = 65536`
@@ -1100,12 +1103,16 @@ class PermutationCover:
 
          - ``return_error`` -- whether to return the errors of the exponents
            (default ``False``). The error of an exponent is the standard error
-           of its mean over the experiments, `s / \sqrt{n}` where `s` is the
-           sample standard deviation of the `n` values of the experiments
-           left in the mean; it is ``nan`` when `n = 1`. The experiments are
-           independent, and the fluctuations of an experiment are of order
-           `T^{-1/2}` in the Teichmüller time `T` of its orbit piece. The
-           error does not account for the bias of a finite orbit piece. With
+           of the ratio of the sums over the `n` experiments left in it,
+           given by the delta method (see
+           :func:`~surface_dynamics.misc.statistics.ratio_and_standard_error`);
+           with experiments of the same Teichmüller time the exponent is the
+           mean of their values and the error is `s / \sqrt{n}` where `s` is
+           their sample standard deviation. It is ``nan`` when `n = 1`. The
+           experiments are independent, and the fluctuations of an experiment
+           are of order `T^{-1/2}` in the Teichmüller time `T` of its orbit
+           piece. The error does not account for the bias of a finite orbit
+           piece. With
            ``True`` the output is the pair ``(exponents, errors)``, where
            ``errors`` has the shape of ``exponents`` (a list of lists with
            ``isotypic_decomposition``, the same pairs with the characters
@@ -1308,7 +1315,7 @@ class PermutationCover:
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time
-        from surface_dynamics.misc.statistics import mean_and_standard_error
+        from surface_dynamics.misc.statistics import ratio_and_standard_error
 
         n = len(self)
 
@@ -1370,17 +1377,41 @@ class PermutationCover:
             dimensions = call_dimensions = [nb_vectors]
 
         t0 = time.time()
-        res = lyapunov_exponents.lyapunov_exponents_H_plus_cover(
+        records, nb_failed, nb_capped = lyapunov_exponents._lyapunov_exponents_H_plus_cover_raw(
             gp, k, twin, self._permut_cover, nb_experiments, nb_iterations,
             call_dimensions, projections, seed=seed,
             teichmueller_time=teichmueller_time)
+        lyapunov_exponents._report_failed_experiments(
+            nb_failed, nb_experiments, nb_capped)
         t1 = time.time()
-        nb_kept = len(res[0])
+        nb_kept = len(records)
+
+        # the exponents are ratios of sums over the experiments: the speed
+        # is the Teichmueller time per step and an exponent the log of the
+        # norm growth per Teichmueller time
+        nn = sum(call_dimensions) + 1
+        steps = [r[0] for r in records]
+        times = [r[1][0] for r in records]
+        res = []
+        res_err = []
+        for j in range(nn):
+            if j == 0:
+                num, den = times, steps
+            elif projections is None and nn == 2:
+                # a single vector without projections: L1 norms
+                num, den = [r[1][1] for r in records], times
+            else:
+                # squared norms
+                num, den = [r[1][j] / 2 for r in records], times
+            m, e = ratio_and_standard_error(num, den)
+            res.append(m)
+            res_err.append(e)
 
         res_final = []
         err_final = []
 
-        lexp, lexp_err = mean_and_standard_error(res[0])
+        lexp = res[0]
+        lexp_err = res_err[0]
 
         if verbose:
             from math import log, floor
@@ -1409,7 +1440,7 @@ class PermutationCover:
                     output_file.write("chi = {}\n".format(chars[i_char]))
                     output_file.write("dim = {}\n".format(dimensions[i_char]))
                 for i in range(i_0, i_0 + dimensions[i_char]):
-                    m, e = mean_and_standard_error(res[i])
+                    m, e = res[i], res_err[i]
                     res_int.append(m)
                     err_int.append(e)
                     if verbose:
@@ -1424,7 +1455,7 @@ class PermutationCover:
 
         else:
             for i in range(1, nb_vectors+1):
-                m, e = mean_and_standard_error(res[i])
+                m, e = res[i], res_err[i]
                 if verbose:
                     output_file.write("theta%d           : %f (std. err. = %f)\n" % (i, m, e))
                 res_final.append(m)

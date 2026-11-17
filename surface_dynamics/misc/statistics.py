@@ -73,3 +73,72 @@ def mean_and_standard_error(l):
         return m, float('nan')
     d = sum((x - m)**2 for x in l) / (n - 1)
     return m, sqrt(d / n)
+
+
+def ratio_and_standard_error(numerators, denominators):
+    r"""
+    Return the ratio of the sums of two lists and its standard error.
+
+    The ratio is `R = \sum_e x_e / \sum_e y_e` where `x_e` are the
+    ``numerators`` and `y_e` the ``denominators``. It is the mean of the
+    ratios `x_e / y_e` weighted by `y_e`. The standard error is given by
+    the delta method
+
+    .. MATH::
+
+        \frac{\sqrt{\sum_e (x_e - R y_e)^2 / (n (n - 1))}}{\sum_e y_e / n}
+
+    where `n` is the number of pairs. It estimates the standard deviation of
+    `R` when the pairs `(x_e, y_e)` are independent with the same
+    distribution. When all the `y_e` are equal, `R` is the mean of the
+    `x_e / y_e` and the error is `s / \sqrt{n}` with `s` their sample
+    standard deviation (see :func:`mean_and_standard_error`).
+
+    INPUT:
+
+    - ``numerators``, ``denominators`` -- two lists of real numbers of the
+      same non-empty length
+
+    OUTPUT:
+
+    A pair ``(R, e)`` of Python floats. With a single pair the standard
+    error is not defined and ``e`` is ``nan``.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.misc.statistics import ratio_and_standard_error, mean_and_standard_error
+        sage: ratio_and_standard_error([1.0, 2.0, 3.0, 4.0], [1.0, 1.0, 1.0, 1.0])
+        (2.5, 0.6454972243679028)
+        sage: ratio_and_standard_error([2.0, 4.0, 6.0, 8.0], [2.0, 2.0, 2.0, 2.0]) == mean_and_standard_error([1.0, 2.0, 3.0, 4.0])
+        True
+
+    With different denominators the ratios are weighted::
+
+        sage: ratio_and_standard_error([1.0, 9.0], [1.0, 3.0])
+        (2.5, 0.75)
+        sage: ratio_and_standard_error([1.0], [2.0])
+        (0.5, nan)
+
+    TESTS::
+
+        sage: ratio_and_standard_error([], [])
+        Traceback (most recent call last):
+        ...
+        ValueError: the ratio needs at least one value
+        sage: ratio_and_standard_error([1.0, 2.0], [1.0])
+        Traceback (most recent call last):
+        ...
+        ValueError: the numerators and the denominators must have the same length
+    """
+    from math import sqrt
+    n = len(numerators)
+    if len(denominators) != n:
+        raise ValueError("the numerators and the denominators must have the same length")
+    if n == 0:
+        raise ValueError("the ratio needs at least one value")
+    total = float(sum(denominators))
+    r = float(sum(numerators)) / total
+    if n == 1:
+        return r, float('nan')
+    d = sum((x - r * y)**2 for x, y in zip(numerators, denominators))
+    return r, sqrt(d / (n * (n - 1))) / (total / n)

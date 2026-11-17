@@ -1885,15 +1885,21 @@ cdef class Origami_dense_pyx:
 
         - ``return_error`` - boolean (default: ``False``) - if ``True``, return
           the pair ``(exponents, errors)``, where ``exponents`` is the output
-          without this argument and ``errors`` the standard errors of the mean
-          exponents over the experiments, in the shape of the means (with an
-          involution, the pair of the errors of the ``+`` and ``-``
-          exponents). The standard error is `s / \sqrt{n}` where `s` is the
-          sample standard deviation of the `n` values of the experiments
-          left in the mean, and ``NaN`` when `n = 1`. The experiments are
-          independent, and the fluctuations of an experiment are of order
-          `T^{-1/2}` in the Teichmüller time `T` of its orbit piece. The
-          error does not account for the bias of a finite orbit piece.
+          without this argument and ``errors`` the standard errors of the
+          mean exponents over the experiments, in the shape of the means
+          (with an involution, the pair of the errors of the ``+`` and ``-``
+          exponents). A mean exponent is the ratio of the sums over the `n`
+          experiments left in it of the logarithm of the norm growth to the
+          Teichmüller time, and its standard error is given by the delta
+          method (see
+          :func:`~surface_dynamics.misc.statistics.ratio_and_standard_error`).
+          With experiments of the same Teichmüller time it is the mean of
+          their values and the error is `s / \sqrt{n}` where `s` is their
+          sample standard deviation. The error is ``NaN`` when `n = 1`. The
+          experiments are independent, and the fluctuations of an experiment
+          are of order `T^{-1/2}` in the Teichmüller time `T` of its orbit
+          piece. The error does not account for the bias of a finite orbit
+          piece.
 
         - ``seed`` - an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
@@ -1938,7 +1944,7 @@ cdef class Origami_dense_pyx:
             sage: print(len(lexp[0]), len(lexp[1]))
             2 2
 
-        The standard errors of the means over the experiments::
+        The standard errors of the ratios of the sums over the experiments::
 
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
             sage: lexp, errors = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=1,
@@ -2044,20 +2050,26 @@ cdef class Origami_dense_pyx:
             sage: torus.lyapunov_exponents_approx(return_error=True)
             ([], [])
 
-        The errors are the standard errors of the values of the experiments::
+        The errors are those of the ratios of the sums of the raw records::
 
-            sage: from surface_dynamics.misc.statistics import mean_and_standard_error
+            sage: from surface_dynamics.misc.statistics import ratio_and_standard_error
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
             sage: values, errors = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=1,
             ....:                                              only_mean=False, return_error=True)
-            sage: errors == [mean_and_standard_error(l)[1] for l in values]
+            sage: records, _, _ = o._lyapunov_exponents_raw(nb_iterations=2**10, nb_experiments=4, seed=1)
+            sage: times = [sums[0] for _, sums, _, _ in records]
+            sage: errors == [ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (1, 2)]
             True
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
             sage: values, errors = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10,
             ....:                                              seed=1, only_mean=False,
             ....:                                              return_error=True)
-            sage: all(e == [mean_and_standard_error(l)[1] for l in v] for v, e in zip(values, errors))
+            sage: records, _, _ = o._lyapunov_exponents_raw(nb_iterations=2**10, nb_experiments=4, seed=1,
+            ....:                                           involution=s)
+            sage: times = [sums[0] for _, sums, _, _ in records]
+            sage: errors == ([ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (1, 2)],
+            ....:            [ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (3, 4)])
             True
             sage: _, errors = o.lyapunov_exponents_approx(nb_experiments=1, nb_iterations=2**10,
             ....:                                         seed=1, return_error=True)
@@ -2392,12 +2404,14 @@ cdef class Origami_dense_pyx:
                for j in range(n)]
 
         if only_mean or return_error:
-            from surface_dynamics.misc.statistics import mean_and_standard_error
+            from surface_dynamics.misc.statistics import ratio_and_standard_error
+            times = [sums[0] for _, sums, _, _ in records]
             means = []
             errors = []
             for j in range(n):
-                m, err = mean_and_standard_error(res[j])
-                means.append(m)
+                m, err = ratio_and_standard_error(
+                    [sums[j + 1] / 2 for _, sums, _, _ in records], times)
+                means.append(R(m))
                 errors.append(R('nan') if isnan(err) else R(err))
             errors = errors[:nb_vectors_p], errors[n_p:n_p+nb_vectors_m]
 
@@ -2428,12 +2442,14 @@ cdef class Origami_dense_pyx:
                for i in range(n)]
 
         if only_mean or return_error:
-            from surface_dynamics.misc.statistics import mean_and_standard_error
+            from surface_dynamics.misc.statistics import ratio_and_standard_error
+            times = [sums[0] for _, sums, _, _ in records]
             means = []
             errors = []
             for i in range(n):
-                m, err = mean_and_standard_error(res[i])
-                means.append(m)
+                m, err = ratio_and_standard_error(
+                    [sums[i + 1] / 2 for _, sums, _, _ in records], times)
+                means.append(R(m))
                 errors.append(R('nan') if isnan(err) else R(err))
             errors = errors[:nb_vectors]
 
