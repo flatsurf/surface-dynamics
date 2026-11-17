@@ -1019,8 +1019,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
            be around 100 (default value) in order that the estimation of
            confidence interval is accurate enough.
 
-         - ``nb_iterations`` -- the number of iteration of the Rauzy-Zorich
-           algorithm to perform for each experiments. The default is 2^15=32768
+         - ``nb_iterations`` -- the number of iteration of the Rauzy induction
+           to perform for each experiments. The default is 2^15=32768
            which is rather small but provide a good compromise between speed and
            quality of approximation.
 
@@ -1087,10 +1087,14 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
            be around 100 (default value) in order that the estimation of
            confidence interval is accurate enough.
 
-         - ``nb_iterations`` -- the number of iteration of the Rauzy-Zorich
-           algorithm to perform for each experiments. The default is `2^16=65536`
+         - ``nb_iterations`` -- the number of iteration of the Rauzy induction
+           to perform for each experiments. The default is `2^16=65536`
            which is rather small but provide a good compromise between speed and
            quality of approximation.
+
+        - ``return_speed`` -- if ``True`` return the pair ``(speed, exponents)``
+          where ``speed`` is the speed of the geodesic, instead of the list of
+          exponents alone
 
         - ``verbose`` -- if ``True`` provide additional information rather than
           returning only the Lyapunov exponents (i.e. elapsed time, confidence
@@ -1112,6 +1116,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             2
             sage: sum(lexp)  # abs tol .1
             1.333
+
+            sage: res = p.lyapunov_exponents_H_minus(return_speed=True, nb_iterations=2**16)
+            sage: res  # random
+            (0.050, [1.000, 0.333])
+            sage: speed, lexp = res
+            sage: type(speed), type(lexp), len(lexp)
+            (<class 'float'>, <class 'list'>, 2)
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
             sage: p_reg = Q_reg.permutation_representative(reduced=False)
@@ -1152,11 +1163,16 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
         else:
             raise RuntimeError("trouble with permutation={}".format(self))
 
-        return c.lyapunov_exponents_H_plus(
+        # with one character, the exponents come as a list of one list
+        res = c.lyapunov_exponents_H_plus(
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     isotypic_decomposition=character,
-                    verbose=verbose, output_file=output_file)[0]
+                    verbose=verbose, output_file=output_file)
+        if return_speed:
+            speed, exponents = res
+            return (speed, exponents[0])
+        return res[0]
 
 
 class FlippedLabelledPermutationIET(FlippedPermutationIET, LabelledPermutationIET):

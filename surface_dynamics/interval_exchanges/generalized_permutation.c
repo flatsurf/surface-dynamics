@@ -2,10 +2,18 @@
 
 generalized_permutation *
 new_generalized_permutation(int *p, int *t, int k, int n)
+/* return NULL if an allocation fails */
 {
     generalized_permutation *gp =
         (generalized_permutation *) malloc(sizeof(generalized_permutation));
+    if (gp == NULL)
+        return NULL;
     gp->perm = malloc(4 * n * sizeof(int));
+    if (gp->perm == NULL)
+    {
+        free(gp);
+        return NULL;
+    }
     gp->twin = gp->perm + 2 * n;
     memcpy(gp->perm, p, 2 * n * sizeof(int));
     memcpy(gp->twin, t, 2 * n * sizeof(int));

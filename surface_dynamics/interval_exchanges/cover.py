@@ -1020,8 +1020,8 @@ class PermutationCover:
            be around 100 (default value) in order that the estimation of
            confidence interval is accurate enough.
 
-         - ``nb_iterations`` -- the number of iteration of the Rauzy-Zorich
-           algorithm to perform for each experiments. The default is 2^15=32768
+         - ``nb_iterations`` -- the number of iteration of the Rauzy induction
+           to perform for each experiments. The default is 2^15=32768
            which is rather small but provide a good compromise between speed and
            quality of approximation.
 
@@ -1114,6 +1114,16 @@ class PermutationCover:
             sage: c = p.cover([a, b])
             sage: c.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.05
             [1.0, 0.0, 0.0]
+
+        TESTS:
+
+        More vectors than the dimension::
+
+            sage: c = iet.Permutation([1,2,3],[3,2,1]).cover([[0]]*3, as_tuple=True)
+            sage: c.lyapunov_exponents_H_plus(nb_vectors=4)
+            Traceback (most recent call last):
+            ...
+            ValueError: the number of vectors (=4) must be between 1 and the dimension n * degree = 3
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time

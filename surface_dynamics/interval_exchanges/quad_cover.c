@@ -145,6 +145,13 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
     if (qcc == NULL)
         return NULL;
 
+    /* free_quad_cover reads these pointers */
+    qcc->buffer = NULL;
+    qcc->v_buffer = NULL;
+    qcc->perm_one = NULL;
+    qcc->perm_two = NULL;
+    qcc->perm_buffer = NULL;
+
     qcc->intervals = (interval *) malloc(2 * gp->n * sizeof(interval));
     if (qcc->intervals == NULL)
     {
@@ -231,6 +238,12 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
     qcc->perm_one = (size_t *) malloc(degree * sizeof(size_t));
     qcc->perm_two = (size_t *) malloc(degree * sizeof(size_t));
     qcc->perm_buffer = (size_t *) malloc(degree * sizeof(size_t));
+    if (qcc->perm_one == NULL || qcc->perm_two == NULL
+        || qcc->perm_buffer == NULL)
+    {
+        free_quad_cover(&qcc);
+        return NULL;
+    }
 
     return qcc;
 }
@@ -244,7 +257,7 @@ give_name(interval * inter)
 }
 
 
-void
+int
 renormalize_length_quad_cover(quad_cover * qcc)
 /* reset the length in the good subspace if needed */
 /* warning: qcc->length should be 1                */
@@ -287,10 +300,7 @@ renormalize_length_quad_cover(quad_cover * qcc)
         /* we modify the length */
         length = 1 + (1 - ltop) / lltop;
         if (length < 0)
-        {
-            fprintf(stderr, "length error, can not renormalize\n");
-            exit(EXIT_FAILURE);
-        }
+            return LYAPUNOV_ERROR_RENORMALIZATION;
         i = qcc->top;
         while (i != NULL)
         {
@@ -300,10 +310,7 @@ renormalize_length_quad_cover(quad_cover * qcc)
         }
         length = 1 + (1 - lbot) / llbot;
         if (length < 0)
-        {
-            fprintf(stderr, "length error, can not renormalize\n");
-            exit(EXIT_FAILURE);
-        }
+            return LYAPUNOV_ERROR_RENORMALIZATION;
         i = qcc->bot;
         while (i != NULL)
         {
@@ -312,6 +319,8 @@ renormalize_length_quad_cover(quad_cover * qcc)
             i = i->prev;
         }
     }
+
+    return LYAPUNOV_SUCCESS;
 }
 
 void
@@ -327,7 +336,7 @@ set_lengths(quad_cover * qcc, long double *lengths)
     qcc->length /= 2;
 }
 
-void
+int
 set_random_lengths_quad_cover(quad_cover * qcc)
 {
     interval *i;
@@ -374,15 +383,15 @@ set_random_lengths_quad_cover(quad_cover * qcc)
         i = i->prev;
     }
 
-    renormalize_length_quad_cover(qcc);
+    return renormalize_length_quad_cover(qcc);
 }
 
-void
+int
 randomize_length_quad_cover(quad_cover * qcc)
 {
     qcc->top->lab->length += ((long double) (.5 - drand())) / 0x4000000000000;  // we divide by 2^50 ~ 10^16
     qcc->bot->lab->length += ((long double) (.5 - drand())) / 0x4000000000000;
-    renormalize_length_quad_cover(qcc);
+    return renormalize_length_quad_cover(qcc);
 }
 
 void
@@ -426,20 +435,20 @@ free_quad_cover(quad_cover ** qcc)
             (*qcc)->labels = NULL;
         }
 
-        if ((*qcc)->labels != NULL)
+        if ((*qcc)->perm_one != NULL)
         {
             free((*qcc)->perm_one);
             (*qcc)->perm_one = NULL;
         }
 
-        if ((*qcc)->labels != NULL)
+        if ((*qcc)->perm_two != NULL)
         {
             free((*qcc)->perm_two);
             (*qcc)->perm_two = NULL;
         }
 
 
-        if ((*qcc)->labels != NULL)
+        if ((*qcc)->perm_buffer != NULL)
         {
             free((*qcc)->perm_buffer);
             (*qcc)->perm_buffer = NULL;
@@ -504,7 +513,7 @@ print_quad_cover(quad_cover * qcc)
 
 void
 rauzy_induction_H_plus_quad_cover(quad_cover * qcc)
-/* perform one step of rauzy-zorich induction                           */
+/* perform one step of Rauzy induction                                  */
 /* v should have dimension (nb_vectors) x (qcc->degree * qcc->nb_labels) */
 {
     interval *win, *los, *win_twin;
@@ -677,19 +686,24 @@ rauzy_induction_H_plus_quad_cover(quad_cover * qcc)
 }
 
 
-void
+int
 top_lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
                               size_t nb_iterations)
 {
     size_t i, j, k, nb_ren = 0;
     double norm;
+    int code;
 #ifdef USE_KAHAN_SUMMATION
     double c0 = 0, c1 = 0;
     double y, t;
 #endif
 
-    set_random_lengths_quad_cover(qcc);
-    set_random_vectors(qcc);
+    code = set_random_lengths_quad_cover(qcc);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
+    code = set_random_vectors(qcc);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
 
     theta[0] = theta[1] = 0;
 
@@ -707,7 +721,9 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
 #else
             theta[0] -= logl(qcc->length);
 #endif
-            renormalize_length_quad_cover(qcc);
+            code = renormalize_length_quad_cover(qcc);
+            if (code != LYAPUNOV_SUCCESS)
+                return code;
 
             norm = 0;
             for (j = 0; j < qcc->nb_labels; ++j)
@@ -741,19 +757,43 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
         }
     }
 
+    /* The orbit piece after the last renormalization. Each segment starts */
+    /* from a length 1 and a vector of L1 norm 1, so that theta[0] becomes */
+    /* minus the logarithm of the contraction of the length over the whole */
+    /* orbit piece and theta[1] the logarithm of the growth of the L1 norm */
+    /* of the vector over the same piece.                                   */
+    theta[0] -= logl(qcc->length);
+    norm = 0;
+    for (j = 0; j < qcc->nb_labels; ++j)
+        for (k = 0; k < qcc->degree; ++k)
+        {
+            if ((qcc->labels)[j].v[k] > 0)
+                norm += (qcc->labels)[j].v[k];
+            else
+                norm -= (qcc->labels)[j].v[k];
+        }
+    theta[1] += log(norm);
+
     theta[1] /= theta[0];
     theta[0] /= nb_iterations;
+
+    return LYAPUNOV_SUCCESS;
 }
 
 
-void
+int
 lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
                           size_t nb_iterations)
 {
     size_t i, nb_ren = 0;
+    int code;
 
-    set_random_lengths_quad_cover(qcc);
-    set_random_vectors(qcc);
+    code = set_random_lengths_quad_cover(qcc);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
+    code = set_random_vectors(qcc);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
 
     for (i = 0; i < qcc->nb_vectors + 1; ++i)
         theta[i] = 0.;
@@ -765,8 +805,12 @@ lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
         if (qcc->length < 0.001)
         {
             theta[0] -= logl(qcc->length);
-            renormalize_length_quad_cover(qcc);
-            orthogonalize_GS(qcc, theta);
+            code = renormalize_length_quad_cover(qcc);
+            if (code != LYAPUNOV_SUCCESS)
+                return code;
+            code = orthogonalize_GS(qcc, theta);
+            if (code != LYAPUNOV_SUCCESS)
+                return code;
 
             if ((nb_ren + 1) % 500 == 0)    // a bit of salt
             {
@@ -779,30 +823,45 @@ lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
             nb_ren += 1;
         }
         theta[0] -= logl(qcc->length);
-        renormalize_length_quad_cover(qcc);
-        orthogonalize_GS(qcc, theta);
+        code = renormalize_length_quad_cover(qcc);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
+        code = orthogonalize_GS(qcc, theta);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
     }
 
     for (i = 1; i < qcc->nb_vectors + 1; i++)
         theta[i] /= (2 * theta[0]);
     theta[0] /= nb_iterations;
+
+    return LYAPUNOV_SUCCESS;
 }
 
 
-void
+int
 lyapunov_exponents_isotypic(quad_cover * qcc, double *theta,
                             size_t nb_iterations, size_t nb_char,
                             size_t * dimensions, double *proj)
 {
     size_t i, nb_ren = 0;
+    int code;
 
-    set_random_lengths_quad_cover(qcc);
-    set_random_vectors(qcc);
+    code = set_random_lengths_quad_cover(qcc);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
+    code = set_random_vectors(qcc);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
 
 
     project_isotypic(qcc, nb_char, dimensions, proj);
-    orthogonalize_iso(qcc, theta, nb_char, dimensions);
-    check_orthogonality_iso(qcc, nb_char, dimensions);
+    code = orthogonalize_iso(qcc, theta, nb_char, dimensions);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
+    code = check_orthogonality_iso(qcc, nb_char, dimensions);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
 
     for (i = 0; i < qcc->nb_vectors + 1; ++i)
         theta[i] = 0.;
@@ -814,9 +873,13 @@ lyapunov_exponents_isotypic(quad_cover * qcc, double *theta,
         if (qcc->length < 0.001)
         {
             theta[0] -= logl(qcc->length);
-            renormalize_length_quad_cover(qcc);
+            code = renormalize_length_quad_cover(qcc);
+            if (code != LYAPUNOV_SUCCESS)
+                return code;
 
-            orthogonalize_iso(qcc, theta, nb_char, dimensions);
+            code = orthogonalize_iso(qcc, theta, nb_char, dimensions);
+            if (code != LYAPUNOV_SUCCESS)
+                return code;
             project_isotypic(qcc, nb_char, dimensions, proj);
 
             if ((nb_ren + 1) % 500 == 0)    // a bit of salt
@@ -830,12 +893,18 @@ lyapunov_exponents_isotypic(quad_cover * qcc, double *theta,
             nb_ren += 1;
         }
         theta[0] -= logl(qcc->length);
-        renormalize_length_quad_cover(qcc);
-        orthogonalize_iso(qcc, theta, nb_char, dimensions);
+        code = renormalize_length_quad_cover(qcc);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
+        code = orthogonalize_iso(qcc, theta, nb_char, dimensions);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
         project_isotypic(qcc, nb_char, dimensions, proj);
     }
 
     for (i = 1; i < qcc->nb_vectors + 1; i++)
         theta[i] /= (2 * theta[0]);
     theta[0] /= nb_iterations;
+
+    return LYAPUNOV_SUCCESS;
 }

@@ -33,13 +33,15 @@ print_vectors(quad_cover * qcc)
     }
 }
 
-void
+int
 set_random_vectors(quad_cover * qcc)
-/* set random orthogonal frame */
-/* warning: before calling this function call init_GS(dim) */
+/* set random orthogonal frame                                        */
+/* a single vector is normalized to L1 norm 1, as in the renormalization */
+/* of top_lyapunov_exponents_H_plus                                   */
+/* warning: with two vectors or more call init_GS(dim) before          */
 {
     size_t i, j;
-    double *vv, norm;
+    double *vv, norm = 0.;
 
     for (j = 0; j < qcc->nb_labels; ++j)
     {
@@ -57,41 +59,56 @@ set_random_vectors(quad_cover * qcc)
                 else
                     norm -= (qcc->labels)[i].v[j];
             }
+        for (i = 0; i < qcc->nb_labels; i++)
+            for (j = 0; j < qcc->degree; j++)
+                (qcc->labels)[i].v[j] /= norm;
+        return LYAPUNOV_SUCCESS;
     }
-    else
-        orthogonalize_GS(qcc, NULL);
+    return orthogonalize_GS(qcc, NULL);
 }
 
 int
 init_GS(size_t nb_vectors)
-/* allocate scal and scal_new in order that it contains at least 2*nb_vectors elements */
+/* allocate scal and scal_new in order that each contains at least nb_vectors elements */
+/* on failure the blocks already allocated are kept, with their previous size          */
 {
+    size_t size = (scal == NULL) ? 256 : scal_size;
+    double *a, *b;
+
+    while (size < nb_vectors)
+        size = (size * 3) / 2;
+
     if (scal == NULL)
     {
-        scal_size = 256;
         /* warning: scal and scal_new are switched in the GS orthogonalization */
         /* so it is safer to allocate them independently                       */
-        scal = (double *) malloc(scal_size * sizeof(double));
-        scal_new = (double *) malloc(scal_size * sizeof(double));
-        //printf("info: GS allocation with size %lu at %p and %p\n",scal_size, scal, scal_new);
+        a = (double *) malloc(size * sizeof(double));
+        if (a == NULL)
+            return LYAPUNOV_ERROR_ALLOCATION;
+        b = (double *) malloc(size * sizeof(double));
+        if (b == NULL)
+        {
+            free(a);
+            return LYAPUNOV_ERROR_ALLOCATION;
+        }
+        scal = a;
+        scal_new = b;
+        scal_size = size;
     }
-
-    else if (scal_size < nb_vectors)
+    else if (scal_size < size)
     {
-        while (scal_size < nb_vectors)
-            scal_size = (scal_size * 3) / 2;
-        scal = (double *) realloc(scal, scal_size * sizeof(double));
-        scal_new = (double *) realloc(scal_new, scal_size * sizeof(double));
-        //printf("info: GS reallocation with size %lu at %p and %p\n",scal_size,scal,scal_new);
+        a = (double *) realloc(scal, size * sizeof(double));
+        if (a == NULL)
+            return LYAPUNOV_ERROR_ALLOCATION;
+        scal = a;
+        b = (double *) realloc(scal_new, size * sizeof(double));
+        if (b == NULL)
+            return LYAPUNOV_ERROR_ALLOCATION;
+        scal_new = b;
+        scal_size = size;
     }
 
-    if (scal == NULL)
-    {
-        scal_size = 0;
-        return 1;
-    }
-
-    return 0;
+    return LYAPUNOV_SUCCESS;
 }
 
 void
@@ -107,7 +124,7 @@ free_GS(void)
     }
 }
 
-void
+int
 orthogonalize_GS(quad_cover * qcc, double *theta)
 /* orthogonalization using Gram-Schmidt process                                                */
 /* warning: this method should be called AFTER being sure that init_GS has been called         */
@@ -121,23 +138,12 @@ orthogonalize_GS(quad_cover * qcc, double *theta)
     double *tmp = NULL;
     double *vv;
 
-    /* some check that we will remove */
     if (qcc->nb_vectors < 2)
-    {
-        fprintf(stderr, "calling GS with nb_vectors < 2 is not possible.\n");
-        exit(EXIT_FAILURE);
-    }
+        return LYAPUNOV_ERROR_ARGUMENT;
     if (qcc->nb_vectors > qcc->degree * qcc->nb_labels)
-    {
-        fprintf(stderr, "too much vectors for the dimension!\n");
-        exit(EXIT_FAILURE);
-    }
+        return LYAPUNOV_ERROR_ARGUMENT;
     if (scal == NULL || scal_new == NULL)
-    {
-        fprintf(stderr,
-                "you must call init_GS before calling orthogonalize_GS.\n");
-        exit(EXIT_FAILURE);
-    }
+        return LYAPUNOV_ERROR_NO_INIT_GS;
 
     /* put v in the holonomy free subspace */
     /* compute <v_0,v_1> in scal_new[0] */
@@ -253,10 +259,12 @@ orthogonalize_GS(quad_cover * qcc, double *theta)
         for (k = 0; k < qcc->degree; ++k)
             vv[i + qcc->nb_vectors * k] /= norm;
     }
+
+    return LYAPUNOV_SUCCESS;
 }
 
 
-void
+int
 orthogonalize_iso(quad_cover * qcc, double *theta, size_t nb_char,
                   size_t * dimensions)
 /* orthogonalization using Gram-Schmidt process                                                */
@@ -304,18 +312,10 @@ orthogonalize_iso(quad_cover * qcc, double *theta, size_t nb_char,
         if (dimensions[i_char] > 1)
         {
 
-            /* some check that we will remove */
             if (qcc->nb_vectors > qcc->degree * qcc->nb_labels)
-            {
-                fprintf(stderr, "too much vectors for the dimension!\n");
-                exit(EXIT_FAILURE);
-            }
+                return LYAPUNOV_ERROR_ARGUMENT;
             if (scal == NULL || scal_new == NULL)
-            {
-                fprintf(stderr,
-                        "you must call init_GS before calling orthogonalize_GS.\n");
-                exit(EXIT_FAILURE);
-            }
+                return LYAPUNOV_ERROR_NO_INIT_GS;
 
             /* put v in the holonomy free subspace */
             /* compute <v_0,v_1> in scal_new[0] */
@@ -440,6 +440,8 @@ orthogonalize_iso(quad_cover * qcc, double *theta, size_t nb_char,
         }
         sum_dimensions += dimensions[i_char];
     }
+
+    return LYAPUNOV_SUCCESS;
 }
 
 void
@@ -469,7 +471,7 @@ check_orthogonality(quad_cover * qcc)
 }
 
 
-void
+int
 check_orthogonality_iso(quad_cover * qcc, size_t nb_char, size_t * dimensions)
 {
     double s;
@@ -481,12 +483,7 @@ check_orthogonality_iso(quad_cover * qcc, size_t nb_char, size_t * dimensions)
         sum_dimensions += dimensions[i_char];
 
     if (sum_dimensions != qcc->nb_vectors)
-    {
-        fprintf(stderr,
-                "Wrong isotypic decomposition : dimensions doesn't match\nSum of isotypic dimensions : %zu,   nb_vectors : %zu",
-                sum_dimensions, qcc->nb_vectors);
-        exit(EXIT_FAILURE);
-    }
+        return LYAPUNOV_ERROR_ARGUMENT;
 
     sum_dimensions = 0;
 
@@ -508,22 +505,16 @@ check_orthogonality_iso(quad_cover * qcc, size_t nb_char, size_t * dimensions)
                 }
 
                 if (i1 == i2 && (s - 1) > 0x40000000000)
-                {
-                    fprintf(stderr, "Wrong normalisation\nNorm : %lf\n", s);
-                    exit(EXIT_FAILURE);
-                }
+                    return LYAPUNOV_ERROR_ORTHOGONALITY;
 
                 if (i1 != i2 && s > 0x40000000000)
-                {
-                    fprintf(stderr,
-                            "Wrong orthogonalisation\nScalar product : %lf\n",
-                            s);
-                    exit(EXIT_FAILURE);
-                }
+                    return LYAPUNOV_ERROR_ORTHOGONALITY;
             }
         }
         sum_dimensions += dimensions[i_char];
     }
+
+    return LYAPUNOV_SUCCESS;
 }
 
 

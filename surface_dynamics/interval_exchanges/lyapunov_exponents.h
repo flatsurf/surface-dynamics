@@ -9,6 +9,29 @@
 
 //#define USE_KAHAN_SUMMATION
 
+/***************************************************************/
+/* return codes of the functions below that return an int code */
+/* (new_generalized_permutation and new_quad_cover return NULL */
+/* on an allocation failure instead)                           */
+/***************************************************************/
+
+/* the function succeeded */
+#define LYAPUNOV_SUCCESS              0
+/* an allocation failed (init_GS) */
+#define LYAPUNOV_ERROR_ALLOCATION     1
+/* invalid argument: more vectors than the dimension degree x nb_labels, */
+/* fewer than two vectors in a Gram-Schmidt orthogonalization, or        */
+/* dimensions of the isotypic components not summing to nb_vectors       */
+#define LYAPUNOV_ERROR_ARGUMENT       2
+/* a Gram-Schmidt orthogonalization was called before init_GS */
+#define LYAPUNOV_ERROR_NO_INIT_GS     3
+/* renormalize_length_quad_cover needs a negative factor to equalize */
+/* the total lengths of the top and of the bottom                    */
+#define LYAPUNOV_ERROR_RENORMALIZATION 4
+/* check_orthogonality_iso found a vector that is not normalized or */
+/* two vectors that are not orthogonal                              */
+#define LYAPUNOV_ERROR_ORTHOGONALITY  5
+
 /* vectors convention                                            */
 /* 0 <= i < nb_vectors                                           */
 /* 0 <= j < nb_intervals                                         */
@@ -101,21 +124,21 @@ void free_quad_cover(quad_cover ** qcc);
 int check_quad_cover(quad_cover * qcc);
 void print_quad_cover(quad_cover * qcc);
 void set_lengths(quad_cover * qcc, long double * lengths);
-void set_random_lengths_quad_cover(quad_cover * qcc);
-void renormalize_length_quad_cover(quad_cover * qcc);
-void randomize_length_quad_cover(quad_cover * qcc);
+int set_random_lengths_quad_cover(quad_cover * qcc);
+int renormalize_length_quad_cover(quad_cover * qcc);
+int randomize_length_quad_cover(quad_cover * qcc);
 
-void lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_induction);
-void lyapunov_exponents_isotypic(quad_cover *qcc, double *theta, size_t nb_induction, size_t nb_char, size_t *dimensions, double* projections);
+int lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_induction);
+int lyapunov_exponents_isotypic(quad_cover *qcc, double *theta, size_t nb_induction, size_t nb_char, size_t *dimensions, double* projections);
 /* Projections are applied with a left product to vectors.
    The set of matrice is expected to be a list with the following form :
        M_(i_char)[(lab_i, deg_i), (lab_j, deg_j)] = projections [i_char*(size_of_matrix**2) + (deg_i*nb_labels + lab_i)*size_of_matrix + (deg_j*nb_labels + lab_j)]
    and the vectors
        v_k[lab_i, deg_i] = labels[lab_i].v[ k + nb_vector * deg_i]*/
 
-void top_lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_iterations);
+int top_lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_iterations);
 
-/* one step of Rauzy induction with Zorich acceleration */
+/* one step of Rauzy induction (no Zorich acceleration) */
 /* depending on the method chosen, the vectors are updated differently */
 void rauzy_induction_quad_cover(quad_cover *qcc);
 void rauzy_induction_H_plus_quad_cover(quad_cover *qcc);
@@ -124,15 +147,15 @@ void rauzy_induction_H_plus_quad_cover(quad_cover *qcc);
 /* a bit of linear algebra */
 /***************************/
 
-void set_random_vectors(quad_cover * qcc);
+int set_random_vectors(quad_cover * qcc);
 void print_vectors(quad_cover * qcc);
 
 int init_GS(size_t dim);
 void free_GS(void);
-void orthogonalize_GS(quad_cover * qcc, double * theta);
-void orthogonalize_iso(quad_cover * qcc, double * theta, size_t nb_char, size_t* dimension);
+int orthogonalize_GS(quad_cover * qcc, double * theta);
+int orthogonalize_iso(quad_cover * qcc, double * theta, size_t nb_char, size_t* dimension);
 void check_orthogonality(quad_cover * qcc);
-void check_orthogonality_iso(quad_cover *qcc, size_t nb_char, size_t* dimensions);
+int check_orthogonality_iso(quad_cover *qcc, size_t nb_char, size_t* dimensions);
 
 /*TODO: inline troubles*/
 void project_isotypic(quad_cover *qcc, size_t nb_char, size_t* dimension, double* projections);
