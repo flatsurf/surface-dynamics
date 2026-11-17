@@ -882,6 +882,56 @@ class PermutationCover:
         from surface_dynamics.misc.group_representation import real_characters
         return real_characters(self.group())
 
+    def _selected_characters(self, characters):
+        r"""
+        Return the list of the real characters selected by ``characters``,
+        in the order of ``self._real_characters()[0]``.
+
+        INPUT:
+
+        - ``characters`` -- ``None`` or ``True`` for all the characters, one
+          character, or a list of characters
+
+        EXAMPLES::
+
+            sage: from surface_dynamics import iet
+            sage: from sage.all import Zmod
+            sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
+            sage: c = p.regular_cover(Zmod(7), [2, 1, 1])
+            sage: ch7 = c._real_characters()[0]
+            sage: len(c._selected_characters(None))
+            4
+            sage: c._selected_characters(ch7[2]) == [ch7[2]]
+            True
+            sage: c._selected_characters([ch7[3], ch7[1]]) == [ch7[1], ch7[3]]
+            True
+
+        TESTS::
+
+            sage: c._selected_characters((1, 2))
+            Traceback (most recent call last):
+            ...
+            ValueError: (1, 2) is an invalid character
+            sage: c._selected_characters([])
+            Traceback (most recent call last):
+            ...
+            ValueError: no character selected
+        """
+        all_characters = self._real_characters()[0]
+        if characters is None or characters is True:
+            return list(all_characters)
+        if not isinstance(characters, (tuple, list)) or not characters:
+            raise ValueError("no character selected" if isinstance(characters, (tuple, list))
+                             else f"{characters} is not a character or a list of characters")
+        if isinstance(characters[0], (tuple, list)):
+            characters = [tuple(c) for c in characters]
+        else:
+            characters = [tuple(characters)]
+        for c in characters:
+            if c not in all_characters:
+                raise ValueError(f"{c} is an invalid character")
+        return [c for c in all_characters if c in characters]
+
     def isotypic_projectors(self, characters=None, floating_point=True):
         r"""
         Return the list of projectors on isotypical components in the canonical basis
@@ -889,9 +939,10 @@ class PermutationCover:
 
         INPUT:
 
-        - ``characters`` - (default ``None``), if set to ``None`` compute projectors for
-          all characters, otherwise if set to a list of characters return only the projectors
-          for these characters.
+        - ``characters`` - (default ``None``), ``None`` to compute the projectors for
+          all characters, one character or a list of characters to return only the
+          projectors for these characters. The projectors come in the order of the
+          characters of the group, whatever the order of ``characters``.
 
         - ``floating_point`` - (default ``True``) if set to ``True`` then all computations are
           performed over floating point numbers. Otherwise, exact cyclotomic elements are kept
@@ -945,18 +996,8 @@ class PermutationCover:
             ....:     assert sorted(c2.isotypic_projectors(floating_point=False)[1]) == ans
             ....:     assert c1.genus() == sum(ans)
         """
-        if characters is None or characters is True:
-            characters = self._real_characters()[0]
-        elif isinstance(characters, (tuple, list)):
-            if isinstance(characters[0], (tuple, list)):
-                characters = map(tuple, characters)
-            else:
-                characters = [tuple(characters)]
-
+        characters = self._selected_characters(characters)
         all_characters = self._real_characters()[0]
-        for c in characters:
-            if c not in all_characters:
-                raise ValueError(f"{c} is an invalid character")
 
         nc = len(characters)
         na = len(all_characters)
@@ -1014,7 +1055,9 @@ class PermutationCover:
         INPUT:
 
          - ``nb_vectors`` -- the number of exponents to compute. The number of
-           vectors must not exceed the dimension of the space!
+           vectors must not exceed the dimension of the space! It can not be
+           given with ``isotypic_decomposition``: the number of vectors is then
+           the sum of the dimensions of the characters.
 
          - ``nb_experiments`` -- the number of experiments to perform. It might
            be around 100 (default value) in order that the estimation of
@@ -1032,8 +1075,11 @@ class PermutationCover:
          - ``return_speed`` -- whether or not return the lyapunov exponents list
            in a pair with the speed of the geodesic.
 
-         - ``isotypic_decomposition`` -- either a boolean or a character or a
-           list of characters.
+         - ``isotypic_decomposition`` -- either ``True`` for all the real
+           characters, or one character or a list of characters (as in
+           ``self._real_characters()[0]``). The result is then a list with one
+           list of exponents per character, in the order of the characters of
+           the group.
 
          - ``return_char`` -- whether or not return the character corresponding to
            the isotypic component.
@@ -1124,12 +1170,51 @@ class PermutationCover:
             Traceback (most recent call last):
             ...
             ValueError: the number of vectors (=4) must be between 1 and the dimension n * degree = 3
+
+        A single character of dimension 1::
+
+            sage: q = Stratum([1,1,-1,-1], k=2).unique_component()
+            sage: p = q.permutation_representative(reduced=False).orientation_cover()
+            sage: p._real_characters()[0]
+            [(1, -1), (1, 1)]
+            sage: p.lyapunov_exponents_H_plus(isotypic_decomposition=(1, 1), nb_experiments=2, nb_iterations=2**14)  # abs tol 0.1
+            [[0.667]]
+
+        A character of dimension 0 alone and a list of characters::
+
+            sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
+            sage: c = p.regular_cover(Zmod(7), [2, 1, 1])
+            sage: ch7 = c._real_characters()[0]
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition=ch7[0], nb_experiments=1, nb_iterations=2**12)
+            [[]]
+            sage: r = c.lyapunov_exponents_H_plus(isotypic_decomposition=ch7[0], return_speed=True,
+            ....:                                 nb_experiments=1, nb_iterations=2**12)
+            sage: r[1]
+            [[]]
+            sage: r = c.lyapunov_exponents_H_plus(isotypic_decomposition=[ch7[3], ch7[1]], return_char=True,
+            ....:                                 nb_experiments=1, nb_iterations=2**12)
+            sage: [chi for _, chi in r] == [ch7[1], ch7[3]]
+            True
+
+        The number of vectors can not be given with the characters::
+
+            sage: p = q.permutation_representative(reduced=False).orientation_cover()
+            sage: p.lyapunov_exponents_H_plus(nb_vectors=1, isotypic_decomposition=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors can not be given with isotypic_decomposition: the number of vectors is the sum of the dimensions of the characters
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time
         from surface_dynamics.misc.statistics import mean_and_std_dev
 
         n = len(self)
+
+        if isotypic_decomposition:
+            if nb_vectors is not None:
+                raise ValueError("nb_vectors can not be given with isotypic_decomposition: "
+                                 "the number of vectors is the sum of the dimensions of the characters")
+            chars = self._selected_characters(isotypic_decomposition)
 
         if nb_vectors is None:
             nb_vectors = self.genus()
@@ -1169,16 +1254,22 @@ class PermutationCover:
 
         flatten = False
         if isotypic_decomposition:
-            projections, dimensions = self.isotypic_projectors(characters=isotypic_decomposition,
+            projections, dimensions = self.isotypic_projectors(characters=chars,
                                                                floating_point=True)
+            call_dimensions = dimensions
+            if not sum(dimensions):
+                # no vector to follow: the speed is the only output used,
+                # and one vector without projection computes it fastest
+                projections = None
+                call_dimensions = [1]
         else:
             projections = None
-            dimensions = [nb_vectors]
+            dimensions = call_dimensions = [nb_vectors]
 
         t0 = time.time()
         res = lyapunov_exponents.lyapunov_exponents_H_plus_cover(
             gp, k, twin, self._permut_cover, nb_experiments, nb_iterations,
-            dimensions, projections, None, verbose)
+            call_dimensions, projections, None, verbose)
         t1 = time.time()
 
         res_final = []
@@ -1203,7 +1294,7 @@ class PermutationCover:
                 res_int = []
                 if verbose:
                     output_file.write("##### char_%d #####\n" % (i_char))
-                    output_file.write("chi = {}\n".format(self._real_characters()[0][i_char]))
+                    output_file.write("chi = {}\n".format(chars[i_char]))
                     output_file.write("dim = {}\n".format(dimensions[i_char]))
                 for i in range(i_0, i_0 + dimensions[i_char]):
                     m, d = mean_and_std_dev(res[i])
@@ -1211,7 +1302,7 @@ class PermutationCover:
                     if verbose:
                         output_file.write("theta_%d          : %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (
                             i, m, d, 2.576*d/sqrt(nb_experiments)))
-                res_final.append((res_int, self._real_characters()[0][i_char])
+                res_final.append((res_int, chars[i_char])
                                  if return_char else res_int)
                 i_0 += dimensions[i_char]
 

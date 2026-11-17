@@ -108,7 +108,9 @@ def lyapunov_exponents_H_plus_cover(
 
     - ``dimensions`` -- number of vectors we want for each component
 
-    - ``projections`` -- isotypic projection matrices
+    - ``projections`` -- isotypic projection matrices; with projections the
+      vectors are projected whatever their number, a single vector
+      included
 
     - ``lengths`` -- ``None`` or a list of ``n`` lengths, one per label, set
       before the experiments; each experiment starts from random lengths,
@@ -308,7 +310,7 @@ def lyapunov_exponents_H_plus_cover(
         # the C calls between sig_on() and sig_off() allocate nothing: on an
         # interrupt, sig_on() jumps out of them and the finally clause below
         # releases every buffer
-        if nb_vectors == 1:
+        if nb_vectors == 1 and projections is None:
             i = 0
             while i < nb_experiments:
                 sig_on()

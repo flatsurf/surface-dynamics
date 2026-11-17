@@ -22,3 +22,11 @@
   their covers and of origamis, which ignored Ctrl-C and ``alarm`` until
   they returned: they can now be interrupted, and the next computation in
   the same session works.
+
+* Fixed ``PermutationCover.lyapunov_exponents_H_plus`` with
+  ``isotypic_decomposition``: a single character of dimension 1 returned the
+  top exponent of the whole cover; a character of dimension 0 alone raised
+  an error; ``return_char`` returned the wrong characters for a subset of
+  the characters; a list of characters raised ``TypeError``; ``nb_vectors``
+  given with it, or to ``lyapunov_exponents_H_minus``, was ignored and now
+  raises ``ValueError``.

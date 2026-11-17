@@ -1072,16 +1072,16 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None):
         r"""
-        Compute the H^+ Lyapunov exponents of the stratum associated to this
+        Compute the H^- Lyapunov exponents of the stratum associated to this
         permutation.
 
-        This method calls a C library. It might be significantly faster if
-        ``nb_vectors=1`` (or if it is not provided but genus is 1).
+        This method calls a C library.
 
         INPUT:
 
-        - ``nb_vectors`` -- the number of exponents to compute. The number of
-          vectors must not exceed the dimension of the space!
+        - ``nb_vectors`` -- must be left to ``None``: the whole H^- spectrum
+          is computed, its size being the dimension of the H^- isotypic
+          component of the orientation cover
 
          - ``nb_experiments`` -- the number of experiments to perform. It might
            be around 100 (default value) in order that the estimation of
@@ -1143,6 +1143,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             3
             sage: sum(lexp)  # abs tol .1
             1.5725
+
+        TESTS::
+
+            sage: p.lyapunov_exponents_H_minus(nb_vectors=1)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors can not be given with isotypic_decomposition: the number of vectors is the sum of the dimensions of the characters
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
