@@ -9,12 +9,6 @@
 /* 0 <= k < nb_intervals */
 /*  index at pos (i,j,k) = v[k + nb_intervals * (j + degree * i)] */
 
-/* global variable used in GS orthogonalisation                                 */
-/* they must be dynamic so we keep them here in order to avoid many malloc/free */
-double *scal = NULL;
-double *scal_new = NULL;
-size_t scal_size = 0;
-
 void
 print_vectors(quad_cover * qcc)
 {
@@ -35,10 +29,9 @@ print_vectors(quad_cover * qcc)
 
 int
 set_random_vectors(quad_cover * qcc)
-/* set random orthogonal frame                                        */
+/* set random orthogonal frame                                           */
 /* a single vector is normalized to L1 norm 1, as in the renormalization */
-/* of top_lyapunov_exponents_H_plus                                   */
-/* warning: with two vectors or more call init_GS(dim) before          */
+/* of top_lyapunov_exponents_H_plus                                      */
 {
     size_t i, j;
     double *vv, norm = 0.;
@@ -68,82 +61,26 @@ set_random_vectors(quad_cover * qcc)
 }
 
 int
-init_GS(size_t nb_vectors)
-/* allocate scal and scal_new in order that each contains at least nb_vectors elements */
-/* on failure the blocks already allocated are kept, with their previous size          */
-{
-    size_t size = (scal == NULL) ? 256 : scal_size;
-    double *a, *b;
-
-    while (size < nb_vectors)
-        size = (size * 3) / 2;
-
-    if (scal == NULL)
-    {
-        /* warning: scal and scal_new are switched in the GS orthogonalization */
-        /* so it is safer to allocate them independently                       */
-        a = (double *) malloc(size * sizeof(double));
-        if (a == NULL)
-            return LYAPUNOV_ERROR_ALLOCATION;
-        b = (double *) malloc(size * sizeof(double));
-        if (b == NULL)
-        {
-            free(a);
-            return LYAPUNOV_ERROR_ALLOCATION;
-        }
-        scal = a;
-        scal_new = b;
-        scal_size = size;
-    }
-    else if (scal_size < size)
-    {
-        a = (double *) realloc(scal, size * sizeof(double));
-        if (a == NULL)
-            return LYAPUNOV_ERROR_ALLOCATION;
-        scal = a;
-        b = (double *) realloc(scal_new, size * sizeof(double));
-        if (b == NULL)
-            return LYAPUNOV_ERROR_ALLOCATION;
-        scal_new = b;
-        scal_size = size;
-    }
-
-    return LYAPUNOV_SUCCESS;
-}
-
-void
-free_GS(void)
-{
-    scal_size = 0;
-    if (scal != NULL)
-    {
-        free(scal);
-        free(scal_new);
-        scal = NULL;
-        scal_new = NULL;
-    }
-}
-
-int
 orthogonalize_GS(quad_cover * qcc, double *theta)
 /* orthogonalization using Gram-Schmidt process                                                */
-/* warning: this method should be called AFTER being sure that init_GS has been called         */
 /* it theta is not NULL it is updated by 2*log of the diagonal from position 1 to nb_vectors   */
 /* warning: it is 2*log(entry) and not log(entry)                                              */
 /* element at position (i,j,k): (qcc->labels)[j].v[i + nb_vectors*k];                          */
+/* the buffers qcc->scal and qcc->scal_new are read through local pointers, swapped locally:   */
+/* the fields of qcc are never written, so that a call interrupted by a jump leaves qcc valid  */
 {
     size_t i, ii, j, k;
 
     double norm, sqnorm, c;
     double *tmp = NULL;
     double *vv;
+    double *scal = qcc->scal;
+    double *scal_new = qcc->scal_new;
 
     if (qcc->nb_vectors < 2)
         return LYAPUNOV_ERROR_ARGUMENT;
     if (qcc->nb_vectors > qcc->degree * qcc->nb_labels)
         return LYAPUNOV_ERROR_ARGUMENT;
-    if (scal == NULL || scal_new == NULL)
-        return LYAPUNOV_ERROR_NO_INIT_GS;
 
     /* put v in the holonomy free subspace */
     /* compute <v_0,v_1> in scal_new[0] */
@@ -268,10 +205,10 @@ int
 orthogonalize_iso(quad_cover * qcc, double *theta, size_t nb_char,
                   size_t * dimensions)
 /* orthogonalization using Gram-Schmidt process                                                */
-/* warning: this method should be called AFTER being sure that init_GS has been called         */
 /* it theta is not NULL it is updated by 2*log of the diagonal from position 1 to nb_vectors   */
 /* warning: it is 2*log(entry) and not log(entry)                                              */
 /* element at position (i,j,k): (qcc->labels)[j].v[i + nb_vectors*k];                          */
+/* the buffers qcc->scal and qcc->scal_new are used as in orthogonalize_GS                     */
 {
     int sum_dimensions = 0;
     size_t i, ii, i_char, j, k;
@@ -279,6 +216,8 @@ orthogonalize_iso(quad_cover * qcc, double *theta, size_t nb_char,
     double norm, sqnorm, c;
     double *tmp = NULL;
     double *vv;
+    double *scal = qcc->scal;
+    double *scal_new = qcc->scal_new;
 
     for (i_char = 0; i_char < nb_char; ++i_char)
     {
@@ -314,8 +253,6 @@ orthogonalize_iso(quad_cover * qcc, double *theta, size_t nb_char,
 
             if (qcc->nb_vectors > qcc->degree * qcc->nb_labels)
                 return LYAPUNOV_ERROR_ARGUMENT;
-            if (scal == NULL || scal_new == NULL)
-                return LYAPUNOV_ERROR_NO_INIT_GS;
 
             /* put v in the holonomy free subspace */
             /* compute <v_0,v_1> in scal_new[0] */

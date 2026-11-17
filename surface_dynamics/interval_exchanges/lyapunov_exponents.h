@@ -17,14 +17,12 @@
 
 /* the function succeeded */
 #define LYAPUNOV_SUCCESS              0
-/* an allocation failed (init_GS) */
+/* an allocation failed */
 #define LYAPUNOV_ERROR_ALLOCATION     1
 /* invalid argument: more vectors than the dimension degree x nb_labels, */
 /* fewer than two vectors in a Gram-Schmidt orthogonalization, or        */
 /* dimensions of the isotypic components not summing to nb_vectors       */
 #define LYAPUNOV_ERROR_ARGUMENT       2
-/* a Gram-Schmidt orthogonalization was called before init_GS */
-#define LYAPUNOV_ERROR_NO_INIT_GS     3
 /* renormalize_length_quad_cover needs a negative factor to equalize */
 /* the total lengths of the top and of the bottom                    */
 #define LYAPUNOV_ERROR_RENORMALIZATION 4
@@ -95,9 +93,18 @@ typedef struct{
   label * labels;          /* array of labels                               */
   interval * intervals;    /* array of intervals                            */
   long double length;      /* length of the top and bot intervals           */
+  /* the vectors of the labels and buffer are the nb_labels + 1 slices of size  */
+  /* degree x nb_vectors of the single block v_storage; the induction swaps the */
+  /* pointers of buffer and of a label, and a swap interrupted halfway leaves   */
+  /* two equal pointers: only v_storage is freed                                */
+  double * v_storage;
   double * buffer;         /* a buffer of size degree x nb_vectors          */
   double * v_buffer;         /* a buffer of size degree x nb_labels         */
   size_t *perm_buffer, *perm_one, *perm_two;
+  /* two buffers of size nb_vectors used by the Gram-Schmidt orthogonalization:  */
+  /* the scalar products of the current vector with the previous ones, and those */
+  /* of the next vector, swapped from one vector to the next                     */
+  double *scal, *scal_new;
 } quad_cover;
 
 /*The convention for orientation of path around is given by polygonal representation
@@ -150,8 +157,6 @@ void rauzy_induction_H_plus_quad_cover(quad_cover *qcc);
 int set_random_vectors(quad_cover * qcc);
 void print_vectors(quad_cover * qcc);
 
-int init_GS(size_t dim);
-void free_GS(void);
 int orthogonalize_GS(quad_cover * qcc, double * theta);
 int orthogonalize_iso(quad_cover * qcc, double * theta, size_t nb_char, size_t* dimension);
 void check_orthogonality(quad_cover * qcc);

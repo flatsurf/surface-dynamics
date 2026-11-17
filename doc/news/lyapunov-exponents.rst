@@ -17,3 +17,8 @@
 
 * Fixed ``lyapunov_exponents_H_minus(return_speed=True)``, which returned
   the speed alone instead of the pair ``(speed, exponents)``.
+
+* Fixed the computations of Lyapunov exponents of interval exchanges, of
+  their covers and of origamis, which ignored Ctrl-C and ``alarm`` until
+  they returned: they can now be interrupted, and the next computation in
+  the same session works.

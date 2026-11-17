@@ -146,11 +146,14 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
         return NULL;
 
     /* free_quad_cover reads these pointers */
+    qcc->v_storage = NULL;
     qcc->buffer = NULL;
     qcc->v_buffer = NULL;
     qcc->perm_one = NULL;
     qcc->perm_two = NULL;
     qcc->perm_buffer = NULL;
+    qcc->scal = NULL;
+    qcc->scal_new = NULL;
 
     qcc->intervals = (interval *) malloc(2 * gp->n * sizeof(interval));
     if (qcc->intervals == NULL)
@@ -171,29 +174,31 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
     qcc->degree = degree;
     qcc->nb_vectors = nb_vectors;
 
-    for (i = 0; i < gp->n; ++i)
-        (qcc->labels)[i].v = NULL;
-
-    for (i = 0; i < gp->n; ++i)
-    {
-        (qcc->labels)[i].sigma = sigma[i];
-        (qcc->labels)[i].v =
-            (double *) malloc(degree * nb_vectors * sizeof(double));
-        if (qcc->labels[i].v == NULL)
-        {
-            free_quad_cover(&qcc);  // this is safe
-            return NULL;
-        }
-    }
-
-    qcc->buffer = (double *) malloc(degree * nb_vectors * sizeof(double));
-    if (qcc->buffer == NULL)
+    /* the vectors of the labels and qcc->buffer are consecutive slices of */
+    /* qcc->v_storage (see the definition of quad_cover)                  */
+    qcc->v_storage = (double *) malloc((gp->n + 1) * degree * nb_vectors * sizeof(double));
+    if (qcc->v_storage == NULL)
     {
         free_quad_cover(&qcc);
         return NULL;
     }
+    for (i = 0; i < gp->n; ++i)
+    {
+        (qcc->labels)[i].sigma = sigma[i];
+        (qcc->labels)[i].v = qcc->v_storage + i * degree * nb_vectors;
+    }
+    qcc->buffer = qcc->v_storage + gp->n * degree * nb_vectors;
+
     qcc->v_buffer = (double *) malloc(degree * gp->n * sizeof(double));
     if (qcc->v_buffer == NULL)
+    {
+        free_quad_cover(&qcc);
+        return NULL;
+    }
+    /* an orthogonalization of i <= nb_vectors vectors reads the entries below i */
+    qcc->scal = (double *) malloc(nb_vectors * sizeof(double));
+    qcc->scal_new = (double *) malloc(nb_vectors * sizeof(double));
+    if (qcc->scal == NULL || qcc->scal_new == NULL)
     {
         free_quad_cover(&qcc);
         return NULL;
@@ -414,19 +419,26 @@ free_quad_cover(quad_cover ** qcc)
             (*qcc)->v_buffer = NULL;
         }
 
-        if ((*qcc)->buffer != NULL)
+        /* the vectors of the labels and buffer are slices of v_storage */
+        if ((*qcc)->v_storage != NULL)
         {
-            free((*qcc)->buffer);
+            free((*qcc)->v_storage);
+            (*qcc)->v_storage = NULL;
             (*qcc)->buffer = NULL;
+            for (i = 0; i < (*qcc)->nb_labels; ++i)
+                ((*qcc)->labels)[i].v = NULL;
         }
 
-        for (i = 0; i < (*qcc)->nb_labels; ++i)
+        if ((*qcc)->scal != NULL)
         {
-            if (((*qcc)->labels)[i].v != NULL)
-            {
-                free(((*qcc)->labels)[i].v);
-                ((*qcc)->labels)[i].v = NULL;
-            }
+            free((*qcc)->scal);
+            (*qcc)->scal = NULL;
+        }
+
+        if ((*qcc)->scal_new != NULL)
+        {
+            free((*qcc)->scal_new);
+            (*qcc)->scal_new = NULL;
         }
 
         if ((*qcc)->labels != NULL)

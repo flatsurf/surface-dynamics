@@ -286,6 +286,11 @@ origami_data * new_origami_data(size_t degree, size_t nb_vectors, int *pa, int *
 		   ((o->vb[i] = (double *) malloc(degree * sizeof(double))) == NULL))
 			return NULL;
 
+	/* allocated here so that lyapunov_exponents allocates nothing and */
+	/* can be interrupted by a jump out of it                          */
+	if((o->theta = (double *) malloc((nb_vectors + 1) * sizeof(double))) == NULL)
+		return NULL;
+
 	return o;
 }
 
@@ -310,6 +315,7 @@ void free_origami_data(origami_data *o)
 				if(o->vb[i] != NULL) free(o->vb[i]);
 			free(o->vb);
 		}
+		if(o->theta != NULL) free(o->theta);
 
 		free(o);
 	}
@@ -366,7 +372,7 @@ void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double * ttheta)
 	double **vb = o->vb;
 
 	/* lyapunov exponents */
-	double *theta = (double *) malloc((NB_VECTORS+1)*sizeof(double));
+	double *theta = o->theta;
 
 	/* data for the iet */
 	size_t order;
@@ -482,8 +488,6 @@ void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double * ttheta)
 
 	for(i=0; i<NB_VECTORS+1; ++i)
 		ttheta[i] += theta[i];
-
-	free(theta);
 }
 
 /**********************************/
@@ -536,6 +540,11 @@ origami_with_involution_data * new_origami_with_involution_data(
 		   ((o->vb[i] = (double *) malloc(degree * sizeof(double))) == NULL))
 			return NULL;
 
+	/* allocated here so that lyapunov_exponents_with_involution allocates */
+	/* nothing and can be interrupted by a jump out of it                  */
+	if((o->theta = (double *) malloc((nb_vectors + 1) * sizeof(double))) == NULL)
+		return NULL;
+
 #if _VERBOSE_ > 20
 	printf(" new done\n");
 	printf("involution:");
@@ -549,7 +558,7 @@ origami_with_involution_data * new_origami_with_involution_data(
 void free_origami_with_involution_data(origami_with_involution_data *o)
 {
 	size_t i;
-	size_t nb_vectors = o->nb_vectors_p + o->nb_vectors_m;
+	size_t nb_vectors;
 
 #if _VERBOSE_ > 20
 	printf("free...");
@@ -557,6 +566,7 @@ void free_origami_with_involution_data(origami_with_involution_data *o)
 
 	if(o != NULL)
 	{
+		nb_vectors = o->nb_vectors_p + o->nb_vectors_m;
 		if(o->pa != NULL) free(o->pa);
 		if(o->pb != NULL) free(o->pb);
 		if(o->s  != NULL) free(o->s);
@@ -573,6 +583,7 @@ void free_origami_with_involution_data(origami_with_involution_data *o)
 				if(o->vb[i] != NULL) free(o->vb[i]);
 			free(o->vb);
 		}
+		if(o->theta != NULL) free(o->theta);
 
 		free(o);
 	}
@@ -693,7 +704,7 @@ void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t 
 	double **vb = o->vb;
 
 	/* lyapunov exponents */
-	double *theta = (double *) malloc((NB_VECTORS+1)*sizeof(double));
+	double *theta = o->theta;
 
 	/* data for the iet */
 	size_t order;
@@ -901,7 +912,5 @@ void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t 
 
 	for(i=0; i<NB_VECTORS+1; ++i)
 		ttheta[i] += theta[i];
-
-	free(theta);
 }
 

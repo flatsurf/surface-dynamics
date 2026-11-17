@@ -15,6 +15,7 @@ cimport numpy as np
 from builtins import range
 
 from libc.stdlib cimport malloc, free
+from cysignals.signals cimport sig_on, sig_off
 from math import isnan, isinf
 from operator import index
 
@@ -29,7 +30,6 @@ cdef extern from "lyapunov_exponents.h":
         LYAPUNOV_SUCCESS
         LYAPUNOV_ERROR_ALLOCATION
         LYAPUNOV_ERROR_ARGUMENT
-        LYAPUNOV_ERROR_NO_INIT_GS
         LYAPUNOV_ERROR_RENORMALIZATION
         LYAPUNOV_ERROR_ORTHOGONALITY
 
@@ -55,8 +55,6 @@ cdef extern from "lyapunov_exponents.h":
     # algorithms
     # void rauzy_induction_H_plus_quad_cover(quad_cover *qcc)
 
-    int init_GS(size_t dim)
-    void free_GS()
     # int orthogonalize_GS(quad_cover * qcc, double * theta)
 
     int lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_induction)
@@ -75,8 +73,6 @@ cdef int check_code(int code) except -1:
         raise MemoryError("allocation failure in the computation of Lyapunov exponents")
     if code == LYAPUNOV_ERROR_ARGUMENT:
         raise ValueError("invalid number of vectors or isotypic dimensions for the dimension of the cover")
-    if code == LYAPUNOV_ERROR_NO_INIT_GS:
-        raise RuntimeError("Gram-Schmidt orthogonalization without its buffers (init_GS not called)")
     if code == LYAPUNOV_ERROR_RENORMALIZATION:
         raise RuntimeError("the lengths of the top and of the bottom intervals cannot be renormalized")
     if code == LYAPUNOV_ERROR_ORTHOGONALITY:
@@ -176,6 +172,16 @@ def lyapunov_exponents_H_plus_cover(
         Traceback (most recent call last):
         ...
         ValueError: projections of shape (1, 3, 3) instead of (1, 4, 4)
+
+    The computation can be interrupted, and the next one works::
+
+        sage: from cysignals.alarm import alarm
+        sage: alarm(0.5); lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 1, 2**34, [2], None, None, False)
+        Traceback (most recent call last):
+        ...
+        AlarmInterrupt
+        sage: len(lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 1, 2**10, [2], None, None, False))
+        3
     """
     cdef int i, n
     cdef int *p = NULL   # permutation
@@ -190,7 +196,8 @@ def lyapunov_exponents_H_plus_cover(
     cdef double *theta = NULL
     cdef double *proj = NULL
     cdef long double *lengths_c = NULL
-    cdef bint gs_initialized = False
+    cdef size_t nb_iterations_c
+    cdef int code
     cdef np.ndarray[np.float64_t, ndim=1] flat_projections
 
     if not isinstance(gp, (tuple, list)) or not isinstance(twin, (tuple, list)):
@@ -247,6 +254,7 @@ def lyapunov_exponents_H_plus_cover(
         raise ValueError("the number of experiments (={}) must be positive".format(nb_experiments))
     if nb_iterations <= 0:
         raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
+    nb_iterations_c = nb_iterations
     if lengths is not None and len(lengths) != n:
         raise ValueError("lengths (={}) must have length n = {}".format(lengths, n))
 
@@ -297,19 +305,21 @@ def lyapunov_exponents_H_plus_cover(
 
         res = [[] for _ in range(nn)]
 
+        # the C calls between sig_on() and sig_off() allocate nothing: on an
+        # interrupt, sig_on() jumps out of them and the finally clause below
+        # releases every buffer
         if nb_vectors == 1:
             i = 0
             while i < nb_experiments:
-                check_code(top_lyapunov_exponents_H_plus(qcc, theta, nb_iterations))
+                sig_on()
+                code = top_lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
+                sig_off()
+                check_code(code)
                 if not any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
                     for j in range(nn):
                         res[j].append(theta[j])
                     i += 1
         else:
-            # a failed init_GS may keep blocks, released by free_GS
-            gs_initialized = True
-            check_code(init_GS(nb_vectors))
-
             if projections is not None:
                 dim = <size_t *> malloc(nc * sizeof(size_t))
                 proj = <double *> malloc(size * size * nc * sizeof(double))
@@ -324,7 +334,10 @@ def lyapunov_exponents_H_plus_cover(
 
                 i = 0
                 while i < nb_experiments:
-                    check_code(lyapunov_exponents_isotypic(qcc, theta, nb_iterations, nc, dim, proj))
+                    sig_on()
+                    code = lyapunov_exponents_isotypic(qcc, theta, nb_iterations_c, nc, dim, proj)
+                    sig_off()
+                    check_code(code)
                     if not any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
                         for j in range(nn):
                             res[j].append(theta[j])
@@ -333,7 +346,10 @@ def lyapunov_exponents_H_plus_cover(
             else:
                 i = 0
                 while i < nb_experiments:
-                    check_code(lyapunov_exponents_H_plus(qcc, theta, nb_iterations))
+                    sig_on()
+                    code = lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
+                    sig_off()
+                    check_code(code)
                     if not any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
                         for j in range(nn):
                             res[j].append(theta[j])
@@ -349,7 +365,5 @@ def lyapunov_exponents_H_plus_cover(
         free(theta)
         free(t)
         free(p)
-        if gs_initialized:
-            free_GS()
 
     return res

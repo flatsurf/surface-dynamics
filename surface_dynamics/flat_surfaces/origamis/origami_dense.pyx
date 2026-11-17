@@ -19,7 +19,8 @@ is computed by an independent C program in ``normal_form.c``.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-# from sage.ext.interrupt.interrupt cimport sig_on, sig_off
+from cysignals.signals cimport sig_on, sig_off
+
 # from sage.ext.memory cimport sage_malloc, sage_free
 
 from cpython.list cimport *
@@ -1907,6 +1908,29 @@ cdef class Origami_dense_pyx:
              [0.8000, 0.4000])
             sage: print(len(lexp[0]), len(lexp[1]))
             2 2
+
+        TESTS:
+
+        The computation can be interrupted, and the next one works::
+
+            sage: from cysignals.alarm import alarm
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: alarm(0.5); o.lyapunov_exponents_approx(nb_iterations=2**28)
+            Traceback (most recent call last):
+            ...
+            AlarmInterrupt
+            sage: len(o.lyapunov_exponents_approx(nb_iterations=2**10))
+            2
+
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: alarm(0.5); o.lyapunov_exponents_approx(involution=s, nb_iterations=2**26)
+            Traceback (most recent call last):
+            ...
+            AlarmInterrupt
+            sage: lexp = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10)
+            sage: print(len(lexp[0]), len(lexp[1]))
+            2 2
         """
         # TODO: use the seed to init.
 
@@ -1960,10 +1984,12 @@ cdef class Origami_dense_pyx:
                                                        nb_vectors_p,
                                                        nb_vectors_m,
                                                        only_mean):
-        cdef origami_with_involution_data * o
-        cdef double * theta
+        cdef origami_with_involution_data * o = NULL
+        cdef double * theta = NULL
+        cdef int * s = NULL
         cdef int i
         cdef size_t j, n, n_p, n_m
+        cdef size_t nb_iterations_c = nb_iterations
         n_p = nb_vectors_p
         n_m = nb_vectors_m
 
@@ -1974,34 +2000,47 @@ cdef class Origami_dense_pyx:
         n = n_p + n_m
 
         res = [[] for _ in range(n)]
-        theta = <double *> malloc((n+1)*sizeof(double))
-        s = <int *> malloc((self.nb_squares()) * sizeof(int))
+        # the C calls between sig_on() and sig_off() allocate nothing: on an
+        # interrupt, sig_on() jumps out of them and the finally clause
+        # releases every buffer
+        try:
+            theta = <double *> malloc((n+1)*sizeof(double))
+            s = <int *> malloc((self.nb_squares()) * sizeof(int))
+            if theta == NULL or s == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
 
-        for i in range(self.nb_squares()):
-            s[i] = involution[i]
+            for i in range(self.nb_squares()):
+                s[i] = involution[i]
 
-        o = new_origami_with_involution_data(
-            self.nb_squares(),  # degree
-            n_p,                # nb_vectors_p
-            n_m,                # nb_vectors_m
-            self._r,            # r
-            self._u,            # u
-            s)                  # involution
+            o = new_origami_with_involution_data(
+                self.nb_squares(),  # degree
+                n_p,                # nb_vectors_p
+                n_m,                # nb_vectors_m
+                self._r,            # r
+                self._u,            # u
+                s)                  # involution
+            if o == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
 
-        # TODO: use Gauss measure for the random angles and not simply Lebesgue
-        # would be better to feed the function with the angles
-        from sage.rings.real_mpfr import RealField
-        R = RealField()
-        for _ in range(nb_experiments):
-            lyapunov_exponents_with_involution(o, nb_iterations, theta)
-            while any(isnan(theta[i]) for i in range(n+1)):
-                lyapunov_exponents_with_involution(o, nb_iterations, theta)
-            for j in range(n):
-                res[j].append(R(theta[j + 1] / (2 * theta[0])))
-
-        free_origami_with_involution_data(o)
-        free(s)
-        free(theta)
+            # TODO: use Gauss measure for the random angles and not simply Lebesgue
+            # would be better to feed the function with the angles
+            from sage.rings.real_mpfr import RealField
+            R = RealField()
+            for _ in range(nb_experiments):
+                sig_on()
+                lyapunov_exponents_with_involution(o, nb_iterations_c, theta)
+                sig_off()
+                while any(isnan(theta[i]) for i in range(n+1)):
+                    sig_on()
+                    lyapunov_exponents_with_involution(o, nb_iterations_c, theta)
+                    sig_off()
+                for j in range(n):
+                    res[j].append(R(theta[j + 1] / (2 * theta[0])))
+        finally:
+            if o != NULL:
+                free_origami_with_involution_data(o)
+            free(s)
+            free(theta)
 
         if only_mean:
             rres = []
@@ -2015,31 +2054,44 @@ cdef class Origami_dense_pyx:
     cdef pyx_lyapunov_exponents_approx(self,
                                        nb_iterations, nb_experiments,
                                        nb_vectors, only_mean):
-        cdef origami_data * o
-        cdef double * theta
+        cdef origami_data * o = NULL
+        cdef double * theta = NULL
         cdef size_t i, n
+        cdef size_t nb_iterations_c = nb_iterations
         n = max(2, nb_vectors)
 
         res = [[] for _ in range(n)]
-        theta = <double *> malloc((n+1)*sizeof(double))
+        # the C calls between sig_on() and sig_off() allocate nothing: on an
+        # interrupt, sig_on() jumps out of them and the finally clause
+        # releases every buffer
+        try:
+            theta = <double *> malloc((n+1)*sizeof(double))
+            if theta == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
 
-        o = new_origami_data(
-                self.nb_squares(),
-                n,
-                self._r,
-                self._u)
+            o = new_origami_data(
+                    self.nb_squares(),
+                    n,
+                    self._r,
+                    self._u)
+            if o == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
 
-        from sage.rings.real_mpfr import RealField
-        R = RealField()
-        for _ in range(nb_experiments):
-            lyapunov_exponents(o, nb_iterations, theta)
-            while any(isnan(theta[i]) for i in range(n+1)):
-                lyapunov_exponents(o, nb_iterations, theta)
-            for i in range(n):
-                res[i].append(R(theta[i+1] / (2*theta[0])))
-
-        free_origami_data(o)
-        free(theta)
+            from sage.rings.real_mpfr import RealField
+            R = RealField()
+            for _ in range(nb_experiments):
+                sig_on()
+                lyapunov_exponents(o, nb_iterations_c, theta)
+                sig_off()
+                while any(isnan(theta[i]) for i in range(n+1)):
+                    sig_on()
+                    lyapunov_exponents(o, nb_iterations_c, theta)
+                    sig_off()
+                for i in range(n):
+                    res[i].append(R(theta[i+1] / (2*theta[0])))
+        finally:
+            free_origami_data(o)
+            free(theta)
 
         if only_mean:
             rres = []

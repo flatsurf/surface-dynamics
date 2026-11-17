@@ -11,6 +11,7 @@ typedef struct
 
 	size_t nb_vectors;  /* nb_vectors (at least 2 and typically genus-1) */
 	double **va, **vb;  /* vectors */
+	double *theta;      /* nb_vectors + 1 partial sums of lyapunov_exponents */
 }origami_data;
 
 origami_data * new_origami_data(size_t degree, size_t nb_vectors, int *pa, int *pb);
@@ -33,6 +34,8 @@ typedef struct
 	double **va, **vb; /* vectors */
 	                   /* the first nb_vectors_p are assumed to be in the + part while */
 	                   /* the next nb_vectors_m are assumed to be in the - part        */
+	double *theta;     /* nb_vectors_p + nb_vectors_m + 1 partial sums of             */
+	                   /* lyapunov_exponents_with_involution                           */
 }origami_with_involution_data;
 
 origami_with_involution_data * new_origami_with_involution_data(size_t degree, size_t nb_vectors_p, size_t nb_vectors_m, int *pa, int *pb, int *s);
