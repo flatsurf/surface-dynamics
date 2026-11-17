@@ -761,6 +761,32 @@ top_lyapunov_sums(quad_cover * qcc, double *theta, double *out)
     out[1] = theta[1] + log(norm);
 }
 
+/* The length below which the end sum theta0 - log(length) of a run whose  */
+/* sum is theta0 at its last renormalization may reach the time t (0 for   */
+/* no time), widened by a relative 2^-30 so that the rounding of the       */
+/* exponential never hides a stop: the exact test is made below it.        */
+static inline long double
+top_stop_length(double theta0, double t)
+{
+    if (t <= 0)
+        return 0;
+    return expl((long double) theta0 - t) * (1 + 0x1p-30L);
+}
+
+/* The loop condition of top_lyapunov_exponents_H_plus after i steps: fewer */
+/* than nb_iterations steps and, with a time t, an end sum out[0] of        */
+/* top_lyapunov_sums (rounded to a double as there) below it               */
+static inline int
+top_goes_on(quad_cover * qcc, double theta0, size_t i, size_t nb_iterations,
+            double t, long double stop_length)
+{
+    if (i >= nb_iterations)
+        return 0;
+    if (t <= 0 || qcc->length > stop_length)
+        return 1;
+    return (double) (theta0 - logl(qcc->length)) < t;
+}
+
 /* One step of top_lyapunov_exponents_H_plus: theta holds the two sums, */
 /* nb_ren the number of renormalizations and kahan the two compensations */
 /* of the Kahan summation when USE_KAHAN_SUMMATION is defined            */
@@ -832,8 +858,9 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
                               double teichmueller_time, double *theta,
                               double *theta_half, size_t * steps)
 {
-    size_t i = 0, nb_ren = 0, limit;
+    size_t i = 0, nb_ren = 0, ren, limit;
     double limit_time;
+    long double stop_length;
     double kahan[2] = {0, 0};
     int code, pass;
 
@@ -848,16 +875,24 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
 
     /* the half run, then the rest of the run, through a single call of the */
     /* step so that it is compiled once                                     */
-    /* the loop stops on theta[0], the time up to the last renormalization: */
-    /* the final sum adds the orbit piece after it, which only increases it */
+    /* With a time, the run stops at the first step at which the end sum   */
+    /* out[0] of top_lyapunov_sums reaches it. The length only shrinks     */
+    /* between two renormalizations, so out[0] stays below the time while  */
+    /* the length is above stop_length: the logarithm is taken only below  */
+    /* it, and stop_length changes only with theta[0] or the time.         */
     half_run_parameters(nb_iterations, teichmueller_time, &limit, &limit_time);
+    stop_length = top_stop_length(theta[0], limit_time);
     for (pass = 0; pass < 2; ++pass)
     {
-        for (; run_goes_on(i, theta[0], limit, limit_time); ++i)
+        for (; top_goes_on(qcc, theta[0], i, limit, limit_time, stop_length);
+             ++i)
         {
+            ren = nb_ren;
             code = top_lyapunov_step(qcc, theta, &nb_ren, kahan);
             if (code != LYAPUNOV_SUCCESS)
                 return code;
+            if (nb_ren != ren)
+                stop_length = top_stop_length(theta[0], limit_time);
         }
         if (pass == 0)
         {
@@ -865,6 +900,7 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
             steps[0] = i;
             limit = nb_iterations;
             limit_time = teichmueller_time;
+            stop_length = top_stop_length(theta[0], limit_time);
         }
     }
     top_lyapunov_sums(qcc, theta, theta);
