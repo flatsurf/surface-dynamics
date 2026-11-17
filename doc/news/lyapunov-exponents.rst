@@ -22,6 +22,20 @@
 
 * Added ``surface_dynamics.misc.statistics.mean_and_standard_error``.
 
+* Added the argument ``teichmueller_time`` to the Lyapunov exponents
+  computations (``Origami.lyapunov_exponents_approx``,
+  ``PermutationCover.lyapunov_exponents_H_plus``,
+  ``lyapunov_exponents_approx``, ``lyapunov_exponents_H_plus`` and
+  ``lyapunov_exponents_H_minus`` of the permutations and of the strata
+  components, and
+  ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``):
+  each experiment stops at the given Teichmüller time, ``nb_iterations``
+  being then a cap. The fluctuations of an experiment are of order
+  `T^{-1/2}` in its Teichmüller time `T`, so that a given time gives a
+  comparable precision on every stratum. An experiment that reaches
+  ``nb_iterations`` first is left out of the averages with a
+  ``RuntimeWarning``.
+
 **Changed:**
 
 * The Lyapunov exponents computations draw from a generator of their own

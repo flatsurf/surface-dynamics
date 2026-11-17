@@ -65,9 +65,9 @@ cdef extern from "lyapunov_exponents.h":
 
     # int orthogonalize_GS(quad_cover * qcc, double * theta)
 
-    int lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_induction)
-    int lyapunov_exponents_isotypic(quad_cover *qcc, double *theta, size_t nb_induction, size_t nb_char, size_t *dimensions, double *proj)
-    int top_lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_iterations)
+    int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps)
+    int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double *proj)
+    int top_lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps)
 
 
 cdef int check_code(int code) except -1:
@@ -88,19 +88,23 @@ cdef int check_code(int code) except -1:
     raise RuntimeError("unknown error code {} in the computation of Lyapunov exponents".format(code))
 
 
-def _report_failed_experiments(nb_failed, nb_experiments):
+def _report_failed_experiments(nb_failed, nb_experiments, nb_capped=0):
     r"""
-    Report the experiments that gave a NaN or an infinity.
+    Report the experiments that gave a NaN or an infinity, and those that
+    reached ``nb_iterations`` before ``teichmueller_time``.
 
-    The experiments with such a value are left out of the averages. A
-    ``RuntimeWarning`` gives their number, and a ``RuntimeError`` is raised
-    when every experiment failed.
+    These experiments are left out of the averages. A ``RuntimeWarning``
+    gives the number of each kind, and a ``RuntimeError`` is raised when no
+    experiment is left.
 
     INPUT:
 
     - ``nb_failed`` -- the number of failed experiments
 
     - ``nb_experiments`` -- the number of experiments
+
+    - ``nb_capped`` -- (default: 0) the number of experiments that reached
+      ``nb_iterations`` before ``teichmueller_time``
 
     EXAMPLES::
 
@@ -114,13 +118,97 @@ def _report_failed_experiments(nb_failed, nb_experiments):
         Traceback (most recent call last):
         ...
         RuntimeError: all 3 experiments gave a non-finite value
+
+    The experiments stopped by ``nb_iterations``::
+
+        sage: _report_failed_experiments(0, 3, 1)
+        doctest:warning
+        ...
+        RuntimeWarning: 1 of 3 experiments reached nb_iterations before teichmueller_time and are left out of the averages; raise nb_iterations
+        sage: _report_failed_experiments(0, 3, 3)
+        Traceback (most recent call last):
+        ...
+        RuntimeError: all 3 experiments are left out: 0 gave a non-finite value and 3 reached nb_iterations before teichmueller_time; raise nb_iterations
+        sage: _report_failed_experiments(1, 3, 2)
+        Traceback (most recent call last):
+        ...
+        RuntimeError: all 3 experiments are left out: 1 gave a non-finite value and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
+
+    TESTS::
+
+        sage: import warnings
+        sage: with warnings.catch_warnings(record=True) as w:
+        ....:     warnings.simplefilter("always")
+        ....:     _report_failed_experiments(1, 4, 2)
+        sage: [str(x.message) for x in w]
+        ['1 of 4 experiments gave a non-finite value and are left out of the averages',
+         '2 of 4 experiments reached nb_iterations before teichmueller_time and are left out of the averages; raise nb_iterations']
     """
-    if nb_failed == 0:
-        return
-    if nb_failed == nb_experiments:
-        raise RuntimeError("all {} experiments gave a non-finite value".format(nb_experiments))
-    warnings.warn("{} of {} experiments gave a non-finite value and are left out of the averages".format(
-        nb_failed, nb_experiments), RuntimeWarning, stacklevel=2)
+    if nb_failed + nb_capped == nb_experiments:
+        if nb_capped == 0:
+            raise RuntimeError("all {} experiments gave a non-finite value".format(nb_experiments))
+        raise RuntimeError("all {} experiments are left out: {} gave a non-finite value and {} reached "
+                           "nb_iterations before teichmueller_time; raise nb_iterations".format(
+                               nb_experiments, nb_failed, nb_capped))
+    if nb_failed:
+        warnings.warn("{} of {} experiments gave a non-finite value and are left out of the averages".format(
+            nb_failed, nb_experiments), RuntimeWarning, stacklevel=2)
+    if nb_capped:
+        warnings.warn("{} of {} experiments reached nb_iterations before teichmueller_time and are left out "
+                      "of the averages; raise nb_iterations".format(nb_capped, nb_experiments),
+                      RuntimeWarning, stacklevel=2)
+
+
+def _teichmueller_time_to_double(teichmueller_time):
+    r"""
+    Return ``teichmueller_time`` as a float, and 0 for ``None``.
+
+    INPUT:
+
+    - ``teichmueller_time`` -- a positive finite real number, or ``None``
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _teichmueller_time_to_double
+        sage: _teichmueller_time_to_double(None)
+        0.0
+        sage: _teichmueller_time_to_double(100)
+        100.0
+        sage: _teichmueller_time_to_double(1/2)
+        0.5
+
+    TESTS::
+
+        sage: _teichmueller_time_to_double(0)
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=0) must be a positive finite real number
+        sage: _teichmueller_time_to_double(-1)
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=-1) must be a positive finite real number
+        sage: _teichmueller_time_to_double(float('inf'))
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=inf) must be a positive finite real number
+        sage: _teichmueller_time_to_double(float('nan'))
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=nan) must be a positive finite real number
+        sage: _teichmueller_time_to_double('a')
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=a) must be a positive finite real number
+    """
+    if teichmueller_time is None:
+        return 0.0
+    try:
+        t = float(teichmueller_time)
+    except (TypeError, ValueError):
+        t = float('nan')
+    if not (t > 0 and not isinf(t)):
+        raise ValueError("teichmueller_time (={}) must be a positive finite real number".format(teichmueller_time))
+    return t
 
 
 def _seed_to_uint64(seed):
@@ -200,12 +288,275 @@ def _random_stream(seed, experiment, n):
     return [lyapunov_rng_next(&r) for i in range(n)]
 
 
+def _lyapunov_exponents_H_plus_cover_raw(
+        gp, k, twin, sigma,
+        nb_experiments, nb_iterations,
+        dimensions,
+        np.ndarray[np.float64_t, ndim=3] projections,
+        seed=None, first_experiment=0, teichmueller_time=None):
+    r"""
+    Return the raw sums of the experiments of :func:`lyapunov_exponents_H_plus_cover`.
+
+    INPUT: the arguments of :func:`lyapunov_exponents_H_plus_cover`, checked
+    in the same way.
+
+    OUTPUT: a triple ``(records, nb_failed, nb_capped)``:
+
+    - ``records`` -- one record ``(steps, sums, steps_half, sums_half)`` per
+      experiment kept, in the order of the experiments: the number of steps
+      of Rauzy induction and the ``sum(dimensions) + 1`` raw sums (the
+      Teichmüller time `T` of the orbit piece, then the sums of the
+      logarithms of the growth of the vectors: of their squared norms, or of
+      the L1 norm for a single vector without projections), at the end of
+      the run and at the end of its half run
+
+    - ``nb_failed`` -- the number of experiments left out for a NaN or an
+      infinity in their sums
+
+    - ``nb_capped`` -- the number of experiments left out for a final `T`
+      below ``teichmueller_time``
+
+    The half run is the run with ``nb_iterations // 2`` iterations without
+    ``teichmueller_time``, and the run up to ``teichmueller_time / 2``
+    with it: the same orbit, stopped earlier. Its sums are the sums of the
+    call with these parameters.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _lyapunov_exponents_H_plus_cover_raw
+        sage: gp = [0, 1, 2, 3, 3, 2, 1, 0]
+        sage: twin = [7, 6, 5, 4, 3, 2, 1, 0]
+        sage: records, nb_failed, nb_capped = _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**12, [2], None, seed=1)
+        sage: len(records), nb_failed, nb_capped
+        (2, 0, 0)
+        sage: steps, sums, steps_half, sums_half = records[0]
+        sage: steps, steps_half, len(sums), len(sums_half)
+        (4096, 2048, 3, 3)
+
+    The half run is the run with half the iterations::
+
+        sage: half, _, _ = _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**11, [2], None, seed=1)
+        sage: [r[2:] for r in records] == [h[:2] for h in half]
+        True
+
+    With a Teichmüller time, the half run is the run up to half the time::
+
+        sage: records, _, _ = _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**14, [2], None, seed=1, teichmueller_time=100)
+        sage: all(sums[0] >= 100 and steps < 2**14 for steps, sums, _, _ in records)
+        True
+        sage: half, _, _ = _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**14, [2], None, seed=1, teichmueller_time=50)
+        sage: [r[2:] for r in records] == [h[:2] for h in half]
+        True
+
+    An experiment that reaches ``nb_iterations`` first is counted and left
+    out::
+
+        sage: _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**10, [2], None, seed=1, teichmueller_time=10**6)
+        ([], 0, 2)
+    """
+    cdef int i, n
+    cdef int *p = NULL   # permutation
+    cdef int *t = NULL   # twin
+    cdef size_t **s = NULL   # sigma
+    cdef size_t *s_data = NULL
+    cdef size_t *s_init = NULL
+    cdef uint64_t seed_c, first_c
+    cdef int mode
+    cdef Py_ssize_t e
+    cdef size_t nc
+    cdef size_t degree, j, nn, nb_vectors, size
+    cdef size_t *dim = NULL
+    cdef generalized_permutation *gp_c = NULL
+    cdef quad_cover *qcc = NULL
+    cdef double *theta = NULL
+    cdef double *theta_half = NULL
+    cdef size_t steps[2]
+    cdef double *proj = NULL
+    cdef size_t nb_iterations_c
+    cdef double time_c
+    cdef int code
+    cdef Py_ssize_t nb_failed = 0
+    cdef Py_ssize_t nb_capped = 0
+    cdef np.ndarray[np.float64_t, ndim=1] flat_projections
+
+    if not isinstance(gp, (tuple, list)) or not isinstance(twin, (tuple, list)):
+        raise ValueError("gp and twin should be lists")
+    if len(gp) % 2 or len(gp) != len(twin):
+        raise ValueError("gp and twin should have the same even length")
+    n = len(gp) // 2
+    if any(gp.count(i) != 2 for i in range(n)):
+        raise ValueError("gp is not a generalized permutation")
+    if set(twin) != set(range(2*n)) or \
+       not all(gp[twin[i]] == gp[i] for i in range(2*n)):
+        raise ValueError("invalid twin")
+    if not 1 <= k <= 2 * n - 1:
+        raise ValueError("k (={}) must be between 1 and 2 * n - 1 = {}".format(k, 2 * n - 1))
+
+    if sigma is None:
+        sigma = [[0]]*n
+        degree = 1
+    elif not isinstance(sigma, (tuple, list)):
+        raise ValueError("sigma should be either a tuple or a list")
+    elif len(sigma) != n:
+        raise ValueError("the length of sigma (={}) should be n={}".format(len(sigma), n))
+    elif not all(isinstance(l, (tuple, list)) for l in sigma):
+        raise ValueError("sigma should be a list of lists")
+    else:
+        degree = len(sigma[0])
+        sd = set(range(degree))
+        if not all(len(l) == <int> degree and set(l) == sd for l in sigma):
+            raise ValueError("sigma should be a list of lists of length d that are permutations of {0, 1, ..., d}")
+    size = n * degree
+
+    try:
+        dims = [index(d) for d in dimensions]
+    except TypeError:
+        dims = None
+    if not dims or any(d < 0 for d in dims):
+        raise ValueError("dimensions (={}) must be a non-empty list of non-negative integers".format(dimensions))
+    nc = len(dims)
+    nb_vectors_py = sum(dims)
+    if not 1 <= nb_vectors_py <= size:
+        raise ValueError("the number of vectors (={}) must be between 1 and the dimension n * degree = {}".format(nb_vectors_py, size))
+    nb_vectors = nb_vectors_py
+
+    if projections is None:
+        if nc > 1:
+            raise ValueError("dimensions without projections")
+    elif (projections.shape[0] != <Py_ssize_t> nc or
+          projections.shape[1] != <Py_ssize_t> size or
+          projections.shape[2] != <Py_ssize_t> size):
+        raise ValueError("projections of shape {} instead of {}".format(
+            (<object> projections).shape, (nc, size, size)))
+
+    nb_experiments = index(nb_experiments)
+    if nb_experiments <= 0:
+        raise ValueError("the number of experiments (={}) must be positive".format(nb_experiments))
+    if nb_iterations <= 0:
+        raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
+    nb_iterations_c = nb_iterations
+    time_c = _teichmueller_time_to_double(teichmueller_time)
+
+    try:
+        first_py = index(first_experiment)
+    except TypeError:
+        first_py = -1
+    if first_py < 0 or first_py + nb_experiments > (1 << 64):
+        raise ValueError("first_experiment (={}) must be a non-negative integer with "
+                         "first_experiment + nb_experiments <= 2^64".format(first_experiment))
+    first_c = first_py
+    seed_c = _seed_to_uint64(seed)
+
+    nn = nb_vectors + 1
+    # We add one to keep track of the length of the geodesic
+
+    try:
+        p = <int *> malloc(2*n * sizeof(int))
+        t = <int *> malloc(2*n * sizeof(int))
+        if p == NULL or t == NULL:
+            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+
+        for i in range(2*n):
+            p[i] = gp[i]
+            t[i] = twin[i]
+
+        s = <size_t **> malloc(n * sizeof(size_t*))
+        s_data = <size_t *> malloc(degree * n * sizeof(size_t))
+        s_init = <size_t *> malloc(degree * n * sizeof(size_t))
+        if s == NULL or s_data == NULL or s_init == NULL:
+            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+        for i in range(n):
+            s[i] = s_data + i * degree
+        for i in range(n):
+            for j in range(degree):
+                s_init[i * degree + j] = sigma[i][j]
+
+        theta = <double *> malloc(nn * sizeof(double))
+        theta_half = <double *> malloc(nn * sizeof(double))
+        if theta == NULL or theta_half == NULL:
+            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+
+        gp_c = new_generalized_permutation(p, t, k, n)
+        if gp_c == NULL:
+            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+
+        if projections is not None:
+            dim = <size_t *> malloc(nc * sizeof(size_t))
+            proj = <double *> malloc(size * size * nc * sizeof(double))
+            if dim == NULL or proj == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+            for j in range(nc):
+                dim[j] = dims[j]
+
+            flat_projections = projections.flatten()
+            for j in range(size * size * nc):
+                proj[j] = flat_projections[j]
+            mode = 1
+        elif nb_vectors == 1:
+            mode = 0
+        else:
+            mode = 2
+
+        records = []
+
+        for e in range(nb_experiments):
+            # the induction permutes the intervals and the entries of sigma:
+            # each experiment starts from a fresh structure, so that it
+            # depends on its stream only
+            memcpy(s_data, s_init, degree * n * sizeof(size_t))
+            qcc = <quad_cover *> new_quad_cover(gp_c, s, degree, nb_vectors)
+            if qcc == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+            seed_quad_cover(qcc, seed_c, first_c + e)
+
+            # the C calls between sig_on() and sig_off() allocate nothing: on
+            # an interrupt, sig_on() jumps out of them and the finally clause
+            # below releases every buffer
+            sig_on()
+            if mode == 0:
+                code = top_lyapunov_exponents_H_plus(qcc, nb_iterations_c, time_c, theta, theta_half, steps)
+            elif mode == 1:
+                code = lyapunov_exponents_isotypic(qcc, nb_iterations_c, time_c, theta, theta_half, steps, nc, dim, proj)
+            else:
+                code = lyapunov_exponents_H_plus(qcc, nb_iterations_c, time_c, theta, theta_half, steps)
+            sig_off()
+            free_quad_cover(&qcc)
+            check_code(code)
+            if any(isnan(theta[j]) or isinf(theta[j]) or isnan(theta_half[j]) or isinf(theta_half[j])
+                   for j in range(nn)):
+                nb_failed += 1
+            elif time_c > 0 and theta[0] < time_c:
+                nb_capped += 1
+            else:
+                records.append((steps[1], [theta[j] for j in range(nn)],
+                                steps[0], [theta_half[j] for j in range(nn)]))
+    finally:
+        free(proj)
+        free(dim)
+        free_quad_cover(&qcc)
+        free(s_init)
+        free_generalized_permutation(&gp_c)
+        free(s_data)
+        free(s)
+        free(theta_half)
+        free(theta)
+        free(t)
+        free(p)
+
+    return records, nb_failed, nb_capped
+
+
 def lyapunov_exponents_H_plus_cover(
         gp, k, twin, sigma,
         nb_experiments, nb_iterations,
         dimensions,
         np.ndarray[np.float64_t, ndim=3] projections,
-        seed=None, first_experiment=0):
+        seed=None, first_experiment=0, teichmueller_time=None):
     r"""
     Compute the Lyapunov exponents of the H^+ part of the KZ-cocycle for covering locii.
 
@@ -225,7 +576,8 @@ def lyapunov_exponents_H_plus_cover(
     - ``nb_experiments`` -- number of experiments
 
     - ``nb_iterations`` -- the number of iterations of the Rauzy induction
-      to perform
+      to perform; with ``teichmueller_time``, the maximal number of
+      iterations
 
     - ``dimensions`` -- number of vectors we want for each component
 
@@ -241,13 +593,23 @@ def lyapunov_exponents_H_plus_cover(
       experiment number `i` runs on the random stream of index
       ``first_experiment + i``, which must be less than `2^{64}`
 
+    - ``teichmueller_time`` -- a positive real number or ``None``
+      (default); the Teichmüller time of each experiment, which stops at
+      the first iteration at which it reaches it. The fluctuations of an
+      experiment are of order `T^{-1/2}` and the Teichmüller time of a
+      Rauzy step depends on the stratum, so that a given time gives a
+      comparable precision on every stratum. ``nb_iterations`` is then a
+      cap: an experiment that reaches it first is left out with a warning
+
     OUTPUT: a list of ``sum(dimensions) + 1`` lists, each with one value per
-    experiment without a non-finite value: the speed of the geodesic first,
-    then the exponents. An experiment with a NaN or an infinity is not run
-    again and is left out; a ``RuntimeWarning`` gives their number, and a
-    ``RuntimeError`` is raised when every experiment has one. Each
-    experiment starts from the given permutation with random lengths and
-    random vectors drawn from its own stream, so that its values depend on
+    experiment kept: the speed of the geodesic (its Teichmüller time per
+    iteration) first, then the exponents. An experiment with a NaN or an
+    infinity is not run again and is left out, as is an experiment that
+    reaches ``nb_iterations`` before ``teichmueller_time``; a
+    ``RuntimeWarning`` gives the number of each kind, and a
+    ``RuntimeError`` is raised when no experiment is left. Each experiment
+    starts from the given permutation with random lengths and random
+    vectors drawn from its own stream, so that its values depend on
     ``seed`` and on its index only.
 
     EXAMPLES::
@@ -268,7 +630,46 @@ def lyapunov_exponents_H_plus_cover(
         sage: a == b
         True
 
+    Each experiment stopped at a Teichmüller time::
+
+        sage: res = lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [2], None,
+        ....:                                       seed=1, teichmueller_time=100)
+        sage: [len(r) for r in res]
+        [2, 2, 2]
+        sage: res  # random
+        [[0.0590, 0.0589], [0.98, 1.01], [0.32, 0.34]]
+
+    The values are the ratios of the raw sums of the experiments::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _lyapunov_exponents_H_plus_cover_raw
+        sage: records, _, _ = _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**14, [2], None, seed=1, teichmueller_time=100)
+        sage: res == [[sums[0] / steps for steps, sums, _, _ in records]] + \
+        ....:        [[sums[i] / (2 * sums[0]) for _, sums, _, _ in records] for i in (1, 2)]
+        True
+
     TESTS::
+
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=1,
+        ....:                                 teichmueller_time=0)
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=0) must be a positive finite real number
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=1,
+        ....:                                 teichmueller_time=-1)
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=-1) must be a positive finite real number
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=1,
+        ....:                                 teichmueller_time=float('inf'))
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=inf) must be a positive finite real number
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=1,
+        ....:                                 teichmueller_time=10**6)
+        Traceback (most recent call last):
+        ...
+        RuntimeError: all 2 experiments are left out: 0 gave a non-finite value and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
 
         sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=-1)
         Traceback (most recent call last):
@@ -331,184 +732,20 @@ def lyapunov_exponents_H_plus_cover(
         sage: len(lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 1, 2**10, [2], None))
         3
     """
-    cdef int i, n
-    cdef int *p = NULL   # permutation
-    cdef int *t = NULL   # twin
-    cdef size_t **s = NULL   # sigma
-    cdef size_t *s_data = NULL
-    cdef size_t *s_init = NULL
-    cdef uint64_t seed_c, first_c
-    cdef int mode
-    cdef Py_ssize_t e
-    cdef size_t nc
-    cdef size_t degree, j, nn, nb_vectors, size
-    cdef size_t *dim = NULL
-    cdef generalized_permutation *gp_c = NULL
-    cdef quad_cover *qcc = NULL
-    cdef double *theta = NULL
-    cdef double *proj = NULL
-    cdef size_t nb_iterations_c
-    cdef int code
-    cdef Py_ssize_t nb_failed = 0
-    cdef np.ndarray[np.float64_t, ndim=1] flat_projections
+    records, nb_failed, nb_capped = _lyapunov_exponents_H_plus_cover_raw(
+        gp, k, twin, sigma, nb_experiments, nb_iterations, dimensions,
+        projections, seed, first_experiment, teichmueller_time)
+    _report_failed_experiments(nb_failed, nb_experiments, nb_capped)
 
-    if not isinstance(gp, (tuple, list)) or not isinstance(twin, (tuple, list)):
-        raise ValueError("gp and twin should be lists")
-    if len(gp) % 2 or len(gp) != len(twin):
-        raise ValueError("gp and twin should have the same even length")
-    n = len(gp) // 2
-    if any(gp.count(i) != 2 for i in range(n)):
-        raise ValueError("gp is not a generalized permutation")
-    if set(twin) != set(range(2*n)) or \
-       not all(gp[twin[i]] == gp[i] for i in range(2*n)):
-        raise ValueError("invalid twin")
-    if not 1 <= k <= 2 * n - 1:
-        raise ValueError("k (={}) must be between 1 and 2 * n - 1 = {}".format(k, 2 * n - 1))
-
-    if sigma is None:
-        sigma = [[0]]*n
-        degree = 1
-    elif not isinstance(sigma, (tuple, list)):
-        raise ValueError("sigma should be either a tuple or a list")
-    elif len(sigma) != n:
-        raise ValueError("the length of sigma (={}) should be n={}".format(len(sigma), n))
-    elif not all(isinstance(l, (tuple, list)) for l in sigma):
-        raise ValueError("sigma should be a list of lists")
-    else:
-        degree = len(sigma[0])
-        sd = set(range(degree))
-        if not all(len(l) == <int> degree and set(l) == sd for l in sigma):
-            raise ValueError("sigma should be a list of lists of length d that are permutations of {0, 1, ..., d}")
-    size = n * degree
-
-    try:
-        dims = [index(d) for d in dimensions]
-    except TypeError:
-        dims = None
-    if not dims or any(d < 0 for d in dims):
-        raise ValueError("dimensions (={}) must be a non-empty list of non-negative integers".format(dimensions))
-    nc = len(dims)
-    nb_vectors_py = sum(dims)
-    if not 1 <= nb_vectors_py <= size:
-        raise ValueError("the number of vectors (={}) must be between 1 and the dimension n * degree = {}".format(nb_vectors_py, size))
-    nb_vectors = nb_vectors_py
-
-    if projections is None:
-        if nc > 1:
-            raise ValueError("dimensions without projections")
-    elif (projections.shape[0] != <Py_ssize_t> nc or
-          projections.shape[1] != <Py_ssize_t> size or
-          projections.shape[2] != <Py_ssize_t> size):
-        raise ValueError("projections of shape {} instead of {}".format(
-            (<object> projections).shape, (nc, size, size)))
-
-    nb_experiments = index(nb_experiments)
-    if nb_experiments <= 0:
-        raise ValueError("the number of experiments (={}) must be positive".format(nb_experiments))
-    if nb_iterations <= 0:
-        raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
-    nb_iterations_c = nb_iterations
-
-    try:
-        first_py = index(first_experiment)
-    except TypeError:
-        first_py = -1
-    if first_py < 0 or first_py + nb_experiments > (1 << 64):
-        raise ValueError("first_experiment (={}) must be a non-negative integer with "
-                         "first_experiment + nb_experiments <= 2^64".format(first_experiment))
-    first_c = first_py
-    seed_c = _seed_to_uint64(seed)
-
-    nn = nb_vectors + 1
-    # We add one to keep track of the length of the geodesic
-
-    try:
-        p = <int *> malloc(2*n * sizeof(int))
-        t = <int *> malloc(2*n * sizeof(int))
-        if p == NULL or t == NULL:
-            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
-        for i in range(2*n):
-            p[i] = gp[i]
-            t[i] = twin[i]
-
-        s = <size_t **> malloc(n * sizeof(size_t*))
-        s_data = <size_t *> malloc(degree * n * sizeof(size_t))
-        s_init = <size_t *> malloc(degree * n * sizeof(size_t))
-        if s == NULL or s_data == NULL or s_init == NULL:
-            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-        for i in range(n):
-            s[i] = s_data + i * degree
-        for i in range(n):
-            for j in range(degree):
-                s_init[i * degree + j] = sigma[i][j]
-
-        theta = <double *> malloc(nn * sizeof(double))
-        if theta == NULL:
-            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
-        gp_c = new_generalized_permutation(p, t, k, n)
-        if gp_c == NULL:
-            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
-        if projections is not None:
-            dim = <size_t *> malloc(nc * sizeof(size_t))
-            proj = <double *> malloc(size * size * nc * sizeof(double))
-            if dim == NULL or proj == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-            for j in range(nc):
-                dim[j] = dims[j]
-
-            flat_projections = projections.flatten()
-            for j in range(size * size * nc):
-                proj[j] = flat_projections[j]
-            mode = 1
-        elif nb_vectors == 1:
-            mode = 0
+    nn = sum(index(d) for d in dimensions) + 1
+    res = [[] for _ in range(nn)]
+    for steps, sums, _, _ in records:
+        res[0].append(sums[0] / steps)
+        if projections is None and nn == 2:
+            # a single vector without projections: L1 norms
+            res[1].append(sums[1] / sums[0])
         else:
-            mode = 2
-
-        res = [[] for _ in range(nn)]
-
-        for e in range(nb_experiments):
-            # the induction permutes the intervals and the entries of sigma:
-            # each experiment starts from a fresh structure, so that it
-            # depends on its stream only
-            memcpy(s_data, s_init, degree * n * sizeof(size_t))
-            qcc = <quad_cover *> new_quad_cover(gp_c, s, degree, nb_vectors)
-            if qcc == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-            seed_quad_cover(qcc, seed_c, first_c + e)
-
-            # the C calls between sig_on() and sig_off() allocate nothing: on
-            # an interrupt, sig_on() jumps out of them and the finally clause
-            # below releases every buffer
-            sig_on()
-            if mode == 0:
-                code = top_lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
-            elif mode == 1:
-                code = lyapunov_exponents_isotypic(qcc, theta, nb_iterations_c, nc, dim, proj)
-            else:
-                code = lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
-            sig_off()
-            free_quad_cover(&qcc)
-            check_code(code)
-            if any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
-                nb_failed += 1
-            else:
-                for j in range(nn):
-                    res[j].append(theta[j])
-    finally:
-        free(proj)
-        free(dim)
-        free_quad_cover(&qcc)
-        free(s_init)
-        free_generalized_permutation(&gp_c)
-        free(s_data)
-        free(s)
-        free(theta)
-        free(t)
-        free(p)
-
-    _report_failed_experiments(nb_failed, nb_experiments)
+            # squared norms
+            for j in range(1, nn):
+                res[j].append(sums[j] / (2 * sums[0]))
     return res

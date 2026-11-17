@@ -134,15 +134,32 @@ int set_random_lengths_quad_cover(quad_cover * qcc);
 int renormalize_length_quad_cover(quad_cover * qcc);
 int randomize_length_quad_cover(quad_cover * qcc);
 
-int lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_induction);
-int lyapunov_exponents_isotypic(quad_cover *qcc, double *theta, size_t nb_induction, size_t nb_char, size_t *dimensions, double* projections);
+/* One experiment from random lengths and random vectors.                    */
+/*                                                                           */
+/* The run does at most nb_iterations steps of Rauzy induction and, when     */
+/* teichmueller_time > 0, stops at the first step at which its Teichmueller  */
+/* time T reaches teichmueller_time (0 for no time). Its half run is the     */
+/* run with the parameters (nb_iterations / 2, 0) without a time, and        */
+/* (nb_iterations, teichmueller_time / 2) with one: the same orbit, stopped  */
+/* earlier.                                                                  */
+/*                                                                           */
+/* theta (end of the run) and theta_half (end of the half run) receive the   */
+/* nb_vectors + 1 raw sums: T, the sum of the -log of the renormalizations   */
+/* of the lengths, then the sums of the logarithms of the growth of the      */
+/* vectors (squared norms in the Gram-Schmidt orthogonalization, the L1      */
+/* norm for the single vector of top_lyapunov_exponents_H_plus). steps[0]    */
+/* and steps[1] receive the numbers of steps of the half run and of the run. */
+/* theta_half and steps[0] equal theta and steps[1] of the call with the     */
+/* parameters of the half run.                                               */
+int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps);
+int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double* projections);
 /* Projections are applied with a left product to vectors.
    The set of matrice is expected to be a list with the following form :
        M_(i_char)[(lab_i, deg_i), (lab_j, deg_j)] = projections [i_char*(size_of_matrix**2) + (deg_i*nb_labels + lab_i)*size_of_matrix + (deg_j*nb_labels + lab_j)]
    and the vectors
        v_k[lab_i, deg_i] = labels[lab_i].v[ k + nb_vector * deg_i]*/
 
-int top_lyapunov_exponents_H_plus(quad_cover *qcc, double *theta, size_t nb_iterations);
+int top_lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps);
 
 /* one step of Rauzy induction (no Zorich acceleration) */
 /* depending on the method chosen, the vectors are updated differently */

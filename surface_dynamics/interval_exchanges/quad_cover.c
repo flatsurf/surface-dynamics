@@ -704,17 +704,138 @@ rauzy_induction_H_plus_quad_cover(quad_cover * qcc)
 }
 
 
-int
-top_lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
-                              size_t nb_iterations)
+/* The parameters (half_iterations, half_time) of the half run of a run of */
+/* at most nb_iterations steps stopped at the Teichmueller time            */
+/* teichmueller_time (0 for no time): half the steps without a time, half  */
+/* the time under the same cap with one. A half run that goes on runs the  */
+/* run, since its loop condition implies the condition of the run.         */
+static void
+half_run_parameters(size_t nb_iterations, double teichmueller_time,
+                    size_t * half_iterations, double *half_time)
 {
-    size_t i, j, k, nb_ren = 0;
+    if (teichmueller_time > 0)
+    {
+        *half_iterations = nb_iterations;
+        *half_time = teichmueller_time / 2;
+    }
+    else
+    {
+        *half_iterations = nb_iterations / 2;
+        *half_time = 0;
+    }
+}
+
+/* The loop condition of a run of at most nb_iterations steps stopped at */
+/* the Teichmueller time teichmueller_time when it is positive, after i  */
+/* steps and a Teichmueller time t                                       */
+static inline int
+run_goes_on(size_t i, double t, size_t nb_iterations,
+            double teichmueller_time)
+{
+    return i < nb_iterations && (teichmueller_time <= 0
+                                 || t < teichmueller_time);
+}
+
+/* The raw sums of top_lyapunov_exponents_H_plus at the current step, in   */
+/* out (which may be theta): the terms of the orbit piece after the last   */
+/* renormalization are added to the sums theta, which are not modified.    */
+/* Each segment starts from a length 1 and a vector of L1 norm 1, so that  */
+/* out[0] is minus the logarithm of the contraction of the length over the */
+/* whole orbit piece and out[1] the logarithm of the growth of the L1 norm */
+/* of the vector over the same piece.                                      */
+static void
+top_lyapunov_sums(quad_cover * qcc, double *theta, double *out)
+{
+    size_t j, k;
+    double norm = 0;
+
+    out[0] = theta[0] - logl(qcc->length);
+    for (j = 0; j < qcc->nb_labels; ++j)
+        for (k = 0; k < qcc->degree; ++k)
+        {
+            if ((qcc->labels)[j].v[k] > 0)
+                norm += (qcc->labels)[j].v[k];
+            else
+                norm -= (qcc->labels)[j].v[k];
+        }
+    out[1] = theta[1] + log(norm);
+}
+
+/* One step of top_lyapunov_exponents_H_plus: theta holds the two sums, */
+/* nb_ren the number of renormalizations and kahan the two compensations */
+/* of the Kahan summation when USE_KAHAN_SUMMATION is defined            */
+static inline int
+top_lyapunov_step(quad_cover * qcc, double *theta, size_t * nb_ren,
+                  double *kahan)
+{
+    size_t j, k;
     double norm;
     int code;
 #ifdef USE_KAHAN_SUMMATION
-    double c0 = 0, c1 = 0;
     double y, t;
+#else
+    (void) kahan;
 #endif
+
+    rauzy_induction_H_plus_quad_cover(qcc);
+
+    if (qcc->length < 0.00001)
+    {
+#ifdef USE_KAHAN_SUMMATION
+        y = -logl(qcc->length) - kahan[0];
+        t = theta[0] + y;
+        kahan[0] = (t - theta[0]) - y;
+        theta[0] = t;
+#else
+        theta[0] -= logl(qcc->length);
+#endif
+        code = renormalize_length_quad_cover(qcc);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
+
+        norm = 0;
+        for (j = 0; j < qcc->nb_labels; ++j)
+            for (k = 0; k < qcc->degree; ++k)
+            {
+                if ((qcc->labels)[j].v[k] > 0)
+                    norm += (qcc->labels)[j].v[k];
+                else
+                    norm -= (qcc->labels)[j].v[k];
+            }
+        for (j = 0; j < qcc->nb_labels; ++j)
+            for (k = 0; k < qcc->degree; ++k)
+                (qcc->labels)[j].v[k] /= norm;
+#ifdef USE_KAHAN_SUMMATION
+        y = log(norm) - kahan[1];
+        t = theta[1] + y;
+        kahan[1] = (t - theta[1]) - y;
+        theta[1] = t;
+#else
+        theta[1] += log(norm);
+#endif
+        if ((*nb_ren + 1) % 500 == 0)    // a bit of salt
+        {
+            qcc->top->lab->length +=
+                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
+            qcc->bot->lab->length +=
+                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
+        }
+
+        *nb_ren += 1;
+    }
+
+    return LYAPUNOV_SUCCESS;
+}
+
+int
+top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
+                              double teichmueller_time, double *theta,
+                              double *theta_half, size_t * steps)
+{
+    size_t i = 0, nb_ren = 0, limit;
+    double limit_time;
+    double kahan[2] = {0, 0};
+    int code, pass;
 
     code = set_random_lengths_quad_cover(qcc);
     if (code != LYAPUNOV_SUCCESS)
@@ -725,86 +846,78 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
 
     theta[0] = theta[1] = 0;
 
-    for (i = 0; i < nb_iterations; ++i)
+    /* the half run, then the rest of the run, through a single call of the */
+    /* step so that it is compiled once                                     */
+    /* the loop stops on theta[0], the time up to the last renormalization: */
+    /* the final sum adds the orbit piece after it, which only increases it */
+    half_run_parameters(nb_iterations, teichmueller_time, &limit, &limit_time);
+    for (pass = 0; pass < 2; ++pass)
     {
-        rauzy_induction_H_plus_quad_cover(qcc);
-
-        if (qcc->length < 0.00001)
+        for (; run_goes_on(i, theta[0], limit, limit_time); ++i)
         {
-#ifdef USE_KAHAN_SUMMATION
-            y = -logl(qcc->length) - c0;
-            t = theta[0] + y;
-            c0 = (t - theta[0]) - y;
-            theta[0] = t;
-#else
-            theta[0] -= logl(qcc->length);
-#endif
-            code = renormalize_length_quad_cover(qcc);
+            code = top_lyapunov_step(qcc, theta, &nb_ren, kahan);
             if (code != LYAPUNOV_SUCCESS)
                 return code;
-
-            norm = 0;
-            for (j = 0; j < qcc->nb_labels; ++j)
-                for (k = 0; k < qcc->degree; ++k)
-                {
-                    if ((qcc->labels)[j].v[k] > 0)
-                        norm += (qcc->labels)[j].v[k];
-                    else
-                        norm -= (qcc->labels)[j].v[k];
-                }
-            for (j = 0; j < qcc->nb_labels; ++j)
-                for (k = 0; k < qcc->degree; ++k)
-                    (qcc->labels)[j].v[k] /= norm;
-#ifdef USE_KAHAN_SUMMATION
-            y = log(norm) - c1;
-            t = theta[1] + y;
-            c1 = (t - theta[1]) - y;
-            theta[1] = t;
-#else
-            theta[1] += log(norm);
-#endif
-            if ((nb_ren + 1) % 500 == 0)    // a bit of salt
-            {
-                qcc->top->lab->length +=
-                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-                qcc->bot->lab->length +=
-                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-            }
-
-            nb_ren += 1;
+        }
+        if (pass == 0)
+        {
+            top_lyapunov_sums(qcc, theta, theta_half);
+            steps[0] = i;
+            limit = nb_iterations;
+            limit_time = teichmueller_time;
         }
     }
-
-    /* The orbit piece after the last renormalization. Each segment starts */
-    /* from a length 1 and a vector of L1 norm 1, so that theta[0] becomes */
-    /* minus the logarithm of the contraction of the length over the whole */
-    /* orbit piece and theta[1] the logarithm of the growth of the L1 norm */
-    /* of the vector over the same piece.                                   */
-    theta[0] -= logl(qcc->length);
-    norm = 0;
-    for (j = 0; j < qcc->nb_labels; ++j)
-        for (k = 0; k < qcc->degree; ++k)
-        {
-            if ((qcc->labels)[j].v[k] > 0)
-                norm += (qcc->labels)[j].v[k];
-            else
-                norm -= (qcc->labels)[j].v[k];
-        }
-    theta[1] += log(norm);
-
-    theta[1] /= theta[0];
-    theta[0] /= nb_iterations;
+    top_lyapunov_sums(qcc, theta, theta);
+    steps[1] = i;
 
     return LYAPUNOV_SUCCESS;
 }
 
 
-int
-lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
-                          size_t nb_iterations)
+/* One step of lyapunov_exponents_H_plus: theta holds the nb_vectors + 1 */
+/* sums and nb_ren the number of renormalizations                        */
+static int
+lyapunov_step_GS(quad_cover * qcc, double *theta, size_t * nb_ren)
 {
-    size_t i, nb_ren = 0;
     int code;
+
+    rauzy_induction_H_plus_quad_cover(qcc);
+
+    if (qcc->length < 0.001)
+    {
+        theta[0] -= logl(qcc->length);
+        code = renormalize_length_quad_cover(qcc);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
+        code = orthogonalize_GS(qcc, theta);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
+
+        if ((*nb_ren + 1) % 500 == 0)    // a bit of salt
+        {
+            qcc->top->lab->length +=
+                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
+            qcc->bot->lab->length +=
+                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
+        }
+
+        *nb_ren += 1;
+    }
+    theta[0] -= logl(qcc->length);
+    code = renormalize_length_quad_cover(qcc);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
+    return orthogonalize_GS(qcc, theta);
+}
+
+int
+lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
+                          double teichmueller_time, double *theta,
+                          double *theta_half, size_t * steps)
+{
+    size_t i, nb_ren = 0, limit;
+    double limit_time;
+    int code, pass;
 
     code = set_random_lengths_quad_cover(qcc);
     if (code != LYAPUNOV_SUCCESS)
@@ -816,54 +929,86 @@ lyapunov_exponents_H_plus(quad_cover * qcc, double *theta,
     for (i = 0; i < qcc->nb_vectors + 1; ++i)
         theta[i] = 0.;
 
-    for (i = 0; i < nb_iterations; ++i)
+    /* the half run, then the rest of the run, through a single call of the */
+    /* step so that it is compiled once                                     */
+    half_run_parameters(nb_iterations, teichmueller_time, &limit, &limit_time);
+    i = 0;
+    for (pass = 0; pass < 2; ++pass)
     {
-        rauzy_induction_H_plus_quad_cover(qcc);
-
-        if (qcc->length < 0.001)
+        for (; run_goes_on(i, theta[0], limit, limit_time); ++i)
         {
-            theta[0] -= logl(qcc->length);
-            code = renormalize_length_quad_cover(qcc);
+            code = lyapunov_step_GS(qcc, theta, &nb_ren);
             if (code != LYAPUNOV_SUCCESS)
                 return code;
-            code = orthogonalize_GS(qcc, theta);
-            if (code != LYAPUNOV_SUCCESS)
-                return code;
-
-            if ((nb_ren + 1) % 500 == 0)    // a bit of salt
-            {
-                qcc->top->lab->length +=
-                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-                qcc->bot->lab->length +=
-                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-            }
-
-            nb_ren += 1;
         }
-        theta[0] -= logl(qcc->length);
-        code = renormalize_length_quad_cover(qcc);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
-        code = orthogonalize_GS(qcc, theta);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
+        if (pass == 0)
+        {
+            memcpy(theta_half, theta, (qcc->nb_vectors + 1) * sizeof(double));
+            steps[0] = i;
+            limit = nb_iterations;
+            limit_time = teichmueller_time;
+        }
     }
-
-    for (i = 1; i < qcc->nb_vectors + 1; i++)
-        theta[i] /= (2 * theta[0]);
-    theta[0] /= nb_iterations;
+    steps[1] = i;
 
     return LYAPUNOV_SUCCESS;
 }
 
 
-int
-lyapunov_exponents_isotypic(quad_cover * qcc, double *theta,
-                            size_t nb_iterations, size_t nb_char,
-                            size_t * dimensions, double *proj)
+/* One step of lyapunov_exponents_isotypic: theta holds the nb_vectors + 1 */
+/* sums and nb_ren the number of renormalizations                          */
+static int
+lyapunov_step_iso(quad_cover * qcc, double *theta, size_t * nb_ren,
+                  size_t nb_char, size_t * dimensions, double *proj)
 {
-    size_t i, nb_ren = 0;
     int code;
+
+    rauzy_induction_H_plus_quad_cover(qcc);
+
+    if (qcc->length < 0.001)
+    {
+        theta[0] -= logl(qcc->length);
+        code = renormalize_length_quad_cover(qcc);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
+
+        code = orthogonalize_iso(qcc, theta, nb_char, dimensions);
+        if (code != LYAPUNOV_SUCCESS)
+            return code;
+        project_isotypic(qcc, nb_char, dimensions, proj);
+
+        if ((*nb_ren + 1) % 500 == 0)    // a bit of salt
+        {
+            qcc->top->lab->length +=
+                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
+            qcc->bot->lab->length +=
+                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
+        }
+
+        *nb_ren += 1;
+    }
+    theta[0] -= logl(qcc->length);
+    code = renormalize_length_quad_cover(qcc);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
+    code = orthogonalize_iso(qcc, theta, nb_char, dimensions);
+    if (code != LYAPUNOV_SUCCESS)
+        return code;
+    project_isotypic(qcc, nb_char, dimensions, proj);
+
+    return LYAPUNOV_SUCCESS;
+}
+
+int
+lyapunov_exponents_isotypic(quad_cover * qcc, size_t nb_iterations,
+                            double teichmueller_time, double *theta,
+                            double *theta_half, size_t * steps,
+                            size_t nb_char, size_t * dimensions,
+                            double *proj)
+{
+    size_t i, nb_ren = 0, limit;
+    double limit_time;
+    int code, pass;
 
     code = set_random_lengths_quad_cover(qcc);
     if (code != LYAPUNOV_SUCCESS)
@@ -884,45 +1029,28 @@ lyapunov_exponents_isotypic(quad_cover * qcc, double *theta,
     for (i = 0; i < qcc->nb_vectors + 1; ++i)
         theta[i] = 0.;
 
-    for (i = 0; i < nb_iterations; ++i)
+    /* the half run, then the rest of the run, through a single call of the */
+    /* step so that it is compiled once                                     */
+    half_run_parameters(nb_iterations, teichmueller_time, &limit, &limit_time);
+    i = 0;
+    for (pass = 0; pass < 2; ++pass)
     {
-        rauzy_induction_H_plus_quad_cover(qcc);
-
-        if (qcc->length < 0.001)
+        for (; run_goes_on(i, theta[0], limit, limit_time); ++i)
         {
-            theta[0] -= logl(qcc->length);
-            code = renormalize_length_quad_cover(qcc);
+            code = lyapunov_step_iso(qcc, theta, &nb_ren, nb_char,
+                                     dimensions, proj);
             if (code != LYAPUNOV_SUCCESS)
                 return code;
-
-            code = orthogonalize_iso(qcc, theta, nb_char, dimensions);
-            if (code != LYAPUNOV_SUCCESS)
-                return code;
-            project_isotypic(qcc, nb_char, dimensions, proj);
-
-            if ((nb_ren + 1) % 500 == 0)    // a bit of salt
-            {
-                qcc->top->lab->length +=
-                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-                qcc->bot->lab->length +=
-                    ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-            }
-
-            nb_ren += 1;
         }
-        theta[0] -= logl(qcc->length);
-        code = renormalize_length_quad_cover(qcc);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
-        code = orthogonalize_iso(qcc, theta, nb_char, dimensions);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
-        project_isotypic(qcc, nb_char, dimensions, proj);
+        if (pass == 0)
+        {
+            memcpy(theta_half, theta, (qcc->nb_vectors + 1) * sizeof(double));
+            steps[0] = i;
+            limit = nb_iterations;
+            limit_time = teichmueller_time;
+        }
     }
-
-    for (i = 1; i < qcc->nb_vectors + 1; i++)
-        theta[i] /= (2 * theta[0]);
-    theta[0] /= nb_iterations;
+    steps[1] = i;
 
     return LYAPUNOV_SUCCESS;
 }

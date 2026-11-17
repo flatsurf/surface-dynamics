@@ -25,7 +25,23 @@ void seed_origami_data(origami_data *o, uint64_t seed, uint64_t experiment);
 
 void free_origami_data(origami_data *o);
 
-void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double *ttheta);
+/* One experiment from random lengths and random vectors.                   */
+/*                                                                          */
+/* The run does at most nb_iterations iterations (each a sequence of Gauss  */
+/* steps down to a length below MIN_LENGTH) and, when teichmueller_time > 0, */
+/* stops at the first iteration at which its Teichmueller time T reaches    */
+/* teichmueller_time (0 for no time). Its half run is the run with the      */
+/* parameters (nb_iterations / 2, 0) without a time, and (nb_iterations,    */
+/* teichmueller_time / 2) with one: the same orbit, stopped earlier.        */
+/*                                                                          */
+/* ttheta (end of the run) and ttheta_half (end of the half run) receive    */
+/* the nb_vectors + 1 raw sums: T, the sum of the -log of the               */
+/* renormalizations of the lengths, then the sums of the logarithms of the  */
+/* squared norms of the QR orthonormalization. steps[0] and steps[1]        */
+/* receive the numbers of iterations of the half run and of the run.        */
+/* ttheta_half and steps[0] equal ttheta and steps[1] of the call with the  */
+/* parameters of the half run.                                              */
+void lyapunov_exponents(origami_data *o, size_t nb_iterations, double teichmueller_time, double *ttheta, double *ttheta_half, size_t *steps);
 
 /***** Origami with involution *****/
 
@@ -55,5 +71,7 @@ void seed_origami_with_involution_data(origami_with_involution_data *o, uint64_t
 
 void set_random_lengths_and_vectors_with_involution(origami_with_involution_data *o);
 
-void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t NB_ITERATIONS, double * ttheta);
+/* The contract of lyapunov_exponents, with nb_vectors_p + nb_vectors_m + 1 */
+/* raw sums: T, then the sums of the + vectors, then those of the - vectors */
+void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t nb_iterations, double teichmueller_time, double *ttheta, double *ttheta_half, size_t *steps);
 

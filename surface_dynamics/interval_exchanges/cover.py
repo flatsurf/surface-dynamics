@@ -1043,7 +1043,7 @@ class PermutationCover:
                                   isotypic_decomposition=False,
                                   return_char=False, verbose=False,
                                   floating_point=True, seed=None,
-                                  return_error=False):
+                                  return_error=False, teichmueller_time=None):
         r"""
         Compute the H^+ Lyapunov exponents in  the covering locus.
 
@@ -1067,7 +1067,8 @@ class PermutationCover:
          - ``nb_iterations`` -- the number of iteration of the Rauzy induction
            to perform for each experiments. The default is `2^{16} = 65536`
            which is rather small but provide a good compromise between speed and
-           quality of approximation.
+           quality of approximation. With ``teichmueller_time``, the maximal
+           number of iterations of each experiment.
 
          - ``output_file`` -- if provided (as a file object or a string) output
            the additional information in the given file rather than on the
@@ -1111,6 +1112,15 @@ class PermutationCover:
            with ``return_char``), and with ``return_speed`` too it is
            ``(speed, exponents, speed_error, errors)``.
 
+         - ``teichmueller_time`` -- a positive real number or ``None``
+           (default); the Teichmüller time of each experiment, which stops at
+           the first iteration at which it reaches it. The fluctuations of an
+           experiment are of order `T^{-1/2}` and the Teichmüller time of a
+           Rauzy step depends on the stratum, so that a given time gives a
+           comparable precision on every stratum. ``nb_iterations`` is then a
+           cap: an experiment that reaches it first is left out with a
+           warning.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
@@ -1124,6 +1134,23 @@ class PermutationCover:
             True
             sage: all(e > 0 for e in errors)
             True
+
+        Each experiment stopped at a Teichmüller time, ``nb_iterations``
+        being a cap::
+
+            sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
+            sage: c = p.regular_cover(Zmod(7), [2, 1, 1])
+            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, nb_experiments=2,
+            ....:                                    nb_iterations=2**14, teichmueller_time=100)
+            sage: [len(x) for x in lexp]
+            [0, 2, 2, 2]
+            sage: lexp  # random
+            [[], [0.28, 0.27], [0.57, 0.56], [0.29, 0.28]]
+            sage: c.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10,
+            ....:                             teichmueller_time=10**6)
+            Traceback (most recent call last):
+            ...
+            RuntimeError: all 2 experiments are left out: 0 gave a non-finite value and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
 
             sage: q = Stratum([1,1,-1,-1], k=2).one_component()
             sage: q.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.1
@@ -1345,7 +1372,8 @@ class PermutationCover:
         t0 = time.time()
         res = lyapunov_exponents.lyapunov_exponents_H_plus_cover(
             gp, k, twin, self._permut_cover, nb_experiments, nb_iterations,
-            call_dimensions, projections, seed=seed)
+            call_dimensions, projections, seed=seed,
+            teichmueller_time=teichmueller_time)
         t1 = time.time()
         nb_kept = len(res[0])
 
@@ -1359,9 +1387,13 @@ class PermutationCover:
             output_file.write("sample of %d experiments\n" % nb_experiments)
             if nb_kept < nb_experiments:
                 output_file.write("%d failed experiments\n" % (nb_experiments - nb_kept))
-            output_file.write("%d iterations (~2^%d)\n" % (
-                    nb_iterations,
-                    floor(log(nb_iterations) / log(2))))
+            if teichmueller_time is None:
+                output_file.write("%d iterations (~2^%d)\n" % (
+                        nb_iterations,
+                        floor(log(nb_iterations) / log(2))))
+            else:
+                output_file.write("Teichmueller time %f per experiment, at most %d iterations\n" % (
+                        teichmueller_time, nb_iterations))
             output_file.write("elapsed time %s\n" % time.strftime("%H:%M:%S", time.gmtime(t1-t0)))
             output_file.write("Teichmueller time per Rauzy step: %f (std. err. = %f)\n" % (
                     lexp, lexp_err))

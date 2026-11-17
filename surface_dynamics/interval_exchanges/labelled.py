@@ -673,11 +673,15 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
     def lyapunov_exponents_approx(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
-                                  return_error=False):
+                                  return_error=False, teichmueller_time=None):
         r"""
         Return approximate Lyapunov exponents of the KZ-cocycle.
 
         INPUT:
+
+        - ``nb_iterations`` -- the number of iterations of the Rauzy
+          induction of each experiment (default `2^{16}`); with
+          ``teichmueller_time``, the maximal number of iterations
 
         - ``seed`` -- an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
@@ -687,6 +691,15 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           errors)``, where ``errors`` are the standard errors of the means
           over the experiments (default ``False``); they do not account for
           the bias of a finite orbit piece
+
+        - ``teichmueller_time`` -- a positive real number or ``None``
+          (default); the Teichmüller time of each experiment, which stops at
+          the first iteration at which it reaches it. The fluctuations of an
+          experiment are of order `T^{-1/2}` and the Teichmüller time of a
+          Rauzy step depends on the stratum, so that a given time gives a
+          comparable precision on every stratum. ``nb_iterations`` is then a
+          cap: an experiment that reaches it first is left out with a
+          warning.
 
         The other arguments are those of
         :meth:`PermutationCover.lyapunov_exponents_H_plus`.
@@ -710,6 +723,15 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             ([1.033, 0.324], [0.018, 0.055])
             sage: len(exponents) == len(errors) == 2
             True
+
+        Each experiment stopped at a Teichmüller time::
+
+            sage: speed, exponents = p.lyapunov_exponents_approx(nb_experiments=2, nb_iterations=2**14,
+            ....:                                                teichmueller_time=100, return_speed=True)
+            sage: len(exponents)
+            2
+            sage: speed, exponents  # random
+            (0.059, [1.002, 0.33])
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
@@ -718,7 +740,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     verbose=verbose, output_file=output_file, seed=seed,
-                    return_error=return_error)
+                    return_error=return_error, teichmueller_time=teichmueller_time)
 
 class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
     r"""
@@ -1031,7 +1053,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
     def lyapunov_exponents_H_plus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
-                                  return_error=False):
+                                  return_error=False, teichmueller_time=None):
         r"""
         Compute the H^+ Lyapunov exponents of the stratum associated to this
         permutation.
@@ -1051,7 +1073,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
          - ``nb_iterations`` -- the number of iteration of the Rauzy induction
            to perform for each experiments. The default is 2^15=32768
            which is rather small but provide a good compromise between speed and
-           quality of approximation.
+           quality of approximation. With ``teichmueller_time``, the maximal
+           number of iterations of each experiment.
 
         - ``verbose`` -- if ``True`` provide additional information rather than
           returning only the Lyapunov exponents (i.e. elapsed time, confidence
@@ -1071,6 +1094,15 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           the bias of a finite orbit piece. See
           :meth:`PermutationCover.lyapunov_exponents_H_plus`.
 
+        - ``teichmueller_time`` -- a positive real number or ``None``
+          (default); the Teichmüller time of each experiment, which stops at
+          the first iteration at which it reaches it. The fluctuations of an
+          experiment are of order `T^{-1/2}` and the Teichmüller time of a
+          Rauzy step depends on the stratum, so that a given time gives a
+          comparable precision on every stratum. ``nb_iterations`` is then a
+          cap: an experiment that reaches it first is left out with a
+          warning.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
@@ -1089,6 +1121,15 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             ([0.692], [0.025])
             sage: len(exponents) == len(errors) == 1
             True
+
+        Each experiment stopped at a Teichmüller time::
+
+            sage: lexp = p.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**14,
+            ....:                                    teichmueller_time=100)
+            sage: len(lexp)
+            1
+            sage: lexp  # random
+            [0.66]
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
             sage: p_reg = Q_reg.permutation_representative(reduced=False)
@@ -1117,12 +1158,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     verbose=verbose, output_file=output_file, seed=seed,
-                    return_error=return_error)
+                    return_error=return_error, teichmueller_time=teichmueller_time)
 
     def lyapunov_exponents_H_minus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
-                                  return_error=False):
+                                  return_error=False, teichmueller_time=None):
         r"""
         Compute the H^- Lyapunov exponents of the stratum associated to this
         permutation.
@@ -1142,7 +1183,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
          - ``nb_iterations`` -- the number of iteration of the Rauzy induction
            to perform for each experiments. The default is `2^16=65536`
            which is rather small but provide a good compromise between speed and
-           quality of approximation.
+           quality of approximation. With ``teichmueller_time``, the maximal
+           number of iterations of each experiment.
 
         - ``return_speed`` -- if ``True`` return the pair ``(speed, exponents)``
           where ``speed`` is the speed of the geodesic, instead of the list of
@@ -1166,6 +1208,15 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           are the standard errors of the means over the experiments and do
           not account for the bias of a finite orbit piece. See
           :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+
+        - ``teichmueller_time`` -- a positive real number or ``None``
+          (default); the Teichmüller time of each experiment, which stops at
+          the first iteration at which it reaches it. The fluctuations of an
+          experiment are of order `T^{-1/2}` and the Teichmüller time of a
+          Rauzy step depends on the stratum, so that a given time gives a
+          comparable precision on every stratum. ``nb_iterations`` is then a
+          cap: an experiment that reaches it first is left out with a
+          warning.
 
         EXAMPLES::
 
@@ -1198,6 +1249,15 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: speed, exponents, speed_error, errors = res
             sage: len(exponents) == len(errors) == 2
             True
+
+        Each experiment stopped at a Teichmüller time::
+
+            sage: lexp = p.lyapunov_exponents_H_minus(nb_experiments=2, nb_iterations=2**14,
+            ....:                                     teichmueller_time=100)
+            sage: len(lexp)
+            2
+            sage: lexp  # random
+            [1.00, 0.33]
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
             sage: p_reg = Q_reg.permutation_representative(reduced=False)
@@ -1257,7 +1317,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     isotypic_decomposition=character,
                     verbose=verbose, output_file=output_file, seed=seed,
-                    return_error=return_error)
+                    return_error=return_error, teichmueller_time=teichmueller_time)
         if return_speed and return_error:
             speed, exponents, speed_error, errors = res
             return (speed, exponents[0], speed_error, errors[0])

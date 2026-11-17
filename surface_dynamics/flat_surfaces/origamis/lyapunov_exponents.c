@@ -333,8 +333,45 @@ void set_random_lengths_and_vectors(origami_data *o)
 	QR(o->va, o->vb, o->degree, o->nb_vectors, NULL);
 }
 
+/* The parameters (half_iterations, half_time) of the half run of a run of */
+/* at most nb_iterations iterations stopped at the Teichmueller time       */
+/* teichmueller_time (0 for no time): half the iterations without a time,  */
+/* half the time under the same cap with one                               */
+static void half_run_parameters(size_t nb_iterations, double teichmueller_time,
+		size_t *half_iterations, double *half_time)
+{
+	if(teichmueller_time > 0)
+	{
+		*half_iterations = nb_iterations;
+		*half_time = teichmueller_time / 2;
+	}
+	else
+	{
+		*half_iterations = nb_iterations / 2;
+		*half_time = 0;
+	}
+}
 
-void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double * ttheta)
+/* The loop condition of a run of at most nb_iterations iterations stopped */
+/* at the Teichmueller time teichmueller_time when it is positive, after i */
+/* iterations and a Teichmueller time t                                    */
+static inline int run_goes_on(size_t i, double t, size_t nb_iterations, double teichmueller_time)
+{
+	return i < nb_iterations && (teichmueller_time <= 0 || t < teichmueller_time);
+}
+
+/* The n raw sums ttheta[i] + theta[i] in out (which may be ttheta) */
+static void raw_sums(size_t n, double *ttheta, double *theta, double *out)
+{
+	size_t i;
+
+	for(i=0; i<n; ++i)
+		out[i] = ttheta[i] + theta[i];
+}
+
+
+void lyapunov_exponents(origami_data *o, size_t nb_iterations, double teichmueller_time,
+		double *ttheta, double *ttheta_half, size_t *steps)
 /* one trajectory of Lyapunov exponents */
 /* return as many Lyapunov exponents as t contains vectors */
 /* the permutations o->pa and o->pb are modified... they become the last element of the SL(2,Z)
@@ -343,6 +380,9 @@ void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double * ttheta)
 	/* iterator */
 	size_t iteration=0;
 	size_t i,j,jj;
+	size_t half_iterations;
+	double half_time;
+	int half_done = 0;
 
 	/* local variable for cycles length */
 	size_t m,mm;
@@ -380,8 +420,18 @@ void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double * ttheta)
 	for(i=0; i<NB_VECTORS+1; ++i)
 		ttheta[i] = theta[i] = 0.0;
 
-	while(iteration < NB_ITERATIONS)
+	half_run_parameters(nb_iterations, teichmueller_time, &half_iterations, &half_time);
+	for(;;)
 	{
+		if(!half_done && !run_goes_on(iteration, ttheta[0] + theta[0], half_iterations, half_time))
+		{
+			raw_sums(NB_VECTORS+1, ttheta, theta, ttheta_half);
+			steps[0] = iteration;
+			half_done = 1;
+		}
+		if(!run_goes_on(iteration, ttheta[0] + theta[0], nb_iterations, teichmueller_time))
+			break;
+
 	    /* Rauzy induction while the length is not too small   */
 		/* we assume lb > la at the beginning of the loop       */
 		/* one step of iteration corresponds to go from lb and */
@@ -483,8 +533,8 @@ void lyapunov_exponents(origami_data *o, size_t NB_ITERATIONS, double * ttheta)
 
 	} /* end of the iteration */
 
-	for(i=0; i<NB_VECTORS+1; ++i)
-		ttheta[i] += theta[i];
+	raw_sums(NB_VECTORS+1, ttheta, theta, ttheta);
+	steps[1] = iteration;
 }
 
 /**********************************/
@@ -674,7 +724,8 @@ void set_random_lengths_and_vectors_with_involution(origami_with_involution_data
 }
 
 
-void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t NB_ITERATIONS, double * ttheta)
+void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t nb_iterations,
+		double teichmueller_time, double *ttheta, double *ttheta_half, size_t *steps)
 /* one trajectory of Lyapunov exponents */
 /* return as many Lyapunov exponents as t contains vectors */
 /* the permutations o->pa and o->pb are modified... they become the last element of the SL(2,Z)
@@ -683,6 +734,9 @@ void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t 
 	/* iterator */
 	size_t iteration=0;
 	size_t i,j,jj;
+	size_t half_iterations;
+	double half_time;
+	int half_done = 0;
 
 	/* local variable for cycles length */
 	size_t m,mm;
@@ -744,8 +798,18 @@ void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t 
 	printf(" done\n");
 #endif
 
-	while(iteration < NB_ITERATIONS)
+	half_run_parameters(nb_iterations, teichmueller_time, &half_iterations, &half_time);
+	for(;;)
 	{
+		if(!half_done && !run_goes_on(iteration, ttheta[0] + theta[0], half_iterations, half_time))
+		{
+			raw_sums(NB_VECTORS+1, ttheta, theta, ttheta_half);
+			steps[0] = iteration;
+			half_done = 1;
+		}
+		if(!run_goes_on(iteration, ttheta[0] + theta[0], nb_iterations, teichmueller_time))
+			break;
+
 	    /* Rauzy induction while the length is not too small   */
 		/* we assume lb > la at the beginning of the loop       */
 		/* one step of iteration corresponds to go from lb and */
@@ -912,7 +976,7 @@ void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t 
 
 	} /* end of the iteration */
 
-	for(i=0; i<NB_VECTORS+1; ++i)
-		ttheta[i] += theta[i];
+	raw_sums(NB_VECTORS+1, ttheta, theta, ttheta);
+	steps[1] = iteration;
 }
 

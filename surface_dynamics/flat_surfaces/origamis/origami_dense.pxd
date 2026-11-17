@@ -35,11 +35,19 @@ cdef class Origami_dense_pyx:
     cdef pyx_lyapunov_exponents_approx(self,
                                        nb_iterations, nb_experiments,
                                        nb_vectors, only_mean, return_error,
-                                       seed)
+                                       seed, teichmueller_time)
 
     cdef pyx_lyapunov_exponents_approx_with_involution(
         self, involution, nb_iterations, nb_experiments,
-        nb_vectors_p, nb_vectors_m, only_mean, return_error, seed)
+        nb_vectors_p, nb_vectors_m, only_mean, return_error, seed,
+        teichmueller_time)
+
+    cdef _lyapunov_records(self, nb_iterations, nb_experiments, n, seed,
+                           teichmueller_time)
+
+    cdef _lyapunov_records_with_involution(
+        self, involution, nb_iterations, nb_experiments, n_p, n_m, seed,
+        teichmueller_time)
 
 
 cdef class PillowcaseCover_dense_pyx:

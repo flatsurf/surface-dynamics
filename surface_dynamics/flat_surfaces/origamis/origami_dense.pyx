@@ -71,13 +71,13 @@ cdef extern from "lyapunov_exponents.h":
     origami_data * new_origami_data(size_t degree, size_t nb_vectors, int *pa, int *pb)
     void free_origami_data(origami_data *o)
     void seed_origami_data(origami_data *o, uint64_t seed, uint64_t experiment)
-    void lyapunov_exponents(origami_data *o, size_t nb_iterations, double *theta)
+    void lyapunov_exponents(origami_data *o, size_t nb_iterations, double teichmueller_time, double *ttheta, double *ttheta_half, size_t *steps)
 
     ctypedef struct origami_with_involution_data
     origami_with_involution_data * new_origami_with_involution_data(size_t degree, size_t nb_vectors_p, size_t nb_vectors_m, int *pa, int *pb, int *s)
     void free_origami_with_involution_data(origami_with_involution_data *o)
     void seed_origami_with_involution_data(origami_with_involution_data *o, uint64_t seed, uint64_t experiment)
-    void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t NB_ITERATIONS, double * ttheta)
+    void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t nb_iterations, double teichmueller_time, double *ttheta, double *ttheta_half, size_t *steps)
 
 
 def origami_from_gap_permutations(r, u):
@@ -1855,7 +1855,7 @@ cdef class Origami_dense_pyx:
             nb_iterations=0X5000, nb_experiments=4, only_mean=True,
             return_error=False, seed=None,
             nb_vectors=None, nb_vectors_p=None, nb_vectors_m=None,
-            involution=None):
+            involution=None, teichmueller_time=None):
         r"""
         Approximation of Lyapunov exponents of the Kontsevich-Zorich cocycle.
 
@@ -1874,7 +1874,8 @@ cdef class Origami_dense_pyx:
         INPUT:
 
         - ``nb_iterations`` - integer (default: 2**17) - the number of
-          iterations performed in the algorithm
+          iterations performed in the algorithm; with ``teichmueller_time``,
+          the maximal number of iterations
 
         - ``nb_experiments`` - integer (default: 4) - the number of experiments
           to perform
@@ -1907,6 +1908,15 @@ cdef class Origami_dense_pyx:
 
         - ``nb_vectors_p``, ``nb_vectors_m`` - if involution is not None, then
           it will be interpreted as the number of + and - vectors to consider.
+
+        - ``teichmueller_time`` - a positive real number or ``None``
+          (default) - the Teichmüller time of each experiment, which stops
+          at the first iteration at which it reaches it. The fluctuations of
+          an experiment are of order `T^{-1/2}` and the Teichmüller time of
+          an iteration depends on the origami, so that a given time gives a
+          comparable precision on every origami. ``nb_iterations`` is then a
+          cap: an experiment that reaches it first is left out with a
+          warning.
 
         EXAMPLES::
 
@@ -1962,7 +1972,41 @@ cdef class Origami_dense_pyx:
             sage: a == b
             True
 
+        Each experiment stopped at a Teichmüller time, ``nb_iterations``
+        being a cap::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**14, teichmueller_time=10**4)
+            sage: len(lexp)
+            2
+            sage: lexp  # random
+            [0.665, 0.334]
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: lexp = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**14,
+            ....:                                    teichmueller_time=10**4)
+            sage: print(len(lexp[0]), len(lexp[1]))
+            2 2
+            sage: o.lyapunov_exponents_approx(nb_iterations=2**4, teichmueller_time=10**6)
+            Traceback (most recent call last):
+            ...
+            RuntimeError: all 4 experiments are left out: 0 gave a non-finite value and 4 reached nb_iterations before teichmueller_time; raise nb_iterations
+
         TESTS:
+
+        The Teichmüller time is a positive finite real number::
+
+            sage: o.lyapunov_exponents_approx(teichmueller_time=0)
+            Traceback (most recent call last):
+            ...
+            ValueError: teichmueller_time (=0) must be a positive finite real number
+            sage: o.lyapunov_exponents_approx(teichmueller_time=-1)
+            Traceback (most recent call last):
+            ...
+            ValueError: teichmueller_time (=-1) must be a positive finite real number
+            sage: o.lyapunov_exponents_approx(teichmueller_time=float('inf'))
+            Traceback (most recent call last):
+            ...
+            ValueError: teichmueller_time (=inf) must be a positive finite real number
 
         The computation can be interrupted, and the next one works::
 
@@ -2020,55 +2064,307 @@ cdef class Origami_dense_pyx:
             sage: all(e.is_NaN() for e in errors)
             True
         """
-        from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64, _teichmueller_time_to_double
         seed = _seed_to_uint64(seed)
+        teichmueller_time = _teichmueller_time_to_double(teichmueller_time)
 
+        args = self._lyapunov_arguments(nb_vectors, nb_vectors_p, nb_vectors_m, involution)
         if involution is None:
-            if nb_vectors is None:
-                nb_vectors = self.genus()-1
-            nb_vectors = int(nb_vectors)
-            assert nb_vectors >= 0, "nb_vectors should be >= 0"
+            nb_vectors, = args
             if nb_vectors == 0:
                 return ([], []) if return_error else []
 
             return self.pyx_lyapunov_exponents_approx(nb_iterations,
                                                       nb_experiments,
                                                       nb_vectors, only_mean,
-                                                      return_error, seed)
+                                                      return_error, seed,
+                                                      teichmueller_time)
 
         else:
-            if involution is True:
-                A = self.automorphism_group()
-                assert A.order() == 2, "The automorphism group is not of order 2"
-                involution = A.list()[1]
-            else:
-                if not isinstance(involution, PermutationGroupElement):
-                    involution = PermutationConstructor(involution)
-
-            assert involution * self.r() * involution == self.r(), "srs is different from s"
-            assert involution * self.u() * involution == self.u(), "sus is different from u"
-
-            if nb_vectors_p is None or nb_vectors_m is None:
-                from sage.groups.perm_gps.permgroup import PermutationGroup
-                oo = self.quotient(PermutationGroup([involution]))
-                if nb_vectors_p is None:
-                    nb_vectors_p = oo.genus()-1
-                if nb_vectors_m is None:
-                    nb_vectors_m = self.genus()-oo.genus()
-
-            nb_vectors_p = int(nb_vectors_p)
-            assert nb_vectors_p >= 0
-            nb_vectors_m = int(nb_vectors_m)
-            assert nb_vectors_m >= 0
-
-            involution = [x-1 for x in involution.tuple()]
-            involution.extend(range(len(involution), self.nb_squares()))
-
+            involution, nb_vectors_p, nb_vectors_m = args
             return self.pyx_lyapunov_exponents_approx_with_involution(
                     involution,
                     nb_iterations, nb_experiments,
                     nb_vectors_p, nb_vectors_m,
-                    only_mean, return_error, seed)
+                    only_mean, return_error, seed, teichmueller_time)
+
+    def _lyapunov_arguments(self, nb_vectors, nb_vectors_p, nb_vectors_m, involution):
+        r"""
+        Return the numbers of vectors of :meth:`lyapunov_exponents_approx`
+        and its involution as a list.
+
+        OUTPUT: the tuple ``(nb_vectors,)`` without an involution, the
+        triple ``(involution, nb_vectors_p, nb_vectors_m)`` with one, the
+        involution being the list of the images of ``0, 1, ...``
+
+        EXAMPLES::
+
+            sage: from surface_dynamics.all import Origami
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: o._lyapunov_arguments(None, None, None, None)
+            (2,)
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: o._lyapunov_arguments(None, None, None, s)
+            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 2, 2)
+        """
+        if involution is None:
+            if nb_vectors is None:
+                nb_vectors = self.genus()-1
+            nb_vectors = int(nb_vectors)
+            assert nb_vectors >= 0, "nb_vectors should be >= 0"
+            return (nb_vectors,)
+
+        if involution is True:
+            A = self.automorphism_group()
+            assert A.order() == 2, "The automorphism group is not of order 2"
+            involution = A.list()[1]
+        else:
+            if not isinstance(involution, PermutationGroupElement):
+                involution = PermutationConstructor(involution)
+
+        assert involution * self.r() * involution == self.r(), "srs is different from s"
+        assert involution * self.u() * involution == self.u(), "sus is different from u"
+
+        if nb_vectors_p is None or nb_vectors_m is None:
+            from sage.groups.perm_gps.permgroup import PermutationGroup
+            oo = self.quotient(PermutationGroup([involution]))
+            if nb_vectors_p is None:
+                nb_vectors_p = oo.genus()-1
+            if nb_vectors_m is None:
+                nb_vectors_m = self.genus()-oo.genus()
+
+        nb_vectors_p = int(nb_vectors_p)
+        assert nb_vectors_p >= 0
+        nb_vectors_m = int(nb_vectors_m)
+        assert nb_vectors_m >= 0
+
+        involution = [x-1 for x in involution.tuple()]
+        involution.extend(range(len(involution), self.nb_squares()))
+        return involution, nb_vectors_p, nb_vectors_m
+
+    def _lyapunov_exponents_raw(
+            self,
+            nb_iterations=0X5000, nb_experiments=4, seed=None,
+            nb_vectors=None, nb_vectors_p=None, nb_vectors_m=None,
+            involution=None, teichmueller_time=None):
+        r"""
+        Return the raw sums of the experiments of :meth:`lyapunov_exponents_approx`.
+
+        INPUT: the arguments of :meth:`lyapunov_exponents_approx` but
+        ``only_mean`` and ``return_error``.
+
+        OUTPUT: a triple ``(records, nb_failed, nb_capped)``:
+
+        - ``records`` -- one record ``(steps, sums, steps_half, sums_half)``
+          per experiment kept, in the order of the experiments: the number
+          of iterations and the raw sums (the Teichmüller time `T` of the
+          orbit piece, then the sums of the logarithms of the squared norms
+          of the vectors; with an involution, those of the ``+`` vectors
+          then those of the ``-`` vectors), at the end of the run and at the
+          end of its half run. The computation runs at least two vectors
+          (on each side of an involution that has vectors), and the sums
+          include them.
+
+        - ``nb_failed`` -- the number of experiments left out for a NaN or
+          an infinity in their sums
+
+        - ``nb_capped`` -- the number of experiments left out for a final
+          `T` below ``teichmueller_time``
+
+        The half run is the run with ``nb_iterations // 2`` iterations
+        without ``teichmueller_time``, and the run up to
+        ``teichmueller_time / 2`` with it: the same orbit, stopped earlier.
+        Its sums are the sums of the call with these parameters.
+
+        EXAMPLES::
+
+            sage: from surface_dynamics.all import Origami
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: records, nb_failed, nb_capped = o._lyapunov_exponents_raw(
+            ....:     nb_iterations=2**10, nb_experiments=2, seed=1)
+            sage: len(records), nb_failed, nb_capped
+            (2, 0, 0)
+            sage: steps, sums, steps_half, sums_half = records[0]
+            sage: steps, steps_half, len(sums), len(sums_half)
+            (1024, 512, 3, 3)
+            sage: half, _, _ = o._lyapunov_exponents_raw(nb_iterations=2**9, nb_experiments=2, seed=1)
+            sage: [r[2:] for r in records] == [h[:2] for h in half]
+            True
+
+        The means are the ratios of the raw sums::
+
+            sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**10, nb_experiments=2, seed=1,
+            ....:                                    only_mean=False)
+            sage: lexp == [[sums[i] / (2 * sums[0]) for _, sums, _, _ in records] for i in (1, 2)]
+            True
+        """
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64, _teichmueller_time_to_double
+        seed = _seed_to_uint64(seed)
+        teichmueller_time = _teichmueller_time_to_double(teichmueller_time)
+
+        args = self._lyapunov_arguments(nb_vectors, nb_vectors_p, nb_vectors_m, involution)
+        if involution is None:
+            nb_vectors, = args
+            return self._lyapunov_records(nb_iterations, nb_experiments,
+                                          max(2, nb_vectors), seed,
+                                          teichmueller_time)
+        involution, nb_vectors_p, nb_vectors_m = args
+        return self._lyapunov_records_with_involution(
+            involution, nb_iterations, nb_experiments,
+            2 if nb_vectors_p == 1 else nb_vectors_p,
+            2 if nb_vectors_m == 1 else nb_vectors_m,
+            seed, teichmueller_time)
+
+    cdef _lyapunov_records(self, nb_iterations, nb_experiments, n, seed,
+                           teichmueller_time):
+        r"""
+        Return ``(records, nb_failed, nb_capped)`` of
+        :meth:`_lyapunov_exponents_raw` for ``n`` vectors.
+        """
+        cdef origami_data * o = NULL
+        cdef double * theta = NULL
+        cdef double * theta_half = NULL
+        cdef size_t steps[2]
+        cdef uint64_t seed_c = seed
+        cdef Py_ssize_t e
+        cdef size_t i
+        cdef size_t n_c = n
+        cdef size_t nb_iterations_c = nb_iterations
+        cdef double time_c = teichmueller_time
+        cdef Py_ssize_t nb_failed = 0
+        cdef Py_ssize_t nb_capped = 0
+        cdef bint failed
+
+        records = []
+        # the C calls between sig_on() and sig_off() allocate nothing: on an
+        # interrupt, sig_on() jumps out of them and the finally clause
+        # releases every buffer
+        try:
+            theta = <double *> malloc((n_c+1)*sizeof(double))
+            theta_half = <double *> malloc((n_c+1)*sizeof(double))
+            if theta == NULL or theta_half == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+
+            for e in range(nb_experiments):
+                # the induction permutes the origami: each experiment
+                # starts from a fresh structure, so that it depends on its
+                # stream only
+                o = new_origami_data(
+                        self.nb_squares(),
+                        n_c,
+                        self._r,
+                        self._u)
+                if o == NULL:
+                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+                seed_origami_data(o, seed_c, e)
+                sig_on()
+                lyapunov_exponents(o, nb_iterations_c, time_c, theta, theta_half, steps)
+                sig_off()
+                free_origami_data(o)
+                o = NULL
+                failed = False
+                for i in range(n_c+1):
+                    if isnan(theta[i]) or isinf(theta[i]) or isnan(theta_half[i]) or isinf(theta_half[i]):
+                        failed = True
+                        break
+                if failed:
+                    nb_failed += 1
+                elif time_c > 0 and theta[0] < time_c:
+                    nb_capped += 1
+                else:
+                    records.append((steps[1], [theta[i] for i in range(n_c+1)],
+                                    steps[0], [theta_half[i] for i in range(n_c+1)]))
+        finally:
+            if o != NULL:
+                free_origami_data(o)
+            free(theta_half)
+            free(theta)
+
+        return records, nb_failed, nb_capped
+
+    cdef _lyapunov_records_with_involution(
+            self, involution, nb_iterations, nb_experiments, n_p, n_m, seed,
+            teichmueller_time):
+        r"""
+        Return ``(records, nb_failed, nb_capped)`` of
+        :meth:`_lyapunov_exponents_raw` for ``n_p`` vectors in the
+        invariant part of ``involution`` and ``n_m`` in the anti-invariant
+        part.
+        """
+        cdef origami_with_involution_data * o = NULL
+        cdef double * theta = NULL
+        cdef double * theta_half = NULL
+        cdef size_t steps[2]
+        cdef int * s = NULL
+        cdef int i
+        cdef size_t j
+        cdef size_t n_p_c = n_p
+        cdef size_t n_m_c = n_m
+        cdef size_t n = n_p_c + n_m_c
+        cdef uint64_t seed_c = seed
+        cdef Py_ssize_t e
+        cdef size_t nb_iterations_c = nb_iterations
+        cdef double time_c = teichmueller_time
+        cdef Py_ssize_t nb_failed = 0
+        cdef Py_ssize_t nb_capped = 0
+        cdef bint failed
+
+        records = []
+        # the C calls between sig_on() and sig_off() allocate nothing: on an
+        # interrupt, sig_on() jumps out of them and the finally clause
+        # releases every buffer
+        try:
+            theta = <double *> malloc((n+1)*sizeof(double))
+            theta_half = <double *> malloc((n+1)*sizeof(double))
+            s = <int *> malloc((self.nb_squares()) * sizeof(int))
+            if theta == NULL or theta_half == NULL or s == NULL:
+                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+
+            for i in range(self.nb_squares()):
+                s[i] = involution[i]
+
+            # TODO: use Gauss measure for the random angles and not simply Lebesgue
+            # would be better to feed the function with the angles
+            for e in range(nb_experiments):
+                # the induction permutes the origami: each experiment
+                # starts from a fresh structure, so that it depends on its
+                # stream only
+                o = new_origami_with_involution_data(
+                    self.nb_squares(),  # degree
+                    n_p_c,              # nb_vectors_p
+                    n_m_c,              # nb_vectors_m
+                    self._r,            # r
+                    self._u,            # u
+                    s)                  # involution
+                if o == NULL:
+                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+                seed_origami_with_involution_data(o, seed_c, e)
+                sig_on()
+                lyapunov_exponents_with_involution(o, nb_iterations_c, time_c, theta, theta_half, steps)
+                sig_off()
+                free_origami_with_involution_data(o)
+                o = NULL
+                failed = False
+                for j in range(n+1):
+                    if isnan(theta[j]) or isinf(theta[j]) or isnan(theta_half[j]) or isinf(theta_half[j]):
+                        failed = True
+                        break
+                if failed:
+                    nb_failed += 1
+                elif time_c > 0 and theta[0] < time_c:
+                    nb_capped += 1
+                else:
+                    records.append((steps[1], [theta[j] for j in range(n+1)],
+                                    steps[0], [theta_half[j] for j in range(n+1)]))
+        finally:
+            if o != NULL:
+                free_origami_with_involution_data(o)
+            free(s)
+            free(theta_half)
+            free(theta)
+
+        return records, nb_failed, nb_capped
 
     cdef pyx_lyapunov_exponents_approx_with_involution(self, involution,
                                                        nb_iterations,
@@ -2077,80 +2373,23 @@ cdef class Origami_dense_pyx:
                                                        nb_vectors_m,
                                                        only_mean,
                                                        return_error,
-                                                       seed):
-        cdef origami_with_involution_data * o = NULL
-        cdef double * theta = NULL
-        cdef int * s = NULL
-        cdef int i
-        cdef size_t j, n, n_p, n_m
-        cdef uint64_t seed_c = seed
-        cdef Py_ssize_t e
-        cdef size_t nb_iterations_c = nb_iterations
-        cdef Py_ssize_t nb_failed = 0
-        cdef bint failed
-        n_p = nb_vectors_p
-        n_m = nb_vectors_m
-
-        if n_p == 1:
-            n_p=2
-        if n_m == 1:
-            n_m=2
+                                                       seed,
+                                                       teichmueller_time):
+        n_p = 2 if nb_vectors_p == 1 else nb_vectors_p
+        n_m = 2 if nb_vectors_m == 1 else nb_vectors_m
         n = n_p + n_m
 
-        res = [[] for _ in range(n)]
-        # the C calls between sig_on() and sig_off() allocate nothing: on an
-        # interrupt, sig_on() jumps out of them and the finally clause
-        # releases every buffer
-        try:
-            theta = <double *> malloc((n+1)*sizeof(double))
-            s = <int *> malloc((self.nb_squares()) * sizeof(int))
-            if theta == NULL or s == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
-            for i in range(self.nb_squares()):
-                s[i] = involution[i]
-
-            # TODO: use Gauss measure for the random angles and not simply Lebesgue
-            # would be better to feed the function with the angles
-            from sage.rings.real_mpfr import RealField
-            R = RealField()
-            for e in range(nb_experiments):
-                # the induction permutes the origami: each experiment
-                # starts from a fresh structure, so that it depends on its
-                # stream only
-                o = new_origami_with_involution_data(
-                    self.nb_squares(),  # degree
-                    n_p,                # nb_vectors_p
-                    n_m,                # nb_vectors_m
-                    self._r,            # r
-                    self._u,            # u
-                    s)                  # involution
-                if o == NULL:
-                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-                seed_origami_with_involution_data(o, seed_c, e)
-                sig_on()
-                lyapunov_exponents_with_involution(o, nb_iterations_c, theta)
-                sig_off()
-                free_origami_with_involution_data(o)
-                o = NULL
-                failed = False
-                for j in range(n+1):
-                    if isnan(theta[j]) or isinf(theta[j]):
-                        failed = True
-                        break
-                if failed:
-                    nb_failed += 1
-                else:
-                    for j in range(n):
-                        res[j].append(R(theta[j + 1] / (2 * theta[0])))
-        finally:
-            if o != NULL:
-                free_origami_with_involution_data(o)
-            free(s)
-            free(theta)
+        records, nb_failed, nb_capped = self._lyapunov_records_with_involution(
+            involution, nb_iterations, nb_experiments, n_p, n_m, seed,
+            teichmueller_time)
 
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
-        _report_failed_experiments(nb_failed, nb_experiments)
+        _report_failed_experiments(nb_failed, nb_experiments, nb_capped)
+
+        from sage.rings.real_mpfr import RealField
+        R = RealField()
+        res = [[R(sums[j + 1] / (2 * sums[0])) for _, sums, _, _ in records]
+               for j in range(n)]
 
         if only_mean or return_error:
             from surface_dynamics.misc.statistics import mean_and_standard_error
@@ -2174,62 +2413,19 @@ cdef class Origami_dense_pyx:
     cdef pyx_lyapunov_exponents_approx(self,
                                        nb_iterations, nb_experiments,
                                        nb_vectors, only_mean, return_error,
-                                       seed):
-        cdef origami_data * o = NULL
-        cdef double * theta = NULL
-        cdef uint64_t seed_c = seed
-        cdef Py_ssize_t e
-        cdef size_t i, n
-        cdef size_t nb_iterations_c = nb_iterations
-        cdef Py_ssize_t nb_failed = 0
-        cdef bint failed
+                                       seed, teichmueller_time):
         n = max(2, nb_vectors)
 
-        res = [[] for _ in range(n)]
-        # the C calls between sig_on() and sig_off() allocate nothing: on an
-        # interrupt, sig_on() jumps out of them and the finally clause
-        # releases every buffer
-        try:
-            theta = <double *> malloc((n+1)*sizeof(double))
-            if theta == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
-            from sage.rings.real_mpfr import RealField
-            R = RealField()
-            for e in range(nb_experiments):
-                # the induction permutes the origami: each experiment
-                # starts from a fresh structure, so that it depends on its
-                # stream only
-                o = new_origami_data(
-                        self.nb_squares(),
-                        n,
-                        self._r,
-                        self._u)
-                if o == NULL:
-                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-                seed_origami_data(o, seed_c, e)
-                sig_on()
-                lyapunov_exponents(o, nb_iterations_c, theta)
-                sig_off()
-                free_origami_data(o)
-                o = NULL
-                failed = False
-                for i in range(n+1):
-                    if isnan(theta[i]) or isinf(theta[i]):
-                        failed = True
-                        break
-                if failed:
-                    nb_failed += 1
-                else:
-                    for i in range(n):
-                        res[i].append(R(theta[i+1] / (2*theta[0])))
-        finally:
-            if o != NULL:
-                free_origami_data(o)
-            free(theta)
+        records, nb_failed, nb_capped = self._lyapunov_records(
+            nb_iterations, nb_experiments, n, seed, teichmueller_time)
 
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
-        _report_failed_experiments(nb_failed, nb_experiments)
+        _report_failed_experiments(nb_failed, nb_experiments, nb_capped)
+
+        from sage.rings.real_mpfr import RealField
+        R = RealField()
+        res = [[R(sums[i + 1] / (2 * sums[0])) for _, sums, _, _ in records]
+               for i in range(n)]
 
         if only_mean or return_error:
             from surface_dynamics.misc.statistics import mean_and_standard_error
