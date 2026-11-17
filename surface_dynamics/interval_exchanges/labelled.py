@@ -672,7 +672,8 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
 
     def lyapunov_exponents_approx(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
-                                  verbose=False, output_file=None, seed=None):
+                                  verbose=False, output_file=None, seed=None,
+                                  return_error=False):
         r"""
         Return approximate Lyapunov exponents of the KZ-cocycle.
 
@@ -681,6 +682,11 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
         - ``seed`` -- an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
           gives the same output
+
+        - ``return_error`` -- whether to return the pair ``(exponents,
+          errors)``, where ``errors`` are the standard errors of the means
+          over the experiments (default ``False``); they do not account for
+          the bias of a finite orbit piece
 
         The other arguments are those of
         :meth:`PermutationCover.lyapunov_exponents_H_plus`.
@@ -696,6 +702,14 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             sage: b = p.lyapunov_exponents_approx(nb_experiments=2, nb_iterations=2**10, seed=5)
             sage: a == b
             True
+
+            sage: p = iet.Permutation('a b c d', 'd c b a')
+            sage: exponents, errors = p.lyapunov_exponents_approx(nb_experiments=4,
+            ....:                         nb_iterations=2**10, seed=1, return_error=True)
+            sage: exponents, errors  # random
+            ([1.033, 0.324], [0.018, 0.055])
+            sage: len(exponents) == len(errors) == 2
+            True
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
@@ -703,7 +717,8 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
         return c.lyapunov_exponents_H_plus(
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
-                    verbose=verbose, output_file=output_file, seed=seed)
+                    verbose=verbose, output_file=output_file, seed=seed,
+                    return_error=return_error)
 
 class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
     r"""
@@ -1015,7 +1030,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
     def lyapunov_exponents_H_plus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
-                                  verbose=False, output_file=None, seed=None):
+                                  verbose=False, output_file=None, seed=None,
+                                  return_error=False):
         r"""
         Compute the H^+ Lyapunov exponents of the stratum associated to this
         permutation.
@@ -1049,6 +1065,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           (default) to draw one from the random state of Sage; the same seed
           gives the same output
 
+        - ``return_error`` -- whether to return the pair ``(exponents,
+          errors)``, where ``errors`` are the standard errors of the means
+          over the experiments (default ``False``); they do not account for
+          the bias of a finite orbit piece. See
+          :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
@@ -1059,6 +1081,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: a = p.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=5)
             sage: b = p.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=5)
             sage: a == b
+            True
+
+            sage: exponents, errors = p.lyapunov_exponents_H_plus(nb_experiments=4,
+            ....:                         nb_iterations=2**10, seed=1, return_error=True)
+            sage: exponents, errors  # random
+            ([0.692], [0.025])
+            sage: len(exponents) == len(errors) == 1
             True
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
@@ -1087,11 +1116,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
         return c.lyapunov_exponents_H_plus(
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
-                    verbose=verbose, output_file=output_file, seed=seed)
+                    verbose=verbose, output_file=output_file, seed=seed,
+                    return_error=return_error)
 
     def lyapunov_exponents_H_minus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
-                                  verbose=False, output_file=None, seed=None):
+                                  verbose=False, output_file=None, seed=None,
+                                  return_error=False):
         r"""
         Compute the H^- Lyapunov exponents of the stratum associated to this
         permutation.
@@ -1129,6 +1160,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           (default) to draw one from the random state of Sage; the same seed
           gives the same output
 
+        - ``return_error`` -- whether to return the errors too (default
+          ``False``): the output is then ``(exponents, errors)``, or ``(speed,
+          exponents, speed_error, errors)`` with ``return_speed``. The errors
+          are the standard errors of the means over the experiments and do
+          not account for the bias of a finite orbit piece. See
+          :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
@@ -1148,6 +1186,18 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: speed, lexp = res
             sage: type(speed), type(lexp), len(lexp)
             (<class 'float'>, <class 'list'>, 2)
+
+            sage: exponents, errors = p.lyapunov_exponents_H_minus(nb_experiments=4,
+            ....:                         nb_iterations=2**10, seed=1, return_error=True)
+            sage: exponents, errors  # random
+            ([1.086, 0.351], [0.042, 0.031])
+            sage: len(exponents) == len(errors) == 2
+            True
+            sage: res = p.lyapunov_exponents_H_minus(nb_experiments=4, nb_iterations=2**10,
+            ....:                                    seed=1, return_speed=True, return_error=True)
+            sage: speed, exponents, speed_error, errors = res
+            sage: len(exponents) == len(errors) == 2
+            True
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
             sage: p_reg = Q_reg.permutation_representative(reduced=False)
@@ -1206,10 +1256,17 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     isotypic_decomposition=character,
-                    verbose=verbose, output_file=output_file, seed=seed)
+                    verbose=verbose, output_file=output_file, seed=seed,
+                    return_error=return_error)
+        if return_speed and return_error:
+            speed, exponents, speed_error, errors = res
+            return (speed, exponents[0], speed_error, errors[0])
         if return_speed:
             speed, exponents = res
             return (speed, exponents[0])
+        if return_error:
+            exponents, errors = res
+            return (exponents[0], errors[0])
         return res[0]
 
 

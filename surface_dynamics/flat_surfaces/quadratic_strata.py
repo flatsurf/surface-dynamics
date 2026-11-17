@@ -796,7 +796,8 @@ class QuadraticStratumComponent(StratumComponent):
         Compute the `H^+` part of Lyapunov exponents spectrum.
 
         All arguments and keywords are sent to
-        ?
+        :meth:`~surface_dynamics.interval_exchanges.labelled.LabelledPermutationLI.lyapunov_exponents_H_plus`
+        of the permutation representative of this component.
 
         EXAMPLES::
 
@@ -820,6 +821,10 @@ class QuadraticStratumComponent(StratumComponent):
         r"""
         Compute the `H^-` Lyapunov exponents.
 
+        All keywords are sent to
+        :meth:`~surface_dynamics.interval_exchanges.labelled.LabelledPermutationLI.lyapunov_exponents_H_minus`
+        of the permutation representative of this component.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
@@ -831,11 +836,18 @@ class QuadraticStratumComponent(StratumComponent):
             sage: R = Stratum([3,3,3,-1], k=2).regular_component()
             sage: R.lyapunov_exponents_H_minus(nb_iterations=2**21) # long time # abs tol .05
             [1.000, 0.328, 0.1899, 0.0820]
+
+        TESTS:
+
+        With ``return_speed`` the output is the pair ``(speed, exponents)``::
+
+            sage: Q = Stratum([1,1,-1,-1], k=2).unique_component()
+            sage: r = Q.lyapunov_exponents_H_minus(nb_experiments=2, nb_iterations=2**10,
+            ....:                                  seed=1, return_speed=True)
+            sage: len(r), type(r[1]), len(r[1])
+            (2, <class 'list'>, 2)
         """
-        perm = self.permutation_representative(reduced=False).orientation_cover()
-        if 'isotypic_decomposition' not in kargs:
-            kargs['isotypic_decomposition'] = (1,-1)
-        return perm.lyapunov_exponents_H_plus(**kargs)[0]
+        return self.permutation_representative(reduced=False).lyapunov_exponents_H_minus(**kargs)
 
 QSC = QuadraticStratumComponent
 

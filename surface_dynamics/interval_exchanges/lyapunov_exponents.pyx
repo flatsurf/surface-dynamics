@@ -303,6 +303,10 @@ def lyapunov_exponents_H_plus_cover(
         Traceback (most recent call last):
         ...
         ValueError: the number of experiments (=0) must be positive
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2.5, 2**14, [2], None)
+        Traceback (most recent call last):
+        ...
+        TypeError: ...
         sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 0, [2], None)
         Traceback (most recent call last):
         ...
@@ -398,6 +402,7 @@ def lyapunov_exponents_H_plus_cover(
         raise ValueError("projections of shape {} instead of {}".format(
             (<object> projections).shape, (nc, size, size)))
 
+    nb_experiments = index(nb_experiments)
     if nb_experiments <= 0:
         raise ValueError("the number of experiments (={}) must be positive".format(nb_experiments))
     if nb_iterations <= 0:

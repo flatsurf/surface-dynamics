@@ -10,6 +10,18 @@
   same output. Without it, the seed is drawn from the random state of Sage, so
   that ``set_random_seed`` makes a run reproducible.
 
+* Added the argument ``return_error`` to the Lyapunov exponents computations
+  (``Origami.lyapunov_exponents_approx``,
+  ``PermutationCover.lyapunov_exponents_H_plus``, and
+  ``lyapunov_exponents_approx``, ``lyapunov_exponents_H_plus`` and
+  ``lyapunov_exponents_H_minus`` of the permutations and of the strata
+  components): the output then comes with the standard error of the mean
+  over the experiments of each exponent (and of the speed with
+  ``return_speed``). The error does not account for the bias of a finite
+  orbit piece.
+
+* Added ``surface_dynamics.misc.statistics.mean_and_standard_error``.
+
 **Changed:**
 
 * The Lyapunov exponents computations draw from a generator of their own
@@ -17,6 +29,13 @@
   libc, and every experiment starts from the given permutation instead of
   where the previous one ended: the value of an experiment depends on the seed
   and on its index only.
+
+* The verbose report of ``PermutationCover.lyapunov_exponents_H_plus`` (and
+  of the permutation methods) gives the standard error of each mean instead
+  of the standard deviation and a confidence radius.
+
+* ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
+  raises ``TypeError`` when ``nb_experiments`` is not an integer.
 
 **Removed:**
 
@@ -58,7 +77,8 @@
   partial segment of the orbit is now accounted for.
 
 * Fixed ``lyapunov_exponents_H_minus(return_speed=True)``, which returned
-  the speed alone instead of the pair ``(speed, exponents)``.
+  the speed alone instead of the pair ``(speed, exponents)``, on the
+  permutations and on the components of quadratic strata.
 
 * Fixed the computations of Lyapunov exponents of interval exchanges, of
   their covers and of origamis, which ignored Ctrl-C and ``alarm`` until

@@ -1853,7 +1853,7 @@ cdef class Origami_dense_pyx:
     def lyapunov_exponents_approx(
             self,
             nb_iterations=0X5000, nb_experiments=4, only_mean=True,
-            seed=None,
+            return_error=False, seed=None,
             nb_vectors=None, nb_vectors_p=None, nb_vectors_m=None,
             involution=None):
         r"""
@@ -1881,6 +1881,18 @@ cdef class Origami_dense_pyx:
 
         - ``only_mean`` - boolean (default: ``True``) - if ``True``, return the
           list of mean exponents, otherwise return a list of lists.
+
+        - ``return_error`` - boolean (default: ``False``) - if ``True``, return
+          the pair ``(exponents, errors)``, where ``exponents`` is the output
+          without this argument and ``errors`` the standard errors of the mean
+          exponents over the experiments, in the shape of the means (with an
+          involution, the pair of the errors of the ``+`` and ``-``
+          exponents). The standard error is `s / \sqrt{n}` where `s` is the
+          sample standard deviation of the `n` values of the experiments
+          left in the mean, and ``NaN`` when `n = 1`. The experiments are
+          independent, and the fluctuations of an experiment are of order
+          `T^{-1/2}` in the Teichmüller time `T` of its orbit piece. The
+          error does not account for the bias of a finite orbit piece.
 
         - ``seed`` - an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
@@ -1915,6 +1927,25 @@ cdef class Origami_dense_pyx:
              [0.8000, 0.4000])
             sage: print(len(lexp[0]), len(lexp[1]))
             2 2
+
+        The standard errors of the means over the experiments::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: lexp, errors = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=1,
+            ....:                                            return_error=True)
+            sage: lexp, errors  # random
+            ([0.6650, 0.3324], [0.0033, 0.0042])
+            sage: len(errors) == len(lexp)
+            True
+
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: lexp, errors = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10,
+            ....:                                            seed=1, return_error=True)
+            sage: lexp, errors  # random
+            (([0.5988, 0.1980], [0.7979, 0.3953]), ([0.0012, 0.0018], [0.0014, 0.0016]))
+            sage: [len(x) for x in errors] == [len(x) for x in lexp]
+            True
 
         The same seed gives the same output::
 
@@ -1966,6 +1997,28 @@ cdef class Origami_dense_pyx:
             Traceback (most recent call last):
             ...
             RuntimeError: all 4 experiments gave a non-finite value
+            sage: torus.lyapunov_exponents_approx(return_error=True)
+            ([], [])
+
+        The errors are the standard errors of the values of the experiments::
+
+            sage: from surface_dynamics.misc.statistics import mean_and_standard_error
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: values, errors = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=1,
+            ....:                                              only_mean=False, return_error=True)
+            sage: errors == [mean_and_standard_error(l)[1] for l in values]
+            True
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: values, errors = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10,
+            ....:                                              seed=1, only_mean=False,
+            ....:                                              return_error=True)
+            sage: all(e == [mean_and_standard_error(l)[1] for l in v] for v, e in zip(values, errors))
+            True
+            sage: _, errors = o.lyapunov_exponents_approx(nb_experiments=1, nb_iterations=2**10,
+            ....:                                         seed=1, return_error=True)
+            sage: all(e.is_NaN() for e in errors)
+            True
         """
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64
         seed = _seed_to_uint64(seed)
@@ -1976,12 +2029,12 @@ cdef class Origami_dense_pyx:
             nb_vectors = int(nb_vectors)
             assert nb_vectors >= 0, "nb_vectors should be >= 0"
             if nb_vectors == 0:
-                return []
+                return ([], []) if return_error else []
 
             return self.pyx_lyapunov_exponents_approx(nb_iterations,
                                                       nb_experiments,
                                                       nb_vectors, only_mean,
-                                                      seed)
+                                                      return_error, seed)
 
         else:
             if involution is True:
@@ -2015,7 +2068,7 @@ cdef class Origami_dense_pyx:
                     involution,
                     nb_iterations, nb_experiments,
                     nb_vectors_p, nb_vectors_m,
-                    only_mean, seed)
+                    only_mean, return_error, seed)
 
     cdef pyx_lyapunov_exponents_approx_with_involution(self, involution,
                                                        nb_iterations,
@@ -2023,6 +2076,7 @@ cdef class Origami_dense_pyx:
                                                        nb_vectors_p,
                                                        nb_vectors_m,
                                                        only_mean,
+                                                       return_error,
                                                        seed):
         cdef origami_with_involution_data * o = NULL
         cdef double * theta = NULL
@@ -2098,18 +2152,29 @@ cdef class Origami_dense_pyx:
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
         _report_failed_experiments(nb_failed, nb_experiments)
 
-        if only_mean:
-            rres = []
+        if only_mean or return_error:
+            from surface_dynamics.misc.statistics import mean_and_standard_error
+            means = []
+            errors = []
             for j in range(n):
-                rres.append(sum(res[j]) / len(res[j]))
+                m, err = mean_and_standard_error(res[j])
+                means.append(m)
+                errors.append(R('nan') if isnan(err) else R(err))
+            errors = errors[:nb_vectors_p], errors[n_p:n_p+nb_vectors_m]
 
-            return rres[:nb_vectors_p], rres[n_p:n_p+nb_vectors_m]
+        if only_mean:
+            values = means[:nb_vectors_p], means[n_p:n_p+nb_vectors_m]
+        else:
+            values = res[:nb_vectors_p], res[n_p:n_p+nb_vectors_m]
 
-        return res[:nb_vectors_p], res[n_p:n_p+nb_vectors_m]
+        if return_error:
+            return values, errors
+        return values
 
     cdef pyx_lyapunov_exponents_approx(self,
                                        nb_iterations, nb_experiments,
-                                       nb_vectors, only_mean, seed):
+                                       nb_vectors, only_mean, return_error,
+                                       seed):
         cdef origami_data * o = NULL
         cdef double * theta = NULL
         cdef uint64_t seed_c = seed
@@ -2166,14 +2231,21 @@ cdef class Origami_dense_pyx:
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
         _report_failed_experiments(nb_failed, nb_experiments)
 
-        if only_mean:
-            rres = []
+        if only_mean or return_error:
+            from surface_dynamics.misc.statistics import mean_and_standard_error
+            means = []
+            errors = []
             for i in range(n):
-                rres.append(sum(res[i]) / len(res[i]))
+                m, err = mean_and_standard_error(res[i])
+                means.append(m)
+                errors.append(R('nan') if isnan(err) else R(err))
+            errors = errors[:nb_vectors]
 
-            return rres[:nb_vectors]
+        values = means[:nb_vectors] if only_mean else res[:nb_vectors]
 
-        return res[:nb_vectors]
+        if return_error:
+            return values, errors
+        return values
 
     def as_graph(self):
         r"""

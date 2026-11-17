@@ -1042,7 +1042,8 @@ class PermutationCover:
                                   return_speed=False,
                                   isotypic_decomposition=False,
                                   return_char=False, verbose=False,
-                                  floating_point=True, seed=None):
+                                  floating_point=True, seed=None,
+                                  return_error=False):
         r"""
         Compute the H^+ Lyapunov exponents in  the covering locus.
 
@@ -1059,12 +1060,12 @@ class PermutationCover:
            given with ``isotypic_decomposition``: the number of vectors is then
            the sum of the dimensions of the characters.
 
-         - ``nb_experiments`` -- the number of experiments to perform. It might
-           be around 100 (default value) in order that the estimation of
-           confidence interval is accurate enough.
+         - ``nb_experiments`` -- the number of experiments to perform (default
+           10). The exponents are the means over the experiments, and an
+           error (see ``return_error``) needs at least two of them.
 
          - ``nb_iterations`` -- the number of iteration of the Rauzy induction
-           to perform for each experiments. The default is 2^15=32768
+           to perform for each experiments. The default is `2^{16} = 65536`
            which is rather small but provide a good compromise between speed and
            quality of approximation.
 
@@ -1096,9 +1097,33 @@ class PermutationCover:
            (default) to draw one from the random state of Sage; the same seed
            gives the same output
 
+         - ``return_error`` -- whether to return the errors of the exponents
+           (default ``False``). The error of an exponent is the standard error
+           of its mean over the experiments, `s / \sqrt{n}` where `s` is the
+           sample standard deviation of the `n` values of the experiments
+           left in the mean; it is ``nan`` when `n = 1`. The experiments are
+           independent, and the fluctuations of an experiment are of order
+           `T^{-1/2}` in the Teichmüller time `T` of its orbit piece. The
+           error does not account for the bias of a finite orbit piece. With
+           ``True`` the output is the pair ``(exponents, errors)``, where
+           ``errors`` has the shape of ``exponents`` (a list of lists with
+           ``isotypic_decomposition``, the same pairs with the characters
+           with ``return_char``), and with ``return_speed`` too it is
+           ``(speed, exponents, speed_error, errors)``.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
+
+            sage: c = iet.Permutation([1,2,3],[3,2,1]).cover([[0]]*3, as_tuple=True)
+            sage: exponents, errors = c.lyapunov_exponents_H_plus(nb_experiments=4,
+            ....:      nb_iterations=2**10, seed=1, return_error=True)
+            sage: exponents, errors  # random
+            ([1.0185], [0.0227])
+            sage: len(errors) == len(exponents)
+            True
+            sage: all(e > 0 for e in errors)
+            True
 
             sage: q = Stratum([1,1,-1,-1], k=2).one_component()
             sage: q.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.1
@@ -1176,6 +1201,21 @@ class PermutationCover:
             sage: a == b
             True
 
+        The errors with a single experiment are not defined, and the speed
+        comes with its error::
+
+            sage: import math
+            sage: _, errors = c.lyapunov_exponents_H_plus(nb_experiments=1, nb_iterations=2**10,
+            ....:                                         seed=1, return_error=True)
+            sage: all(math.isnan(e) for e in errors)
+            True
+            sage: r = c.lyapunov_exponents_H_plus(nb_experiments=4, nb_iterations=2**10, seed=1,
+            ....:                                 return_speed=True, return_error=True)
+            sage: len(r)
+            4
+            sage: r[0] > 0 and r[2] > 0 and len(r[1]) == len(r[3])
+            True
+
         More vectors than the dimension::
 
             sage: c.lyapunov_exponents_H_plus(nb_vectors=4)
@@ -1189,7 +1229,7 @@ class PermutationCover:
             sage: p = q.permutation_representative(reduced=False).orientation_cover()
             sage: p._real_characters()[0]
             [(1, -1), (1, 1)]
-            sage: p.lyapunov_exponents_H_plus(isotypic_decomposition=(1, 1), nb_experiments=2, nb_iterations=2**14)  # abs tol 0.1
+            sage: p.lyapunov_exponents_H_plus(isotypic_decomposition=(1, 1), nb_experiments=2, nb_iterations=2**14, seed=0)  # abs tol 0.1
             [[0.667]]
 
         A character of dimension 0 alone and a list of characters::
@@ -1206,6 +1246,21 @@ class PermutationCover:
             sage: r = c.lyapunov_exponents_H_plus(isotypic_decomposition=[ch7[3], ch7[1]], return_char=True,
             ....:                                 nb_experiments=1, nb_iterations=2**12)
             sage: [chi for _, chi in r] == [ch7[1], ch7[3]]
+            True
+
+        The errors keep the shape of the exponents with the characters::
+
+            sage: exponents, errors = c.lyapunov_exponents_H_plus(isotypic_decomposition=True,
+            ....:                                                 nb_experiments=2, nb_iterations=2**12,
+            ....:                                                 return_error=True)
+            sage: [len(x) for x in errors] == [len(x) for x in exponents]
+            True
+            sage: exponents, errors = c.lyapunov_exponents_H_plus(isotypic_decomposition=True,
+            ....:                                                 return_char=True, nb_experiments=2,
+            ....:                                                 nb_iterations=2**12, return_error=True)
+            sage: [chi for _, chi in errors] == [chi for _, chi in exponents]
+            True
+            sage: [len(x) for x, _ in errors] == [len(x) for x, _ in exponents]
             True
 
         An empty list of characters is an error, not a computation without
@@ -1226,7 +1281,7 @@ class PermutationCover:
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time
-        from surface_dynamics.misc.statistics import mean_and_std_dev
+        from surface_dynamics.misc.statistics import mean_and_standard_error
 
         n = len(self)
 
@@ -1253,7 +1308,7 @@ class PermutationCover:
         if nb_vectors < 0:
             raise ValueError("the number of vectors must be positive")
         if nb_vectors == 0:
-            return []
+            return ([], []) if return_error else []
         if nb_experiments <= 0:
             raise ValueError("the number of experiments must be positive")
         if nb_iterations <= 0:
@@ -1295,12 +1350,12 @@ class PermutationCover:
         nb_kept = len(res[0])
 
         res_final = []
+        err_final = []
 
-        m, d = mean_and_std_dev(res[0])
-        lexp = m
+        lexp, lexp_err = mean_and_standard_error(res[0])
 
         if verbose:
-            from math import log, floor, sqrt
+            from math import log, floor
             output_file.write("sample of %d experiments\n" % nb_experiments)
             if nb_kept < nb_experiments:
                 output_file.write("%d failed experiments\n" % (nb_experiments - nb_kept))
@@ -1308,38 +1363,50 @@ class PermutationCover:
                     nb_iterations,
                     floor(log(nb_iterations) / log(2))))
             output_file.write("elapsed time %s\n" % time.strftime("%H:%M:%S", time.gmtime(t1-t0)))
-            output_file.write("Teichmueller time per Rauzy step: %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (
-                    m, d, 2.576*d/sqrt(nb_kept)))
+            output_file.write("Teichmueller time per Rauzy step: %f (std. err. = %f)\n" % (
+                    lexp, lexp_err))
 
         if with_characters:
             i_0 = 1
             nc = len(dimensions)
             for i_char in range(nc):
                 res_int = []
+                err_int = []
                 if verbose:
                     output_file.write("##### char_%d #####\n" % (i_char))
                     output_file.write("chi = {}\n".format(chars[i_char]))
                     output_file.write("dim = {}\n".format(dimensions[i_char]))
                 for i in range(i_0, i_0 + dimensions[i_char]):
-                    m, d = mean_and_std_dev(res[i])
+                    m, e = mean_and_standard_error(res[i])
                     res_int.append(m)
+                    err_int.append(e)
                     if verbose:
-                        output_file.write("theta_%d          : %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (
-                            i, m, d, 2.576*d/sqrt(nb_kept)))
-                res_final.append((res_int, chars[i_char])
-                                 if return_char else res_int)
+                        output_file.write("theta_%d          : %f (std. err. = %f)\n" % (i, m, e))
+                if return_char:
+                    res_final.append((res_int, chars[i_char]))
+                    err_final.append((err_int, chars[i_char]))
+                else:
+                    res_final.append(res_int)
+                    err_final.append(err_int)
                 i_0 += dimensions[i_char]
 
         else:
             for i in range(1, nb_vectors+1):
-                m, d = mean_and_std_dev(res[i])
+                m, e = mean_and_standard_error(res[i])
                 if verbose:
-                    output_file.write("theta%d           : %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (i, m, d, 2.576*d/sqrt(nb_kept)))
+                    output_file.write("theta%d           : %f (std. err. = %f)\n" % (i, m, e))
                 res_final.append(m)
+                err_final.append(e)
 
-        res_final = res_final[0] if flatten else res_final
-        if return_speed:
+        if flatten:
+            res_final = res_final[0]
+            err_final = err_final[0]
+        if return_speed and return_error:
+            return (lexp, res_final, lexp_err, err_final)
+        elif return_speed:
             return (lexp, res_final)
+        elif return_error:
+            return (res_final, err_final)
         else:
             return res_final
 
