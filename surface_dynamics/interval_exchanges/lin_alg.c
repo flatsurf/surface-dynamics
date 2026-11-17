@@ -134,12 +134,6 @@ orthogonalize_GS(quad_cover * qcc, double *theta)
                 vv[i + qcc->nb_vectors * k] -=
                     c * vv[ii + qcc->nb_vectors * k];
 
-                if (i + qcc->nb_vectors * k < 0
-                    || i + qcc->nb_vectors * k >=
-                    qcc->nb_vectors * qcc->degree)
-                    printf("NO : %zu,  %zu, %zu\n", i, k,
-                           i + qcc->nb_vectors * k);
-
                 /* normalize v_(i-1) */
                 vv[(i - 1) + qcc->nb_vectors * k] /= norm;
 
@@ -174,9 +168,6 @@ orthogonalize_GS(quad_cover * qcc, double *theta)
                 vv[i + qcc->nb_vectors * k] -=
                     scal_new[ii] * vv[ii + qcc->nb_vectors * k];
 
-            if (i + qcc->nb_vectors * k < 0
-                || i + qcc->nb_vectors * k >= qcc->nb_vectors * qcc->degree)
-                printf("NO : %zu,  %zu, %zu\n", i, k, i + qcc->nb_vectors * k);
             vv[i + qcc->nb_vectors * k] -= c * vv[i - 1 + qcc->nb_vectors * k];
 
             vv[i - 1 + qcc->nb_vectors * k] /= norm;
@@ -507,12 +498,6 @@ project_isotypic(quad_cover * qcc, size_t nb_char, size_t * dimensions,
                                                        qcc->nb_vectors *
                                                        deg_j];
                     (qcc->v_buffer)[lab_i + qcc->nb_labels * deg_i] = res;
-                    if (lab_i + qcc->nb_labels * deg_i >=
-                        qcc->nb_labels * qcc->degree
-                        || lab_i + qcc->nb_labels * deg_i < 0)
-                        printf("ind : %zu, max : %zu\n",
-                               lab_i + qcc->nb_labels * deg_i,
-                               qcc->nb_labels * qcc->degree);
                 }
 
             for (lab_i = 0; lab_i < qcc->nb_labels; ++lab_i)

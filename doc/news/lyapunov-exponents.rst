@@ -1,4 +1,23 @@
+**Removed:**
+
+* Removed the arguments ``lengths`` and ``verbose`` of
+  ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``,
+  which had no effect.
+
 **Fixed:**
+
+* Fixed the Lyapunov exponents computations running again, silently, an
+  experiment with a non-finite value (NaN or infinity): it is now left out of
+  the averages with a ``RuntimeWarning``, and a ``RuntimeError`` is raised
+  when every experiment fails. ``Origami.lyapunov_exponents_approx`` did not
+  return on a torus origami.
+
+* Fixed ``floating_point=False`` being ignored by
+  ``PermutationCover.lyapunov_exponents_H_plus``.
+
+* Fixed ``PermutationCover.lyapunov_exponents_H_plus`` with
+  ``isotypic_decomposition=[]``, which ran without decomposition: it raises
+  ``ValueError``.
 
 * Fixed ``Origami.widths_and_heights()`` and
   ``Origami.sum_of_lyapunov_exponents()`` on torus origamis: the torus is a

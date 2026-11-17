@@ -16,6 +16,7 @@ from builtins import range
 
 from libc.stdlib cimport malloc, free
 from cysignals.signals cimport sig_on, sig_off
+import warnings
 from math import isnan, isinf
 from operator import index
 
@@ -36,7 +37,6 @@ cdef extern from "lyapunov_exponents.h":
     # initialisation/allocation/free
     generalized_permutation * new_generalized_permutation(int *perm, int *twin, int k, int n)
     quad_cover * new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree, size_t nb_vectors)
-    void set_lengths(quad_cover * qcc, long double *lengths)
     int set_random_lengths_quad_cover(quad_cover * qcc)
     int set_random_vectors(quad_cover * qcc)
     int renormalize_length_quad_cover(quad_cover *qcc)
@@ -80,11 +80,46 @@ cdef int check_code(int code) except -1:
     raise RuntimeError("unknown error code {} in the computation of Lyapunov exponents".format(code))
 
 
+def _report_failed_experiments(nb_failed, nb_experiments):
+    r"""
+    Report the experiments that gave a NaN or an infinity.
+
+    The experiments with such a value are left out of the averages. A
+    ``RuntimeWarning`` gives their number, and a ``RuntimeError`` is raised
+    when every experiment failed.
+
+    INPUT:
+
+    - ``nb_failed`` -- the number of failed experiments
+
+    - ``nb_experiments`` -- the number of experiments
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
+        sage: _report_failed_experiments(0, 3)
+        sage: _report_failed_experiments(1, 3)
+        doctest:warning
+        ...
+        RuntimeWarning: 1 of 3 experiments gave a non-finite value and are left out of the averages
+        sage: _report_failed_experiments(3, 3)
+        Traceback (most recent call last):
+        ...
+        RuntimeError: all 3 experiments gave a non-finite value
+    """
+    if nb_failed == 0:
+        return
+    if nb_failed == nb_experiments:
+        raise RuntimeError("all {} experiments gave a non-finite value".format(nb_experiments))
+    warnings.warn("{} of {} experiments gave a non-finite value and are left out of the averages".format(
+        nb_failed, nb_experiments), RuntimeWarning, stacklevel=2)
+
+
 def lyapunov_exponents_H_plus_cover(
         gp, k, twin, sigma,
         nb_experiments, nb_iterations,
         dimensions,
-        np.ndarray[np.float64_t, ndim=3] projections, lengths, verbose):
+        np.ndarray[np.float64_t, ndim=3] projections):
     r"""
     Compute the Lyapunov exponents of the H^+ part of the KZ-cocycle for covering locii.
 
@@ -112,24 +147,19 @@ def lyapunov_exponents_H_plus_cover(
       vectors are projected whatever their number, a single vector
       included
 
-    - ``lengths`` -- ``None`` or a list of ``n`` lengths, one per label, set
-      before the experiments; each experiment starts from random lengths,
-      so that they do not enter the result (with ``None``, random lengths
-      are drawn instead)
-
-    - ``verbose`` -- if ``True`` print additional information concerning the
-      mean and standard deviation
-
     OUTPUT: a list of ``sum(dimensions) + 1`` lists, each with one value per
-    experiment: the speed of the geodesic first, then the exponents
+    experiment without a non-finite value: the speed of the geodesic first,
+    then the exponents. An experiment with a NaN or an infinity is not run
+    again and is left out; a ``RuntimeWarning`` gives their number, and a
+    ``RuntimeError`` is raised when every experiment has one. Each
+    experiment starts from random lengths and random vectors.
 
     EXAMPLES::
 
         sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import lyapunov_exponents_H_plus_cover
         sage: gp = [0, 1, 2, 3, 3, 2, 1, 0]
         sage: twin = [7, 6, 5, 4, 3, 2, 1, 0]
-        sage: res = lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [2], None,
-        ....:                                       [0.3, 0.25, 0.2, 0.25], False)
+        sage: res = lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [2], None)
         sage: len(res)
         3
         sage: [len(r) for r in res]
@@ -137,40 +167,36 @@ def lyapunov_exponents_H_plus_cover(
 
     TESTS::
 
-        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [5], None, None, False)
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [5], None)
         Traceback (most recent call last):
         ...
         ValueError: the number of vectors (=5) must be between 1 and the dimension n * degree = 4
-        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [0], None, None, False)
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [0], None)
         Traceback (most recent call last):
         ...
         ValueError: the number of vectors (=0) must be between 1 and the dimension n * degree = 4
-        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [], None, None, False)
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [], None)
         Traceback (most recent call last):
         ...
         ValueError: dimensions (=[]) must be a non-empty list of non-negative integers
-        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [-1, 2], None, None, False)
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [-1, 2], None)
         Traceback (most recent call last):
         ...
         ValueError: dimensions (=[-1, 2]) must be a non-empty list of non-negative integers
-        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 0, 2**14, [2], None, None, False)
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 0, 2**14, [2], None)
         Traceback (most recent call last):
         ...
         ValueError: the number of experiments (=0) must be positive
-        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 0, [2], None, None, False)
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 0, [2], None)
         Traceback (most recent call last):
         ...
         ValueError: the number of iterations (=0) must be positive
-        sage: lyapunov_exponents_H_plus_cover(gp, 8, twin, None, 2, 2**14, [2], None, None, False)
+        sage: lyapunov_exponents_H_plus_cover(gp, 8, twin, None, 2, 2**14, [2], None)
         Traceback (most recent call last):
         ...
         ValueError: k (=8) must be between 1 and 2 * n - 1 = 7
-        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [2], None, [1/2, 1/2], False)
-        Traceback (most recent call last):
-        ...
-        ValueError: lengths (=[1/2, 1/2]) must have length n = 4
         sage: import numpy as np
-        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [2], np.zeros((1, 3, 3)), None, False)
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [2], np.zeros((1, 3, 3)))
         Traceback (most recent call last):
         ...
         ValueError: projections of shape (1, 3, 3) instead of (1, 4, 4)
@@ -178,11 +204,11 @@ def lyapunov_exponents_H_plus_cover(
     The computation can be interrupted, and the next one works::
 
         sage: from cysignals.alarm import alarm
-        sage: alarm(0.5); lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 1, 2**34, [2], None, None, False)
+        sage: alarm(0.5); lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 1, 2**34, [2], None)
         Traceback (most recent call last):
         ...
         AlarmInterrupt
-        sage: len(lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 1, 2**10, [2], None, None, False))
+        sage: len(lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 1, 2**10, [2], None))
         3
     """
     cdef int i, n
@@ -197,9 +223,9 @@ def lyapunov_exponents_H_plus_cover(
     cdef quad_cover *qcc = NULL
     cdef double *theta = NULL
     cdef double *proj = NULL
-    cdef long double *lengths_c = NULL
     cdef size_t nb_iterations_c
     cdef int code
+    cdef Py_ssize_t nb_failed = 0
     cdef np.ndarray[np.float64_t, ndim=1] flat_projections
 
     if not isinstance(gp, (tuple, list)) or not isinstance(twin, (tuple, list)):
@@ -257,8 +283,6 @@ def lyapunov_exponents_H_plus_cover(
     if nb_iterations <= 0:
         raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
     nb_iterations_c = nb_iterations
-    if lengths is not None and len(lengths) != n:
-        raise ValueError("lengths (={}) must have length n = {}".format(lengths, n))
 
     nn = nb_vectors + 1
     # We add one to keep track of the length of the geodesic
@@ -295,15 +319,7 @@ def lyapunov_exponents_H_plus_cover(
         if qcc == NULL:
             raise MemoryError("allocation failure in the computation of Lyapunov exponents")
 
-        if lengths is None:
-            check_code(set_random_lengths_quad_cover(qcc))
-        else:
-            lengths_c = <long double *> malloc(n * sizeof(long double))
-            if lengths_c == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-            for i in range(n):
-                lengths_c[i] = <long double> lengths[i]
-            set_lengths(qcc, lengths_c)
+        check_code(set_random_lengths_quad_cover(qcc))
 
         res = [[] for _ in range(nn)]
 
@@ -311,16 +327,16 @@ def lyapunov_exponents_H_plus_cover(
         # interrupt, sig_on() jumps out of them and the finally clause below
         # releases every buffer
         if nb_vectors == 1 and projections is None:
-            i = 0
-            while i < nb_experiments:
+            for i in range(nb_experiments):
                 sig_on()
                 code = top_lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
                 sig_off()
                 check_code(code)
-                if not any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
+                if any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
+                    nb_failed += 1
+                else:
                     for j in range(nn):
                         res[j].append(theta[j])
-                    i += 1
         else:
             if projections is not None:
                 dim = <size_t *> malloc(nc * sizeof(size_t))
@@ -334,30 +350,29 @@ def lyapunov_exponents_H_plus_cover(
                 for j in range(size * size * nc):
                     proj[j] = flat_projections[j]
 
-                i = 0
-                while i < nb_experiments:
+                for i in range(nb_experiments):
                     sig_on()
                     code = lyapunov_exponents_isotypic(qcc, theta, nb_iterations_c, nc, dim, proj)
                     sig_off()
                     check_code(code)
-                    if not any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
+                    if any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
+                        nb_failed += 1
+                    else:
                         for j in range(nn):
                             res[j].append(theta[j])
-                        i += 1
 
             else:
-                i = 0
-                while i < nb_experiments:
+                for i in range(nb_experiments):
                     sig_on()
                     code = lyapunov_exponents_H_plus(qcc, theta, nb_iterations_c)
                     sig_off()
                     check_code(code)
-                    if not any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
+                    if any(isnan(theta[j]) or isinf(theta[j]) for j in range(nn)):
+                        nb_failed += 1
+                    else:
                         for j in range(nn):
                             res[j].append(theta[j])
-                        i += 1
     finally:
-        free(lengths_c)
         free(proj)
         free(dim)
         free_quad_cover(&qcc)
@@ -368,4 +383,5 @@ def lyapunov_exponents_H_plus_cover(
         free(t)
         free(p)
 
+    _report_failed_experiments(nb_failed, nb_experiments)
     return res

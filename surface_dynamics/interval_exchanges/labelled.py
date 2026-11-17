@@ -1149,10 +1149,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: p.lyapunov_exponents_H_minus(nb_vectors=1)
             Traceback (most recent call last):
             ...
-            ValueError: nb_vectors can not be given with isotypic_decomposition: the number of vectors is the sum of the dimensions of the characters
+            ValueError: nb_vectors can not be given: the whole H^- spectrum is computed
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
+        if nb_vectors is not None:
+            raise ValueError("nb_vectors can not be given: the whole H^- spectrum is computed")
 
         # we know that the double cover gives rise to two characters. We need to
         # find the one corresponding to H^-. We just pick the one which is not
@@ -1172,7 +1174,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
         # with one character, the exponents come as a list of one list
         res = c.lyapunov_exponents_H_plus(
-                    nb_vectors=nb_vectors, nb_experiments=nb_experiments,
+                    nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     isotypic_decomposition=character,
                     verbose=verbose, output_file=output_file)

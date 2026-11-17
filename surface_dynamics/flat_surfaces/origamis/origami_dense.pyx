@@ -28,7 +28,7 @@ from cpython.tuple cimport *
 
 from cpython cimport bool
 
-from libc.math cimport isnan
+from libc.math cimport isnan, isinf
 
 # NOTE: This one line seems need to not get Cython confused on compilation...
 # Otherwise we end up with the strange error
@@ -1931,6 +1931,19 @@ cdef class Origami_dense_pyx:
             sage: lexp = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10)
             sage: print(len(lexp[0]), len(lexp[1]))
             2 2
+
+        TESTS:
+
+        A torus origami has no nonzero exponent, and the computation of a
+        single vector on it fails::
+
+            sage: torus = Origami('(1)', '(1)')
+            sage: torus.lyapunov_exponents_approx()
+            []
+            sage: torus.lyapunov_exponents_approx(nb_vectors=1, nb_iterations=64)
+            Traceback (most recent call last):
+            ...
+            RuntimeError: all 4 experiments gave a non-finite value
         """
         # TODO: use the seed to init.
 
@@ -1939,6 +1952,8 @@ cdef class Origami_dense_pyx:
                 nb_vectors = self.genus()-1
             nb_vectors = int(nb_vectors)
             assert nb_vectors >= 0, "nb_vectors should be >= 0"
+            if nb_vectors == 0:
+                return []
 
             return self.pyx_lyapunov_exponents_approx(nb_iterations,
                                                       nb_experiments,
@@ -1990,6 +2005,8 @@ cdef class Origami_dense_pyx:
         cdef int i
         cdef size_t j, n, n_p, n_m
         cdef size_t nb_iterations_c = nb_iterations
+        cdef Py_ssize_t nb_failed = 0
+        cdef bint failed
         n_p = nb_vectors_p
         n_m = nb_vectors_m
 
@@ -2030,22 +2047,29 @@ cdef class Origami_dense_pyx:
                 sig_on()
                 lyapunov_exponents_with_involution(o, nb_iterations_c, theta)
                 sig_off()
-                while any(isnan(theta[i]) for i in range(n+1)):
-                    sig_on()
-                    lyapunov_exponents_with_involution(o, nb_iterations_c, theta)
-                    sig_off()
-                for j in range(n):
-                    res[j].append(R(theta[j + 1] / (2 * theta[0])))
+                failed = False
+                for j in range(n+1):
+                    if isnan(theta[j]) or isinf(theta[j]):
+                        failed = True
+                        break
+                if failed:
+                    nb_failed += 1
+                else:
+                    for j in range(n):
+                        res[j].append(R(theta[j + 1] / (2 * theta[0])))
         finally:
             if o != NULL:
                 free_origami_with_involution_data(o)
             free(s)
             free(theta)
 
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
+        _report_failed_experiments(nb_failed, nb_experiments)
+
         if only_mean:
             rres = []
             for j in range(n):
-                rres.append(sum(res[j]) / nb_experiments)
+                rres.append(sum(res[j]) / len(res[j]))
 
             return rres[:nb_vectors_p], rres[n_p:n_p+nb_vectors_m]
 
@@ -2058,6 +2082,8 @@ cdef class Origami_dense_pyx:
         cdef double * theta = NULL
         cdef size_t i, n
         cdef size_t nb_iterations_c = nb_iterations
+        cdef Py_ssize_t nb_failed = 0
+        cdef bint failed
         n = max(2, nb_vectors)
 
         res = [[] for _ in range(n)]
@@ -2083,20 +2109,27 @@ cdef class Origami_dense_pyx:
                 sig_on()
                 lyapunov_exponents(o, nb_iterations_c, theta)
                 sig_off()
-                while any(isnan(theta[i]) for i in range(n+1)):
-                    sig_on()
-                    lyapunov_exponents(o, nb_iterations_c, theta)
-                    sig_off()
-                for i in range(n):
-                    res[i].append(R(theta[i+1] / (2*theta[0])))
+                failed = False
+                for i in range(n+1):
+                    if isnan(theta[i]) or isinf(theta[i]):
+                        failed = True
+                        break
+                if failed:
+                    nb_failed += 1
+                else:
+                    for i in range(n):
+                        res[i].append(R(theta[i+1] / (2*theta[0])))
         finally:
             free_origami_data(o)
             free(theta)
 
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
+        _report_failed_experiments(nb_failed, nb_experiments)
+
         if only_mean:
             rres = []
             for i in range(n):
-                rres.append(sum(res[i]) / nb_experiments)
+                rres.append(sum(res[i]) / len(res[i]))
 
             return rres[:nb_vectors]
 

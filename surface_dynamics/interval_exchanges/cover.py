@@ -1088,8 +1088,9 @@ class PermutationCover:
            returning only the Lyapunov exponents (i.e. elapsed time, confidence
            intervals, ...)
 
-         - ``float`` -- whether the isotypical decomposition and projectors are computed
-           over exact or floating point numbers
+         - ``floating_point`` -- whether the isotypic projectors are computed
+           with floating point numbers (default) or exactly and then
+           converted
 
         EXAMPLES::
 
@@ -1196,6 +1197,14 @@ class PermutationCover:
             sage: [chi for _, chi in r] == [ch7[1], ch7[3]]
             True
 
+        An empty list of characters is an error, not a computation without
+        decomposition::
+
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition=[])
+            Traceback (most recent call last):
+            ...
+            ValueError: no character selected
+
         The number of vectors can not be given with the characters::
 
             sage: p = q.permutation_representative(reduced=False).orientation_cover()
@@ -1210,7 +1219,8 @@ class PermutationCover:
 
         n = len(self)
 
-        if isotypic_decomposition:
+        with_characters = isotypic_decomposition is not False and isotypic_decomposition is not None
+        if with_characters:
             if nb_vectors is not None:
                 raise ValueError("nb_vectors can not be given with isotypic_decomposition: "
                                  "the number of vectors is the sum of the dimensions of the characters")
@@ -1253,9 +1263,9 @@ class PermutationCover:
                 twin[i*k+j] = ii*k+jj
 
         flatten = False
-        if isotypic_decomposition:
+        if with_characters:
             projections, dimensions = self.isotypic_projectors(characters=chars,
-                                                               floating_point=True)
+                                                               floating_point=floating_point)
             call_dimensions = dimensions
             if not sum(dimensions):
                 # no vector to follow: the speed is the only output used,
@@ -1269,8 +1279,9 @@ class PermutationCover:
         t0 = time.time()
         res = lyapunov_exponents.lyapunov_exponents_H_plus_cover(
             gp, k, twin, self._permut_cover, nb_experiments, nb_iterations,
-            call_dimensions, projections, None, verbose)
+            call_dimensions, projections)
         t1 = time.time()
+        nb_kept = len(res[0])
 
         res_final = []
 
@@ -1280,14 +1291,16 @@ class PermutationCover:
         if verbose:
             from math import log, floor, sqrt
             output_file.write("sample of %d experiments\n" % nb_experiments)
+            if nb_kept < nb_experiments:
+                output_file.write("%d failed experiments\n" % (nb_experiments - nb_kept))
             output_file.write("%d iterations (~2^%d)\n" % (
                     nb_iterations,
                     floor(log(nb_iterations) / log(2))))
             output_file.write("elapsed time %s\n" % time.strftime("%H:%M:%S", time.gmtime(t1-t0)))
-            output_file.write("Lexp Rauzy-Zorich: %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (
-                    m, d, 2.576*d/sqrt(nb_experiments)))
+            output_file.write("Teichmueller time per Rauzy step: %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (
+                    m, d, 2.576*d/sqrt(nb_kept)))
 
-        if isotypic_decomposition:
+        if with_characters:
             i_0 = 1
             nc = len(dimensions)
             for i_char in range(nc):
@@ -1301,7 +1314,7 @@ class PermutationCover:
                     res_int.append(m)
                     if verbose:
                         output_file.write("theta_%d          : %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (
-                            i, m, d, 2.576*d/sqrt(nb_experiments)))
+                            i, m, d, 2.576*d/sqrt(nb_kept)))
                 res_final.append((res_int, chars[i_char])
                                  if return_char else res_int)
                 i_0 += dimensions[i_char]
@@ -1310,7 +1323,7 @@ class PermutationCover:
             for i in range(1, nb_vectors+1):
                 m, d = mean_and_std_dev(res[i])
                 if verbose:
-                    output_file.write("theta%d           : %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (i, m, d, 2.576*d/sqrt(nb_experiments)))
+                    output_file.write("theta%d           : %f (std. dev. = %f, conf. rad. 0.01 = %f)\n" % (i, m, d, 2.576*d/sqrt(nb_kept)))
                 res_final.append(m)
 
         res_final = res_final[0] if flatten else res_final
