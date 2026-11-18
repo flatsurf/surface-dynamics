@@ -36,6 +36,15 @@
   ``nb_iterations`` first is left out of the averages with a
   ``RuntimeWarning``.
 
+* Added ``Origami.isotypic_hodge_data()`` and
+  ``Origami.lyapunov_exponents_forced_zeros()``: for a regular origami, the
+  multiplicity and the Hodge signature of each irreducible character of the
+  automorphism group in the homology, and the number of zero Lyapunov
+  exponents that they force (a lower bound), from the character table of the
+  group. Added the documentation page "Zero Lyapunov exponents of
+  square-tiled surfaces", which tests the regular examples of Matheus,
+  Yoccoz and Zmiaikou.
+
 **Changed:**
 
 * The Lyapunov exponents computations draw from a generator of their own

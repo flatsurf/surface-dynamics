@@ -1923,7 +1923,10 @@ cdef class Origami_dense_pyx:
           gives the same output
 
         - ``nb_vectors`` - integer (default: genus-1) - the number of vectors to
-          consider
+          consider; on a regular origami, the
+          :meth:`lyapunov_exponents_forced_zeros` smallest exponents are zero
+          and ``nb_vectors = g - 1 - Z``, where ``Z`` is this number, leaves
+          them out
 
         - ``involution`` - permutation or boolean - if ``True`` or an inan involution for the
           origami with
@@ -1994,6 +1997,18 @@ cdef class Origami_dense_pyx:
             (2, 2)
             sage: all(abs(C[i, i] - errors[i]**2) <= 1e-12 * errors[i]**2 for i in range(2))
             True
+
+        On a regular origami, the automorphism group forces some exponents to
+        be zero (see :meth:`lyapunov_exponents_forced_zeros`); on the
+        Eierlegende Wollmilchsau all of them are, so that nothing is left to
+        compute::
+
+            sage: o = origamis.EierlegendeWollmilchsau()
+            sage: Z = o.lyapunov_exponents_forced_zeros()
+            sage: Z == o.genus() - 1
+            True
+            sage: o.lyapunov_exponents_approx(nb_vectors=o.genus() - 1 - Z)
+            []
 
         The same seed gives the same output::
 
@@ -3474,6 +3489,227 @@ cdef class Origami_dense_pyx:
         return Sn.subgroup(list(libgap.GeneratorsOfGroup(C)))
 
     translation_group = automorphism_group
+
+    def isotypic_hodge_data(self):
+        r"""
+        Return the Hodge data of the isotypic components of the homology of
+        this regular origami.
+
+        The automorphism group of a regular origami acts on the part
+        `H_1^{(0)}` of its homology that projects to zero in the homology of
+        the torus, and `H_1^{(0)}` splits along the irreducible characters
+        `\chi` of this group. Let `c = r u r^{-1} u^{-1}` be the commutator,
+        `N` its order and `m_i` the multiplicity of the eigenvalue
+        `e^{2 i \pi i / N}` of `c` in the representation of `\chi`. The
+        multiplicity of `\chi` in `H_1^{(0)}` is `l = \dim \chi - m_0`
+        ([MatYocZmi12]_, Corollary 3.5) and its multiplicities in
+        `H^{1,0}` and `H^{0,1}` are `p = l - q` and
+
+        .. MATH::
+
+            q = \frac{l}{2} + \frac{1}{N} \sum_{i=1}^{N-1} \left(i - \frac{N}{2}\right) m_i
+
+        ([FilForMat18]_, Theorem 1.4). By the Frobenius-Schur indicator of
+        `\chi`, its type is real, complex or quaternionic. The Lyapunov
+        exponents `\lambda_2, \ldots, \lambda_g` (see
+        :meth:`lyapunov_exponents_approx`) contain at least `|p - q| \dim \chi`
+        zeros for a pair of conjugate complex characters ([MatYocZmi12]_,
+        Proposition 4.11) and `\dim \chi` zeros for a quaternionic character
+        with `l/2` odd ([MatYocZmi16]_); `p = q` for the real and the
+        quaternionic characters. This count is a lower bound: it is exact
+        when the restriction of the Kontsevich-Zorich cocycle to the
+        isotypic component is Zariski dense in `SU(p, q)` or `SO^*(l)`, which
+        is not checked.
+
+        OUTPUT: a list of dictionaries, one for each irreducible character
+        up to complex conjugation, in the order of the irreducible
+        characters of the monodromy group (which acts regularly, so that
+        its characters at `c` are those of the automorphism group), with
+        keys:
+
+        - ``'character'`` -- the character, a class function of
+          :meth:`monodromy`; for a complex pair, the character with `p \geq q`
+          (the first one if `p = q`)
+
+        - ``'dimension'`` -- the dimension of the character
+
+        - ``'type'`` -- ``'real'``, ``'complex'`` or ``'quaternionic'``
+
+        - ``'multiplicity'`` -- the multiplicity `l` of the character in
+          `H_1^{(0)}`
+
+        - ``'signature'`` -- the pair `(p, q)`
+
+        - ``'zeros'`` -- the number of zeros forced among the Lyapunov
+          exponents `\lambda_2, \ldots, \lambda_g` (counting the two
+          characters of a complex pair)
+
+        EXAMPLES:
+
+        The Eierlegende Wollmilchsau has the quaternion group as automorphism
+        group, whose character of dimension 2 is quaternionic and appears
+        twice in `H_1^{(0)}`: both nonnegative exponents are zero::
+
+            sage: from surface_dynamics.all import Origami, origamis
+            sage: o = origamis.EierlegendeWollmilchsau()
+            sage: data = o.isotypic_hodge_data()
+            sage: [(row['dimension'], row['type'], row['multiplicity'],
+            ....:   row['signature'], row['zeros']) for row in data]
+            [(1, 'real', 0, (0, 0), 0),
+             (1, 'real', 0, (0, 0), 0),
+             (1, 'real', 0, (0, 0), 0),
+             (1, 'real', 0, (0, 0), 0),
+             (2, 'quaternionic', 2, (1, 1), 2)]
+            sage: sorted(ZZ(x) for x in data[4]['character'].values())
+            [-2, 0, 0, 0, 2]
+            sage: o.genus()
+            3
+
+        The method is only implemented for regular origamis::
+
+            sage: o = Origami('(1,2)', '(1,3)')
+            sage: o.isotypic_hodge_data()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: only implemented for regular origamis
+
+        TESTS:
+
+        The torus and a regular origami with an abelian monodromy group have
+        no forced zero::
+
+            sage: Origami('(1)', '(1)').isotypic_hodge_data()
+            [{'character': Character of Permutation Group with generators [(), ()],
+              'dimension': 1,
+              'multiplicity': 0,
+              'signature': (0, 0),
+              'type': 'real',
+              'zeros': 0}]
+            sage: o = Origami('(1,2)', '(1,2)').normal_cover()
+            sage: o.nb_squares(), o.genus(), o.monodromy().is_abelian()
+            (2, 1, True)
+            sage: [(row['dimension'], row['multiplicity'], row['zeros'])
+            ....:  for row in o.isotypic_hodge_data()]
+            [(1, 0, 0), (1, 0, 0)]
+        """
+        from sage.arith.functions import lcm
+        from sage.rings.integer_ring import ZZ
+        from sage.rings.rational_field import QQ
+        from sage.rings.number_field.number_field import CyclotomicField
+
+        if not self.is_normal():
+            raise NotImplementedError("only implemented for regular origamis")
+
+        G = self.monodromy()
+        r = self.r()
+        u = self.u()
+        c = G(r * u * ~r * ~u)
+        N = ZZ(c.order())
+        powers = [c**j for j in range(N)]
+
+        characters = list(G.irreducible_characters())
+        gap_characters = libgap([chi._libgap_() for chi in characters])
+        table = libgap.UnderlyingCharacterTable(gap_characters[0])
+        indicators = [ZZ(i) for i in libgap.Indicator(table, gap_characters, 2)]
+
+        # m_i is the scalar product of the restriction of chi to <c> with
+        # the character of <c> that sends c to exp(2 i pi i / N)
+        signatures = []
+        for chi, gap_chi in zip(characters, gap_characters):
+            K = CyclotomicField(lcm(N, ZZ(libgap.Conductor(gap_chi))))
+            z = K.zeta(N)
+            values = [K(chi(g)) for g in powers]
+            m = []
+            for i in range(N):
+                mi = sum(values[j] * z**(-i * j % N) for j in range(N)) / N
+                if not mi.is_rational() or QQ(mi) not in ZZ or QQ(mi) < 0:
+                    raise RuntimeError("non-integral multiplicity %s of an eigenvalue of c" % mi)
+                m.append(ZZ(mi))
+            l = chi.degree() - m[0]
+            q = QQ(l) / 2 + sum((i - QQ(N) / 2) * m[i] for i in range(1, N)) / N
+            if q not in ZZ:
+                raise RuntimeError("non-integral Hodge multiplicity %s" % q)
+            signatures.append((ZZ(l - q), ZZ(q)))
+
+        # The dimensions of H_1^(0) and of its part in H^{0,1} are 2g - 2 and
+        # g - 1: a failure is a broken invariant of the computation, not a
+        # user error.
+        g = self.genus()
+        if sum((p + q) * chi.degree() for (p, q), chi in zip(signatures, characters)) != 2 * g - 2:
+            raise RuntimeError("the multiplicities do not sum up to 2g - 2")
+        if sum(q * chi.degree() for (p, q), chi in zip(signatures, characters)) != g - 1:
+            raise RuntimeError("the multiplicities in H^{0,1} do not sum up to g - 1")
+
+        rows = []
+        done = set()
+        for k, chi in enumerate(characters):
+            if k in done:
+                continue
+            p, q = signatures[k]
+            d = ZZ(chi.degree())
+            if indicators[k] == 0:
+                kk = ZZ(libgap.Position(gap_characters, libgap.ComplexConjugate(gap_characters[k]))) - 1
+                done.add(kk)
+                if p < q:
+                    chi = characters[kk]
+                    p, q = signatures[kk]
+                kind = 'complex'
+                zeros = abs(p - q) * d
+            elif indicators[k] == -1:
+                if (p + q) % 2:
+                    raise RuntimeError("odd multiplicity of a quaternionic character")
+                kind = 'quaternionic'
+                zeros = d if ((p + q) // 2) % 2 else ZZ.zero()
+            else:
+                kind = 'real'
+                zeros = ZZ.zero()
+            if kind != 'complex' and p != q:
+                raise RuntimeError("signature (%s, %s) of a real-valued character" % (p, q))
+            rows.append({'character': chi, 'dimension': d, 'type': kind,
+                         'multiplicity': p + q, 'signature': (p, q),
+                         'zeros': zeros})
+        return rows
+
+    def lyapunov_exponents_forced_zeros(self):
+        r"""
+        Return the number of zeros forced among the Lyapunov exponents
+        `\lambda_2, \ldots, \lambda_g` of this regular origami by its
+        automorphism group.
+
+        It is the sum of the column ``'zeros'`` of
+        :meth:`isotypic_hodge_data`, from the signatures of the complex
+        characters ([MatYocZmi12]_, [FilForMat18]_) and the multiplicities of
+        the quaternionic ones ([MatYocZmi16]_). It is a lower bound of the
+        number of zero exponents.
+
+        EXAMPLES:
+
+        Both nonnegative exponents of the Eierlegende Wollmilchsau are
+        zero::
+
+            sage: from surface_dynamics.all import Origami, origamis
+            sage: o = origamis.EierlegendeWollmilchsau()
+            sage: o.lyapunov_exponents_forced_zeros()
+            2
+            sage: o.genus() - 1
+            2
+
+        The method is only implemented for regular origamis::
+
+            sage: Origami('(1,2)', '(1,3)').lyapunov_exponents_forced_zeros()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: only implemented for regular origamis
+
+        TESTS::
+
+            sage: Origami('(1)', '(1)').lyapunov_exponents_forced_zeros()
+            0
+            sage: Origami('(1,2)', '(1,2)').normal_cover().lyapunov_exponents_forced_zeros()
+            0
+        """
+        from sage.rings.integer_ring import ZZ
+        return sum((row['zeros'] for row in self.isotypic_hodge_data()), ZZ.zero())
 
     def quotient(self, H=None):
         r"""

@@ -56,6 +56,7 @@ Demos of some of the capabilities of surface-dynamics:
 
    examples/interval_exchanges
    examples/square_tiled_surfaces
+   examples/zero_lyapunov_exponents
    examples/rank2_genus3_classification
 
 Module Reference
