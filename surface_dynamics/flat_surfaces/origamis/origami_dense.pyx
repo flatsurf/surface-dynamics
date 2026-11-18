@@ -1856,7 +1856,7 @@ cdef class Origami_dense_pyx:
             return_error=False, seed=None,
             nb_vectors=None, nb_vectors_p=None, nb_vectors_m=None,
             involution=None, teichmueller_time=None,
-            return_covariance=False):
+            return_covariance=False, zero_test=False):
         r"""
         Approximation of Lyapunov exponents of the Kontsevich-Zorich cocycle.
 
@@ -1915,8 +1915,30 @@ cdef class Origami_dense_pyx:
           diagonal is the square of the errors, and the error of a linear
           combination `\sum_i v_i \lambda_i` of the exponents is ``sqrt(v *
           C * v)`` for the matrix ``C``. The outputs are, in this order, the
-          exponents, the errors (``return_error``) and the covariance, one
+          exponents, the errors (``return_error``), the covariance
+          (``return_covariance``) and the zero test (``zero_test``), one
           value alone being returned bare and several as a tuple.
+
+        - ``zero_test`` - boolean (default: ``False``) - if ``True``, the
+          caller states that the ``k = nb_vectors`` exponents returned
+          (`\lambda_2, \ldots, \lambda_{k+1}`) are positive and that all the
+          next ones are zero. The computation then runs `k + 1` vectors, the
+          exponents, errors, covariance and bias warning stay on the first
+          `k`, and `\lambda_{k+2}` is tested: the output is a
+          :class:`~surface_dynamics.misc.statistics.ZeroTest` (see there to
+          read it), and a ``RuntimeWarning`` is issued when `\lambda_{k+2}`
+          does not look like zero, independently of the bias warning. The
+          test uses the sums, whatever ``only_mean``. It needs an exponent
+          after the first ``nb_vectors``, so ``nb_vectors`` must be less than
+          `g - 1`, which is not the default. With an involution, ``nb_vectors_p``
+          and ``nb_vectors_m`` are the two `k`: a side is tested when it has
+          an exponent after its first ones (``nb_vectors_p`` less than the
+          genus of the quotient minus one, ``nb_vectors_m`` less than the
+          difference of the genera), at least one side must be, and the
+          output is the pair of the tests of the ``+`` and ``-`` sides,
+          ``None`` for a side without one. Without ``zero_test``,
+          ``nb_vectors`` may go beyond `g - 1`, up to the extra directions of
+          the computation, whose norm grows like `T`.
 
         - ``seed`` - an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
@@ -2009,6 +2031,29 @@ cdef class Origami_dense_pyx:
             True
             sage: o.lyapunov_exponents_approx(nb_vectors=o.genus() - 1 - Z)
             []
+
+        The zero test checks that the exponents left out are zero: on the
+        Eierlegende Wollmilchsau, the exponent `\lambda_2` passes it::
+
+            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=0, zero_test=True,
+            ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
+            sage: lexp
+            []
+            sage: t  # random
+            ZeroTest(alpha=0.1364, error=0.0972, reference=0.1523)
+            sage: t.alpha - t.reference < 4 * t.error
+            True
+
+        A positive exponent is rejected by the test::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=0, zero_test=True,
+            ....:                                       nb_experiments=10, teichmueller_time=200, seed=1)
+            doctest:warning
+            ...
+            RuntimeWarning: the exponent lambda_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 1.01 (standard error 0.04), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
+            sage: t  # random
+            ZeroTest(alpha=1.0126, error=0.0358, reference=0.2003)
 
         The same seed gives the same output::
 
@@ -2134,15 +2179,74 @@ cdef class Origami_dense_pyx:
             True
             sage: o.lyapunov_exponents_approx(nb_vectors=0, return_error=True, return_covariance=True)
             ([], [], [])
+
+        The zero test needs an exponent after the first ``nb_vectors``::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: o.lyapunov_exponents_approx(nb_vectors=2, zero_test=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test needs an exponent after the first nb_vectors (=2): the number of vectors must be less than the genus minus one (=2)
+            sage: torus.lyapunov_exponents_approx(nb_vectors=0, zero_test=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test needs an exponent after the first nb_vectors (=0): the number of vectors must be less than the genus minus one (=0)
+
+        A single experiment has no error and gives no warning::
+
+            sage: o = origamis.EierlegendeWollmilchsau()
+            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=0, zero_test=True, nb_experiments=1,
+            ....:                                       teichmueller_time=1000, seed=1)
+            sage: t.error != t.error
+            True
+            sage: t.alpha  # random
+            0.1175
+
+        With an involution, each side has its own test, ``None`` for a side
+        with no exponent left to test. The quotient of the Eierlegende
+        Wollmilchsau by the involution below has genus 1, so that all the
+        exponents `\lambda_2, \lambda_3` of the ``-`` side are zero::
+
+            sage: s = SymmetricGroup(8)('(1,3)(2,4)(5,7)(6,8)')
+            sage: lexp, (plus, minus) = o.lyapunov_exponents_approx(
+            ....:     involution=s, nb_vectors_p=0, nb_vectors_m=0, zero_test=True,
+            ....:     nb_experiments=10, teichmueller_time=1000, seed=1)
+            sage: lexp
+            ([], [])
+            sage: plus is None
+            True
+            sage: minus  # random
+            ZeroTest(alpha=0.1877, error=0.2347, reference=0.1523)
+            sage: minus.alpha - minus.reference < 4 * minus.error
+            True
+            sage: o.lyapunov_exponents_approx(involution=s, nb_vectors_p=0, nb_vectors_m=2, zero_test=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test needs an exponent after the first nb_vectors_p (=0) or nb_vectors_m (=2): the bounds are 0 and 2
+
+        Both sides can be tested::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: lexp, (plus, minus) = o.lyapunov_exponents_approx(
+            ....:     involution=s, nb_vectors_p=1, nb_vectors_m=1, zero_test=True,
+            ....:     nb_experiments=10, teichmueller_time=200, seed=1)
+            doctest:warning
+            ...
+            RuntimeWarning: the exponent lambda_3^+ does not look like zero: ...
+            doctest:warning
+            ...
+            RuntimeWarning: the exponent lambda_3^- does not look like zero: ...
         """
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64, _teichmueller_time_to_double
         seed = _seed_to_uint64(seed)
         teichmueller_time = _teichmueller_time_to_double(teichmueller_time)
 
-        args = self._lyapunov_arguments(nb_vectors, nb_vectors_p, nb_vectors_m, involution)
+        args = self._lyapunov_arguments(nb_vectors, nb_vectors_p, nb_vectors_m, involution,
+                                        zero_test)
         if involution is None:
             nb_vectors, = args
-            if nb_vectors == 0:
+            if nb_vectors == 0 and not zero_test:
                 output = [[]]
                 if return_error:
                     output.append([])
@@ -2152,30 +2256,38 @@ cdef class Origami_dense_pyx:
                     output.append(matrix(RDF, 0, 0))
                 return tuple(output) if len(output) > 1 else output[0]
 
-            return self.pyx_lyapunov_exponents_approx(nb_iterations,
-                                                      nb_experiments,
-                                                      nb_vectors, only_mean,
-                                                      return_error, seed,
-                                                      teichmueller_time,
-                                                      return_covariance)
+            return self._lyapunov_approx(nb_iterations, nb_experiments,
+                                         nb_vectors, only_mean,
+                                         return_error, seed,
+                                         teichmueller_time,
+                                         return_covariance, zero_test)
 
         else:
-            involution, nb_vectors_p, nb_vectors_m = args
-            return self.pyx_lyapunov_exponents_approx_with_involution(
+            if zero_test:
+                involution, nb_vectors_p, nb_vectors_m, test_p, test_m = args
+            else:
+                involution, nb_vectors_p, nb_vectors_m = args
+                test_p = test_m = False
+            return self._lyapunov_approx_with_involution(
                     involution,
                     nb_iterations, nb_experiments,
                     nb_vectors_p, nb_vectors_m,
                     only_mean, return_error, seed, teichmueller_time,
-                    return_covariance)
+                    return_covariance, zero_test, test_p, test_m)
 
-    def _lyapunov_arguments(self, nb_vectors, nb_vectors_p, nb_vectors_m, involution):
+    def _lyapunov_arguments(self, nb_vectors, nb_vectors_p, nb_vectors_m, involution,
+                            zero_test=False):
         r"""
         Return the numbers of vectors of :meth:`lyapunov_exponents_approx`
         and its involution as a list.
 
         OUTPUT: the tuple ``(nb_vectors,)`` without an involution, the
         triple ``(involution, nb_vectors_p, nb_vectors_m)`` with one, the
-        involution being the list of the images of ``0, 1, ...``
+        involution being the list of the images of ``0, 1, ...``. With
+        ``zero_test``, the counts are checked to leave an exponent to test,
+        and with an involution the tuple ends with two booleans, whether
+        the ``+`` and the ``-`` side have an exponent after their first
+        vectors.
 
         EXAMPLES::
 
@@ -2193,6 +2305,10 @@ cdef class Origami_dense_pyx:
                 nb_vectors = self.genus()-1
             nb_vectors = int(nb_vectors)
             assert nb_vectors >= 0, "nb_vectors should be >= 0"
+            if zero_test and nb_vectors >= self.genus() - 1:
+                raise ValueError("zero_test needs an exponent after the first nb_vectors (=%d): "
+                                 "the number of vectors must be less than the genus minus one (=%d)"
+                                 % (nb_vectors, self.genus() - 1))
             return (nb_vectors,)
 
         if involution is True:
@@ -2206,7 +2322,7 @@ cdef class Origami_dense_pyx:
         assert involution * self.r() * involution == self.r(), "srs is different from s"
         assert involution * self.u() * involution == self.u(), "sus is different from u"
 
-        if nb_vectors_p is None or nb_vectors_m is None:
+        if zero_test or nb_vectors_p is None or nb_vectors_m is None:
             from sage.groups.perm_gps.permgroup import PermutationGroup
             oo = self.quotient(PermutationGroup([involution]))
             if nb_vectors_p is None:
@@ -2221,7 +2337,18 @@ cdef class Origami_dense_pyx:
 
         involution = [x-1 for x in involution.tuple()]
         involution.extend(range(len(involution), self.nb_squares()))
-        return involution, nb_vectors_p, nb_vectors_m
+        if not zero_test:
+            return involution, nb_vectors_p, nb_vectors_m
+
+        bound_p = oo.genus() - 1
+        bound_m = self.genus() - oo.genus()
+        test_p = nb_vectors_p < bound_p
+        test_m = nb_vectors_m < bound_m
+        if not (test_p or test_m):
+            raise ValueError("zero_test needs an exponent after the first nb_vectors_p (=%d) "
+                             "or nb_vectors_m (=%d): the bounds are %d and %d"
+                             % (nb_vectors_p, nb_vectors_m, bound_p, bound_m))
+        return involution, nb_vectors_p, nb_vectors_m, test_p, test_m
 
     def _lyapunov_exponents_raw(
             self,
@@ -2446,18 +2573,22 @@ cdef class Origami_dense_pyx:
 
         return records, nb_failed, nb_capped
 
-    cdef pyx_lyapunov_exponents_approx_with_involution(self, involution,
-                                                       nb_iterations,
-                                                       nb_experiments,
-                                                       nb_vectors_p,
-                                                       nb_vectors_m,
-                                                       only_mean,
-                                                       return_error,
-                                                       seed,
-                                                       teichmueller_time,
-                                                       return_covariance):
-        n_p = 2 if nb_vectors_p == 1 else nb_vectors_p
-        n_m = 2 if nb_vectors_m == 1 else nb_vectors_m
+    def _lyapunov_approx_with_involution(self, involution,
+                                         nb_iterations,
+                                         nb_experiments,
+                                         nb_vectors_p,
+                                         nb_vectors_m,
+                                         only_mean,
+                                         return_error,
+                                         seed,
+                                         teichmueller_time,
+                                         return_covariance,
+                                         zero_test, test_p, test_m):
+        # a side with a tested exponent runs one vector more
+        n_p = nb_vectors_p + 1 if test_p else nb_vectors_p
+        n_m = nb_vectors_m + 1 if test_m else nb_vectors_m
+        n_p = 2 if n_p == 1 else n_p
+        n_m = 2 if n_m == 1 else n_m
         n = n_p + n_m
 
         records, nb_failed, nb_capped = self._lyapunov_records_with_involution(
@@ -2501,6 +2632,20 @@ cdef class Origami_dense_pyx:
                 gap_errors.append(ge)
         _report_bias(labels, gaps, gap_errors, len(records))
 
+        if zero_test:
+            from surface_dynamics.interval_exchanges.lyapunov_exponents import _zero_test
+            tests = []
+            for sign, start, count, tested in (("+", 0, nb_vectors_p, test_p),
+                                               ("-", n_p, nb_vectors_m, test_m)):
+                if tested:
+                    j = start + count + 1
+                    tests.append(_zero_test(
+                        "lambda_%d^%s" % (count + 2, sign),
+                        [r[1][j] / 2 for r in records], times,
+                        [r[3][j] / 2 for r in records], times_half))
+                else:
+                    tests.append(None)
+
         if only_mean:
             values = means[:nb_vectors_p], means[n_p:n_p+nb_vectors_m]
         else:
@@ -2513,14 +2658,17 @@ cdef class Origami_dense_pyx:
             output.append(self._lyapunov_covariance(
                 records,
                 list(range(nb_vectors_p)) + list(range(n_p, n_p + nb_vectors_m))))
+        if zero_test:
+            output.append(tuple(tests))
         return tuple(output) if len(output) > 1 else values
 
-    cdef pyx_lyapunov_exponents_approx(self,
-                                       nb_iterations, nb_experiments,
-                                       nb_vectors, only_mean, return_error,
-                                       seed, teichmueller_time,
-                                       return_covariance):
-        n = max(2, nb_vectors)
+    def _lyapunov_approx(self,
+                         nb_iterations, nb_experiments,
+                         nb_vectors, only_mean, return_error,
+                         seed, teichmueller_time,
+                         return_covariance, zero_test):
+        # the tested exponent comes after the nb_vectors returned
+        n = max(2, nb_vectors + 1 if zero_test else nb_vectors)
 
         records, nb_failed, nb_capped = self._lyapunov_records(
             nb_iterations, nb_experiments, n, seed, teichmueller_time)
@@ -2568,6 +2716,13 @@ cdef class Origami_dense_pyx:
         if return_covariance:
             output.append(self._lyapunov_covariance(
                 records, list(range(nb_vectors))))
+        if zero_test:
+            from surface_dynamics.interval_exchanges.lyapunov_exponents import _zero_test
+            j = nb_vectors + 1
+            output.append(_zero_test(
+                "lambda_%d" % (nb_vectors + 2),
+                [r[1][j] / 2 for r in records], times,
+                [r[3][j] / 2 for r in records], times_half))
         return tuple(output) if len(output) > 1 else values
 
     def _lyapunov_covariance(self, records, indices):

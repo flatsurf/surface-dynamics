@@ -1264,8 +1264,8 @@ class PermutationCover:
             sage: Q = QuaternionGroup()
             sage: a,b = Q.gens()
             sage: c = p.cover([a, b])
-            sage: c.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.05
-            [1.0, 0.0, 0.0]
+            sage: c.lyapunov_exponents_H_plus(nb_vectors=1, nb_iterations=2**19)  # abs tol 0.05
+            [1.0]
 
         Its exponents after the first one are zero::
 

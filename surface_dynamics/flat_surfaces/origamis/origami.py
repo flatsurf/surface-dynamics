@@ -22,8 +22,12 @@ EXAMPLES::
     (1,5,3,7)(2,8,4,6)
     sage: E.stratum_component()
     H_3(1^4)^c
-    sage: E.lyapunov_exponents_approx()   # abs tol 1e-3
-    [0.0000485630931783940, 0.0000452662733371477]
+    sage: lexp, t = E.lyapunov_exponents_approx(nb_vectors=0, zero_test=True,
+    ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
+    sage: lexp, t  # random
+    ([], ZeroTest(alpha=0.1364, error=0.0972, reference=0.1523))
+    sage: t.alpha - t.reference < 4 * t.error
+    True
 
     sage: o = Origami('(1,2,3,4,5,6)','(1,7)')
     sage: V = o.veech_group()

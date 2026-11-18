@@ -62,12 +62,15 @@ nonnegative exponents are zero::
     sage: o.lyapunov_exponents_forced_zeros()
     2
 
-A numerical experiment agrees::
+A zero test on the first exponent `\lambda_2`, with no positive exponent
+before it, does not tell it from zero (its growth exponent `\alpha` stays close
+to the reference of a zero exponent, within four standard errors)::
 
-    sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**13, nb_experiments=2, seed=1)
-    sage: lexp  # random
-    [0.0000890, 0.000110]
-    sage: max(lexp) < 1e-3
+    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=0, zero_test=True,
+    ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
+    sage: lexp, t  # random
+    ([], ZeroTest(alpha=0.1364, error=0.0972, reference=0.1523))
+    sage: t.alpha - t.reference < 4 * t.error
     True
 
 Regular origamis from finite groups
@@ -102,15 +105,17 @@ they force 3 zeros among the 9 nonnegative exponents::
     sage: o.lyapunov_exponents_forced_zeros()
     3
 
-The other 6 exponents are far from zero, and the 9 exponents contain
-exactly 3 zeros::
+The other 6 exponents are far from zero, and the zero test on the next one
+does not tell it from zero::
 
-    sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**13, nb_experiments=2, seed=1, nb_vectors=6)
+    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=6, zero_test=True,
+    ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
     sage: min(lexp) > 0.5
     True
-    sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**13, nb_experiments=2, seed=1)
-    sage: len(lexp), sum(1 for x in lexp if x < 1e-3)
-    (9, 3)
+    sage: t  # random
+    ZeroTest(alpha=0.1946, error=0.0888, reference=0.1524)
+    sage: t.alpha - t.reference < 4 * t.error
+    True
 
 The Heisenberg group mod 5
 --------------------------
@@ -158,11 +163,16 @@ character of dimension 4 has `l/2 = 2` and forces none::
     sage: o.lyapunov_exponents_forced_zeros()
     10
 
-The other 44 exponents are away from zero::
+The other 44 exponents are away from zero, and the zero test on the next one
+does not tell it from zero::
 
-    sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**13, nb_experiments=2, seed=1,  # long time
-    ....:                                    nb_vectors=44)
-    sage: min(lexp) > 0.05  # long time
+    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=44, zero_test=True,
+    ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
+    sage: min(lexp) > 0.05
+    True
+    sage: t  # random
+    ZeroTest(alpha=0.1544, error=0.0576, reference=0.1523)
+    sage: t.alpha - t.reference < 4 * t.error
     True
 
 The group `SL(2, \mathbb{F}_7)`
