@@ -209,7 +209,7 @@ def _report_bias(labels, gaps, errors, nb_kept):
                       "teichmueller_time".format(", ".join(biased)), RuntimeWarning, stacklevel=2)
 
 
-def _zero_test(label, numerators, times, numerators_half, times_half):
+def _zero_test(label, numerators, times, numerators_half, times_half, advice="raise nb_vectors"):
     r"""
     Test that an exponent is zero, from its raw sums at the end of the run
     and at the end of its half, and warn when it does not look like zero.
@@ -243,6 +243,9 @@ def _zero_test(label, numerators, times, numerators_half, times_half):
       raw sums of the exponent and the Teichmüller times of the kept
       experiments, at the end of the run and at the end of its half
 
+    - ``advice`` -- a string (default ``"raise nb_vectors"``) ending the
+      warning, telling how to compute more exponents
+
     OUTPUT:
 
     A :class:`~surface_dynamics.misc.statistics.ZeroTest` with ``alpha``,
@@ -269,6 +272,13 @@ def _zero_test(label, numerators, times, numerators_half, times_half):
         sage: t
         ZeroTest(alpha=0.992768430768..., error=0.015056112818..., reference=0.235339618329...)
 
+    Another advice::
+
+        sage: t = _zero_test('theta_2', x, y, xh, yh, advice="raise k")
+        doctest:warning
+        ...
+        RuntimeWarning: ...it may be positive: raise k
+
     A single experiment has no error and gives no warning::
 
         sage: _zero_test('theta_2', [95.0], [100.0], [48.0], [50.0])
@@ -289,8 +299,8 @@ def _zero_test(label, numerators, times, numerators_half, times_half):
         if alpha - reference > q * error:
             warnings.warn("the exponent {} does not look like zero: between the half run and the full run the "
                           "logarithm of its norm grows like T^alpha with alpha = {:.2f} (standard error {:.2f}), "
-                          "against {:.2f} for a zero exponent; it may be positive: raise nb_vectors".format(
-                              label, alpha, error, reference), RuntimeWarning, stacklevel=2)
+                          "against {:.2f} for a zero exponent; it may be positive: {}".format(
+                              label, alpha, error, reference, advice), RuntimeWarning, stacklevel=2)
     return ZeroTest(float(alpha), float(error), float(reference))
 
 

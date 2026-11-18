@@ -1342,10 +1342,10 @@ class PermutationCover:
         The Eierlegendewollmilchsau as a quaternionic cover of the once
         punctured torus::
 
-            sage: p = iet.Permutation('a b', 'b a')
+            sage: q = iet.Permutation('a b', 'b a')
             sage: Q = QuaternionGroup()
             sage: a,b = Q.gens()
-            sage: c = p.cover([a, b])
+            sage: c = q.cover([a, b])
             sage: c.lyapunov_exponents_H_plus(nb_vectors=1, nb_iterations=2**19)  # abs tol 0.05
             [1.0]
 
@@ -1381,10 +1381,9 @@ class PermutationCover:
 
         A positive exponent is rejected by the test::
 
-            sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
             sage: c = cyclic_cover(7, 1, 1, 2)
             sage: ch = c._real_characters()[0]
-            sage: exponents, t =c.lyapunov_exponents_H_plus(isotypic_decomposition={ch[1]: 0},
+            sage: exponents, t = c.lyapunov_exponents_H_plus(isotypic_decomposition={ch[1]: 0},
             ....:                   zero_test=True, teichmueller_time=200, seed=1)
             doctest:warning
             ...
@@ -1393,9 +1392,33 @@ class PermutationCover:
             ....:                   zero_test=True, teichmueller_time=200, seed=1)
             doctest:warning
             ...
-            RuntimeWarning: the exponent theta_2 of char_1 does not look like zero: ...
+            RuntimeWarning: the exponent theta_2 of char_1 does not look like zero: ...: raise the number of exponents of char_1 in isotypic_decomposition
 
         TESTS:
+
+        The characters and the exponents are numbered the same way in the
+        verbose output, whatever the selection::
+
+            sage: q = iet.Permutation('a b', 'b a')
+            sage: a, b = QuaternionGroup().gens()
+            sage: c = q.cover([a, b])
+            sage: chars = c._real_characters()[0]
+            sage: r = c.lyapunov_exponents_H_plus(isotypic_decomposition={chars[0]: None, chars[4]: 1},
+            ....:                                 nb_experiments=4, teichmueller_time=200, seed=1,
+            ....:                                 verbose=True)
+            Stratum: ...
+            sample of 4 experiments
+            ...
+            ##### char_0 #####
+            ...
+            theta_1 of char_0          : ...
+            theta_1 of char_0 gap (full - half): ...
+            ...
+            ##### char_4 #####
+            ...
+            theta_1 of char_4          : ...
+            theta_1 of char_4 gap (full - half): ...
+            ...
 
         The same seed gives the same output::
 
@@ -1753,7 +1776,10 @@ class PermutationCover:
         for i in range(len(counts)):
             for j in range(starts[i], starts[i] + counts[i]):
                 nums.append(all_nums[j])
-                labels.append("theta_%d" % j)
+                if with_characters:
+                    labels.append("theta_%d of char_%d" % (j - starts[i] + 1, char_index[chars[i]]))
+                else:
+                    labels.append("theta_%d" % j)
                 gaps.append(res_gap[j])
                 gap_errors.append(res_gap_err[j])
         lyapunov_exponents._report_bias(labels, gaps, gap_errors, nb_kept)
@@ -1762,11 +1788,14 @@ class PermutationCover:
                 j = starts[i] + counts[i]
                 if with_characters:
                     label = "theta_%d of char_%d" % (counts[i] + 1, char_index[chars[i]])
+                    advice = ("raise the number of exponents of char_%d in isotypic_decomposition"
+                              % char_index[chars[i]])
                 else:
                     label = "theta_%d" % j
+                    advice = "raise nb_vectors"
                 zero_labels[i] = label
                 zeros[i] = lyapunov_exponents._zero_test(label, all_nums[j], times,
-                                                         all_nums_half[j], times_half)
+                                                         all_nums_half[j], times_half, advice=advice)
 
         res_final = []
         err_final = []
@@ -1795,7 +1824,7 @@ class PermutationCover:
                 res_int = []
                 err_int = []
                 if verbose:
-                    output_file.write("##### char_%d #####\n" % (i_char))
+                    output_file.write("##### char_%d #####\n" % char_index[chars[i_char]])
                     output_file.write("chi = {}\n".format(chars[i_char]))
                     output_file.write("dim = {}\n".format(dimensions[i_char]))
                 for i in range(i_0, i_0 + counts[i_char]):
@@ -1803,9 +1832,10 @@ class PermutationCover:
                     res_int.append(m)
                     err_int.append(e)
                     if verbose:
-                        output_file.write("theta_%d          : %f (std. err. = %f)\n" % (i, m, e))
-                        output_file.write("theta_%d gap (full - half): %f (std. err. = %f)\n" % (
-                                i, res_gap[i], res_gap_err[i]))
+                        label = "theta_%d of char_%d" % (i - i_0 + 1, char_index[chars[i_char]])
+                        output_file.write("%s          : %f (std. err. = %f)\n" % (label, m, e))
+                        output_file.write("%s gap (full - half): %f (std. err. = %f)\n" % (
+                                label, res_gap[i], res_gap_err[i]))
                 zero = zeros[i_char]
                 if zero is not None and verbose:
                     output_file.write("%s zero test: alpha = %f (std. err. = %f), reference = %f\n" % (
