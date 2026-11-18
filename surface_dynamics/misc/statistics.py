@@ -8,6 +8,9 @@
 #                  https://www.gnu.org/licenses/
 # *************************************************************************
 
+from typing import NamedTuple
+
+
 def mean_and_std_dev(l):
     r"""
     Return the mean and standard deviation of the floatting point numbers in
@@ -331,3 +334,142 @@ def ratio_gap_and_standard_error(numerators, denominators, numerators_half, deno
     d = sum(((x - r * y) / mean - (xh - r_half * yh) / mean_half)**2
             for x, y, xh, yh in zip(numerators, denominators, numerators_half, denominators_half))
     return gap, sqrt(d / (n * (n - 1)))
+
+
+def growth_exponent_and_standard_error(numerators, denominators, numerators_half, denominators_half):
+    r"""
+    Return the exponent of the growth of a sum between two times and its
+    standard error.
+
+    With `S = \sum_e x_e`, `S_h = \sum_e x^h_e` the sums of the
+    ``numerators`` and of the ``numerators_half``, and `U = \sum_e y_e`,
+    `U_h = \sum_e y^h_e` the sums of the ``denominators`` and of the
+    ``denominators_half``, the exponent is
+
+    .. MATH::
+
+        \alpha = \frac{\log(S / S_h)}{\log(U / U_h)}
+
+    that is the exponent `\alpha` such that `S` grows like `U^\alpha`
+    between the two times. Its standard error is given by the delta method
+    on the `n` paired experiments: with `L = \log(U / U_h)` and the means
+    `\overline{x} = S / n`, `\overline{x^h} = S_h / n`, `\overline{y} = U /
+    n`, `\overline{y^h} = U_h / n`
+
+    .. MATH::
+
+        d_e = \frac{1}{L} \left(\frac{x_e}{\overline{x}} - \frac{x^h_e}{\overline{x^h}}
+        - \alpha \left(\frac{y_e}{\overline{y}} - \frac{y^h_e}{\overline{y^h}}\right)\right),
+        \qquad
+        \sqrt{\frac{\sum_e d_e^2}{n (n - 1)}}.
+
+    It estimates the standard deviation of `\alpha` when the experiments are
+    independent and each one provides its values at the two times.
+
+    INPUT:
+
+    - ``numerators``, ``denominators``, ``numerators_half``,
+      ``denominators_half`` -- four lists of real numbers of the same
+      non-empty length
+
+    OUTPUT:
+
+    A pair ``(alpha, e)`` of Python floats. With a single experiment the
+    standard error is not defined and ``e`` is ``nan``. When `S \leq 0`,
+    `S_h \leq 0`, `U_h \leq 0` or `U = U_h` the logarithms are not defined
+    and both values are ``nan``.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.misc.statistics import growth_exponent_and_standard_error
+        sage: growth_exponent_and_standard_error([3.0, 5.0], [2.0, 2.0], [1.0, 1.0], [1.0, 1.0])
+        (2.0, 0.360673760222240...)
+        sage: _, e = growth_exponent_and_standard_error([3.0, 5.0], [2.0, 2.0], [1.0, 1.0], [1.0, 1.0])
+        sage: abs(e - 0.25 / log(2.0)) < 1e-15
+        True
+        sage: growth_exponent_and_standard_error([4.0], [3.0], [2.0], [1.0])
+        (0.6309297535714574, nan)
+
+    TESTS:
+
+    The undefined cases::
+
+        sage: growth_exponent_and_standard_error([1.0, 2.0], [2.0, 2.0], [0.0, -1.0], [1.0, 1.0])
+        (nan, nan)
+        sage: growth_exponent_and_standard_error([1.0, 2.0], [2.0, 2.0], [1.0, 1.0], [2.0, 2.0])
+        (nan, nan)
+
+    The errors::
+
+        sage: growth_exponent_and_standard_error([], [], [], [])
+        Traceback (most recent call last):
+        ...
+        ValueError: the ratio needs at least one value
+        sage: growth_exponent_and_standard_error([1.0, 2.0], [1.0], [1.0, 2.0], [1.0, 2.0])
+        Traceback (most recent call last):
+        ...
+        ValueError: the numerators and the denominators must have the same length
+    """
+    from math import log, sqrt
+    n = len(numerators)
+    if not (len(denominators) == len(numerators_half) == len(denominators_half) == n):
+        raise ValueError("the numerators and the denominators must have the same length")
+    if n == 0:
+        raise ValueError("the ratio needs at least one value")
+    nan = float('nan')
+    S = float(sum(numerators))
+    S_h = float(sum(numerators_half))
+    U = float(sum(denominators))
+    U_h = float(sum(denominators_half))
+    if S <= 0 or S_h <= 0 or U_h <= 0 or U <= 0 or U == U_h:
+        return nan, nan
+    L = log(U / U_h)
+    alpha = log(S / S_h) / L
+    if n == 1:
+        return alpha, nan
+    mx, mxh, my, myh = S / n, S_h / n, U / n, U_h / n
+    d = sum(((float(x) / mx - float(xh) / mxh) - alpha * (float(y) / my - float(yh) / myh))**2
+            for x, y, xh, yh in zip(numerators, denominators, numerators_half, denominators_half))
+    return alpha, sqrt(d / (n * (n - 1))) / abs(L)
+
+
+class ZeroTest(NamedTuple):
+    r"""
+    The test of a zero Lyapunov exponent.
+
+    The norm of a vector with a zero exponent grows slower than any
+    exponential of the Teichmüller time `T`: the logarithm of its norm grows
+    like a power `T^\alpha` with `\alpha < 1`, while it grows like `T` for a
+    positive exponent. The test compares the logarithms of the norm at the
+    end of the run and at the end of its half.
+
+    The fields are:
+
+    - ``alpha`` -- the exponent of the growth of the logarithm of the norm
+      between the half run and the full run (see
+      :func:`growth_exponent_and_standard_error`)
+
+    - ``error`` -- the standard error of ``alpha``
+
+    - ``reference`` -- the value of ``alpha`` for a norm that grows like a
+      power of `T`, whatever the power
+
+    An ``alpha`` near 1 shows a positive exponent. An ``alpha`` near
+    ``reference``, or near 0 when the norm stays bounded, is consistent with
+    a zero exponent. A value in between is the mark of a positive exponent
+    `\lambda` with `T \lambda` of the order of `\log T`: raise the
+    Teichmüller time to separate it from zero. A small `T` raises ``alpha``
+    above ``reference`` even for a zero exponent.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.misc.statistics import ZeroTest
+        sage: t = ZeroTest(alpha=float(0.18), error=float(0.08), reference=float(0.15))
+        sage: t
+        ZeroTest(alpha=0.18, error=0.08, reference=0.15)
+        sage: t.alpha - t.reference < 4 * t.error
+        True
+    """
+    alpha: float
+    error: float
+    reference: float

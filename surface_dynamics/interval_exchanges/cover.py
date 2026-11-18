@@ -1044,7 +1044,7 @@ class PermutationCover:
                                   return_char=False, verbose=False,
                                   floating_point=True, seed=None,
                                   return_error=False, teichmueller_time=None,
-                                  return_covariance=False):
+                                  return_covariance=False, zero_test=False):
         r"""
         Compute the H^+ Lyapunov exponents in  the covering locus.
 
@@ -1138,9 +1138,28 @@ class PermutationCover:
            ``sqrt(v * C * v)`` for the matrix ``C``: the errors alone do not
            give it, since the exponents of one experiment are correlated. The
            speed has no covariance. The outputs are, in this order, the speed
-           (``return_speed``), the exponents, the errors (``return_error``)
-           and the covariance, one value alone being returned bare and
-           several as a tuple.
+           (``return_speed``), the exponents, the errors (``return_error``),
+           the covariance and the zero test (``zero_test``), one value alone
+           being returned bare and several as a tuple.
+
+         - ``zero_test`` -- whether to test that the exponents after the
+           first ``nb_vectors`` are zero (default ``False``). With ``True``
+           the caller states that the `k` exponents returned, `k` being
+           ``nb_vectors``, are positive and all the next ones zero. The run
+           follows `k + 1` vectors; the exponents, errors, covariance and
+           bias warning stay on the first `k`, and the exponent `k + 1` is
+           tested. The logarithm of its norm grows like `T^\alpha` between
+           the half run and the full run, with `\alpha` about 1 for a
+           positive exponent; a norm growing like a power of `T` gives a
+           reference value below 1 (see
+           :class:`~surface_dynamics.misc.statistics.ZeroTest`). A
+           ``RuntimeWarning`` is issued when `\alpha` exceeds the reference
+           beyond its statistical error. The test is returned last, as a
+           :class:`~surface_dynamics.misc.statistics.ZeroTest`. ``nb_vectors``
+           must then be less than the genus, which bounds the number of
+           positive exponents (``0`` is allowed and tests the first
+           exponent); without ``zero_test`` it may reach the dimension of
+           the space. It is not implemented with ``isotypic_decomposition``.
 
          - ``teichmueller_time`` -- a positive real number or ``None``
            (default); the Teichmüller time of each experiment, which stops at
@@ -1247,6 +1266,15 @@ class PermutationCover:
             sage: c = p.cover([a, b])
             sage: c.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.05
             [1.0, 0.0, 0.0]
+
+        Its exponents after the first one are zero::
+
+            sage: exponents, t = c.lyapunov_exponents_H_plus(nb_vectors=1, zero_test=True,
+            ....:                   nb_experiments=10, teichmueller_time=1000, seed=1)
+            sage: exponents, t  # random
+            ([1.0...], ZeroTest(alpha=0.1782, error=0.0783, reference=0.1525))
+            sage: t.alpha - t.reference < 4 * t.error
+            True
 
         TESTS:
 
@@ -1363,6 +1391,26 @@ class PermutationCover:
             Traceback (most recent call last):
             ...
             ValueError: nb_vectors can not be given with isotypic_decomposition: the number of vectors is the sum of the dimensions of the characters
+
+        The zero test needs an exponent after the first ``nb_vectors``, is not
+        implemented with the characters, and has no error with a single
+        experiment::
+
+            sage: p = iet.Permutation('a b', 'b a')
+            sage: Q = QuaternionGroup()
+            sage: c = p.cover(list(Q.gens()))
+            sage: c.lyapunov_exponents_H_plus(nb_vectors=3, zero_test=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test needs an exponent after the first nb_vectors (=3): the number of vectors must be less than the genus (=3)
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition=True, zero_test=True)
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: zero_test is not implemented with isotypic_decomposition: the number of positive exponents of a character is not given
+            sage: exponents, t = c.lyapunov_exponents_H_plus(nb_vectors=1, zero_test=True, nb_experiments=1,
+            ....:                                            teichmueller_time=1000, seed=1)
+            sage: len(exponents), math.isnan(t.error)
+            (1, True)
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time
@@ -1394,7 +1442,15 @@ class PermutationCover:
 
         if nb_vectors < 0:
             raise ValueError("the number of vectors must be positive")
-        if nb_vectors == 0:
+        if zero_test:
+            if with_characters:
+                raise NotImplementedError("zero_test is not implemented with isotypic_decomposition: "
+                                          "the number of positive exponents of a character is not given")
+            g = self.genus()
+            if nb_vectors >= g:
+                raise ValueError("zero_test needs an exponent after the first nb_vectors (=%d): "
+                                 "the number of vectors must be less than the genus (=%d)" % (nb_vectors, g))
+        elif nb_vectors == 0:
             output = [[]]
             if return_error:
                 output.append([])
@@ -1432,7 +1488,9 @@ class PermutationCover:
                 call_dimensions = [1]
         else:
             projections = None
-            dimensions = call_dimensions = [nb_vectors]
+            dimensions = [nb_vectors]
+            # the tested exponent follows the returned ones
+            call_dimensions = [nb_vectors + 1] if zero_test else dimensions
 
         t0 = time.time()
         records, nb_failed, nb_capped = lyapunov_exponents._lyapunov_exponents_H_plus_cover_raw(
@@ -1480,7 +1538,12 @@ class PermutationCover:
                 labels.append("theta_%d" % j)
                 gaps.append(g)
                 gap_errors.append(ge)
+            elif zero_test and j == nb_vectors + 1:
+                zero_num, zero_num_half = num, num_half
         lyapunov_exponents._report_bias(labels, gaps, gap_errors, nb_kept)
+        if zero_test:
+            zero = lyapunov_exponents._zero_test("theta_%d" % (nb_vectors + 1), zero_num, times,
+                                                 zero_num_half, times_half)
 
         res_final = []
         err_final = []
@@ -1537,6 +1600,9 @@ class PermutationCover:
                             i, res_gap[i], res_gap_err[i]))
                 res_final.append(m)
                 err_final.append(e)
+            if zero_test and verbose:
+                output_file.write("theta_%d zero test: alpha = %f (std. err. = %f), reference = %f\n" % (
+                        nb_vectors + 1, zero.alpha, zero.error, zero.reference))
 
         if flatten:
             res_final = res_final[0]
@@ -1551,6 +1617,8 @@ class PermutationCover:
             _, covariance = ratio_covariance(nums, times)
             nb_returned = len(nums)
             output.append(matrix(RDF, nb_returned, nb_returned, [c for row in covariance for c in row]))
+        if zero_test:
+            output.append(zero)
         return tuple(output) if len(output) > 1 else output[0]
 
     def masur_polygon(self, lengths, heights):

@@ -674,7 +674,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
-                                  return_covariance=False):
+                                  return_covariance=False, zero_test=False):
         r"""
         Return approximate Lyapunov exponents of the KZ-cocycle.
 
@@ -705,6 +705,10 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
           :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+
+        - ``zero_test`` -- whether to test that the exponent after the first
+          ``nb_vectors`` is zero, the test being returned last (default
+          ``False``). See :meth:`PermutationCover.lyapunov_exponents_H_plus`.
 
         The other arguments are those of
         :meth:`PermutationCover.lyapunov_exponents_H_plus`.
@@ -745,6 +749,16 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             sage: v = vector(RDF, [1, 1])
             sage: sqrt(v * C * v)  # random
             0.0575
+
+        The second exponent of `H(2)` is positive, and the zero test sees it::
+
+            sage: p = Stratum([2], k=1).unique_component().permutation_representative(reduced=False)
+            sage: p.lyapunov_exponents_approx(nb_vectors=1, zero_test=True, nb_experiments=10,
+            ....:                             teichmueller_time=200, seed=1)  # random
+            doctest:warning
+            ...
+            RuntimeWarning: the exponent theta_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 0.95 (standard error 0.07), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
+            ([0.99...], ZeroTest(alpha=0.95..., error=0.067..., reference=0.20...))
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
@@ -754,7 +768,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
-                    return_covariance=return_covariance)
+                    return_covariance=return_covariance, zero_test=zero_test)
 
 class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
     r"""
@@ -1068,7 +1082,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
-                                  return_covariance=False):
+                                  return_covariance=False, zero_test=False):
         r"""
         Compute the H^+ Lyapunov exponents of the stratum associated to this
         permutation.
@@ -1124,6 +1138,10 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           of this method are independent of those of
           :meth:`lyapunov_exponents_H_minus`, so there is no covariance
           between the two spectra.
+
+        - ``zero_test`` -- whether to test that the exponent after the first
+          ``nb_vectors`` is zero, the test being returned last (default
+          ``False``). See :meth:`PermutationCover.lyapunov_exponents_H_plus`.
 
         EXAMPLES::
 
@@ -1181,13 +1199,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
-                    return_covariance=return_covariance)
+                    return_covariance=return_covariance, zero_test=zero_test)
 
     def lyapunov_exponents_H_minus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
-                                  return_covariance=False):
+                                  return_covariance=False, zero_test=False):
         r"""
         Compute the H^- Lyapunov exponents of the stratum associated to this
         permutation.
@@ -1253,6 +1271,10 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           of this method are independent of those of
           :meth:`lyapunov_exponents_H_plus`, so there is no covariance between
           the two spectra.
+
+        - ``zero_test`` -- must be left to ``False``: the exponents are
+          computed through a character, with no number of positive exponents
+          given
 
         EXAMPLES::
 
@@ -1331,11 +1353,18 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             Traceback (most recent call last):
             ...
             ValueError: nb_vectors can not be given: the whole H^- spectrum is computed
+            sage: p.lyapunov_exponents_H_minus(zero_test=True)
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: zero_test is not implemented for H^-: the exponents are computed through a character
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
         if nb_vectors is not None:
             raise ValueError("nb_vectors can not be given: the whole H^- spectrum is computed")
+        if zero_test:
+            raise NotImplementedError("zero_test is not implemented for H^-: the exponents are computed "
+                                      "through a character")
 
         # we know that the double cover gives rise to two characters. We need to
         # find the one corresponding to H^-. We just pick the one which is not

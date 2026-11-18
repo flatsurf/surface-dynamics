@@ -209,6 +209,91 @@ def _report_bias(labels, gaps, errors, nb_kept):
                       "teichmueller_time".format(", ".join(biased)), RuntimeWarning, stacklevel=2)
 
 
+def _zero_test(label, numerators, times, numerators_half, times_half):
+    r"""
+    Test that an exponent is zero, from its raw sums at the end of the run
+    and at the end of its half, and warn when it does not look like zero.
+
+    With `S`, `S_h` the sums of the ``numerators`` and of the
+    ``numerators_half`` (the logarithms of the norm of the tested vector at
+    the two ends), and `U`, `U_h` the sums of the ``times`` and of the
+    ``times_half`` over the `n` experiments, the logarithm of the norm grows
+    like `T^\alpha` with `\alpha = \log(S / S_h) / \log(U / U_h)`, about 1
+    for a positive exponent. For a zero exponent the norm grows at most like
+    a power of `T`, whose logarithm gives
+
+    .. MATH::
+
+        \alpha_0 = \frac{\log(\log(U / n) / \log(U_h / n))}{\log(U / U_h)}
+
+    whatever the power; it is ``nan`` when `\log(U_h / n) \leq 0`. The ratio
+    of the times replaces `\log 2`, since the two ends differ from `T` and
+    `T/2` by up to one Rauzy step.
+
+    A ``RuntimeWarning`` is issued when `\alpha - \alpha_0` exceeds ``q``
+    times the standard error of `\alpha`, with ``q`` the quantile of
+    :func:`_report_bias`. Nothing is reported for a single experiment, nor
+    when a value is not finite.
+
+    INPUT:
+
+    - ``label`` -- a string naming the tested exponent
+
+    - ``numerators``, ``times``, ``numerators_half``, ``times_half`` -- the
+      raw sums of the exponent and the Teichmüller times of the kept
+      experiments, at the end of the run and at the end of its half
+
+    OUTPUT:
+
+    A :class:`~surface_dynamics.misc.statistics.ZeroTest` with ``alpha``,
+    its standard error (see
+    :func:`~surface_dynamics.misc.statistics.growth_exponent_and_standard_error`)
+    and the reference `\alpha_0`.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _zero_test
+        sage: x, y = [2.0, 2.2, 1.8, 2.1], [100.0, 101.0, 99.0, 100.0]
+        sage: xh, yh = [1.8, 2.0, 1.7, 1.9], [50.0, 51.0, 49.0, 50.0]
+        sage: _zero_test('theta_2', x, y, xh, yh)
+        ZeroTest(alpha=0.130396637255..., error=0.015254901271..., reference=0.235339618329...)
+
+    A positive exponent::
+
+        sage: x, y = [95.0, 105.0, 100.0, 98.0], [100.0, 101.0, 99.0, 100.0]
+        sage: xh, yh = [48.0, 52.0, 51.0, 49.0], [50.0, 51.0, 49.0, 50.0]
+        sage: t = _zero_test('theta_2', x, y, xh, yh)
+        doctest:warning
+        ...
+        RuntimeWarning: the exponent theta_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 0.99 (standard error 0.02), against 0.24 for a zero exponent; it may be positive: raise nb_vectors
+        sage: t
+        ZeroTest(alpha=0.992768430768..., error=0.015056112818..., reference=0.235339618329...)
+
+    A single experiment has no error and gives no warning::
+
+        sage: _zero_test('theta_2', [95.0], [100.0], [48.0], [50.0])
+        ZeroTest(alpha=0.984893107609..., error=nan, reference=0.235339618329...)
+    """
+    from math import log, isfinite
+    from surface_dynamics.misc.statistics import growth_exponent_and_standard_error, ZeroTest
+    alpha, error = growth_exponent_and_standard_error(numerators, times, numerators_half, times_half)
+    n = len(times)
+    U = float(sum(times))
+    U_h = float(sum(times_half))
+    reference = float('nan')
+    if U_h > n and U > n and U != U_h:
+        reference = log(log(U / n) / log(U_h / n)) / log(U / U_h)
+    if n >= 2 and isfinite(alpha) and isfinite(error) and isfinite(reference):
+        from scipy.stats import norm, t
+        q = t.isf(norm.sf(4), n - 1)
+        if alpha - reference > q * error:
+            warnings.warn("the exponent {} does not look like zero: between the half run and the full run the "
+                          "logarithm of its norm grows like T^alpha with alpha = {:.2f} (standard error {:.2f}), "
+                          "against {:.2f} for a zero exponent; it may be positive: raise nb_vectors".format(
+                              label, alpha, error, reference), RuntimeWarning, stacklevel=2)
+    return ZeroTest(float(alpha), float(error), float(reference))
+
+
 def _teichmueller_time_to_double(teichmueller_time):
     r"""
     Return ``teichmueller_time`` as a float, and 0 for ``None``.
