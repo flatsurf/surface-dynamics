@@ -1066,12 +1066,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
         - ``nb_vectors`` -- the number of exponents to compute. The number of
           vectors must not exceed the dimension of the space!
 
-         - ``nb_experiments`` -- the number of experiments to perform. It might
-           be around 100 (default value) in order that the estimation of
-           confidence interval is accurate enough.
+         - ``nb_experiments`` -- the number of experiments to perform (default
+           10). The error needs at least two experiments, and the warning on
+           the bias about ten.
 
          - ``nb_iterations`` -- the number of iteration of the Rauzy induction
-           to perform for each experiments. The default is 2^15=32768
+           to perform for each experiments. The default is `2^{16} = 65536`
            which is rather small but provide a good compromise between speed and
            quality of approximation. With ``teichmueller_time``, the maximal
            number of iterations of each experiment.
@@ -1176,9 +1176,9 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           is computed, its size being the dimension of the H^- isotypic
           component of the orientation cover
 
-         - ``nb_experiments`` -- the number of experiments to perform. It might
-           be around 100 (default value) in order that the estimation of
-           confidence interval is accurate enough.
+         - ``nb_experiments`` -- the number of experiments to perform (default
+           10). The error needs at least two experiments, and the warning on
+           the bias about ten.
 
          - ``nb_iterations`` -- the number of iteration of the Rauzy induction
            to perform for each experiments. The default is `2^16=65536`
@@ -1187,8 +1187,10 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
            number of iterations of each experiment.
 
         - ``return_speed`` -- if ``True`` return the pair ``(speed, exponents)``
-          where ``speed`` is the speed of the geodesic, instead of the list of
-          exponents alone
+          where ``speed`` is the Teichmüller time per Rauzy step, instead of
+          the list of exponents alone. It depends on the length of the run:
+          the invariant measure of the Rauzy induction is infinite, so the
+          Teichmüller time per step tends to 0 along an orbit.
 
         - ``verbose`` -- if ``True`` provide additional information rather than
           returning only the Lyapunov exponents (i.e. elapsed time, confidence
@@ -1204,10 +1206,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
         - ``return_error`` -- whether to return the errors too (default
           ``False``): the output is then ``(exponents, errors)``, or ``(speed,
-          exponents, speed_error, errors)`` with ``return_speed``. The errors
+          exponents, errors)`` with ``return_speed``. The errors
           are the standard errors of the ratios of the sums over the
           experiments and do not account for the bias of a finite orbit
-          piece. See
+          piece: a ``RuntimeWarning`` names the exponents whose estimates
+          from the full run and from its half differ beyond their
+          statistical error. See
           :meth:`PermutationCover.lyapunov_exponents_H_plus`.
 
         - ``teichmueller_time`` -- a positive real number or ``None``
@@ -1247,7 +1251,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             True
             sage: res = p.lyapunov_exponents_H_minus(nb_experiments=4, nb_iterations=2**10,
             ....:                                    seed=1, return_speed=True, return_error=True)
-            sage: speed, exponents, speed_error, errors = res
+            sage: speed, exponents, errors = res
             sage: len(exponents) == len(errors) == 2
             True
 
@@ -1320,8 +1324,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time)
         if return_speed and return_error:
-            speed, exponents, speed_error, errors = res
-            return (speed, exponents[0], speed_error, errors[0])
+            speed, exponents, errors = res
+            return (speed, exponents[0], errors[0])
         if return_speed:
             speed, exponents = res
             return (speed, exponents[0])

@@ -159,6 +159,56 @@ def _report_failed_experiments(nb_failed, nb_experiments, nb_capped=0):
                       RuntimeWarning, stacklevel=2)
 
 
+def _report_bias(labels, gaps, errors, nb_kept):
+    r"""
+    Warn when the estimates of the exponents of the full run and of its half
+    differ beyond their statistical error.
+
+    The estimate of an exponent as a ratio of sums has a bias of order
+    `1/T`, with `T` the Teichmüller time of the run, which the half run
+    doubles. The gap between the two estimates is therefore an estimate of
+    the bias (up to a factor), and its noise is of the order of its
+    standard error. A single ``RuntimeWarning`` names all the exponents
+    whose gap exceeds ``q`` times its error.
+
+    The standard error comes from ``nb_kept`` experiments, so it is itself
+    noisy for small ``nb_kept``: ``q`` is the quantile of the Student law
+    with ``nb_kept - 1`` degrees of freedom that has the two-sided tail of 4
+    standard deviations of the normal law. A plain factor 4 would fire at
+    random for small ``nb_kept``. Nothing is reported for a single
+    experiment, which has no error.
+
+    INPUT:
+
+    - ``labels`` -- a list of strings naming the exponents
+
+    - ``gaps``, ``errors`` -- the gaps between the full and the half
+      estimates of the exponents and their standard errors (see
+      :func:`~surface_dynamics.misc.statistics.ratio_gap_and_standard_error`)
+
+    - ``nb_kept`` -- the number of experiments that gave the estimates
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_bias
+        sage: _report_bias(['theta_1', 'theta_2'], [0.001, -0.002], [0.01, 0.01], 10)
+        sage: _report_bias(['theta_1', 'theta_2', 'theta_3'], [1.0, 0.001, -1.0], [0.01, 0.01, 0.01], 10)
+        doctest:warning
+        ...
+        RuntimeWarning: the estimates of exponents theta_1, theta_3 differ between the full run and its half beyond their statistical error: their bias is not covered by the error; raise nb_iterations or teichmueller_time
+        sage: _report_bias(['theta_1'], [1.0], [float('nan')], 1)
+    """
+    if nb_kept < 2:
+        return
+    from scipy.stats import norm, t
+    q = t.isf(norm.sf(4), nb_kept - 1)
+    biased = [label for label, gap, error in zip(labels, gaps, errors) if abs(gap) > q * error]
+    if biased:
+        warnings.warn("the estimates of exponents {} differ between the full run and its half beyond their "
+                      "statistical error: their bias is not covered by the error; raise nb_iterations or "
+                      "teichmueller_time".format(", ".join(biased)), RuntimeWarning, stacklevel=2)
+
+
 def _teichmueller_time_to_double(teichmueller_time):
     r"""
     Return ``teichmueller_time`` as a float, and 0 for ``None``.

@@ -142,3 +142,87 @@ def ratio_and_standard_error(numerators, denominators):
         return r, float('nan')
     d = sum((x - r * y)**2 for x, y in zip(numerators, denominators))
     return r, sqrt(d / (n * (n - 1))) / (total / n)
+
+
+def ratio_gap_and_standard_error(numerators, denominators, numerators_half, denominators_half):
+    r"""
+    Return the difference of two ratios of sums and its standard error.
+
+    The first ratio is `R = \sum_e x_e / \sum_e y_e` over the
+    ``numerators`` `x_e` and ``denominators`` `y_e`, the second one is
+    `R_h = \sum_e x^h_e / \sum_e y^h_e` over ``numerators_half`` and
+    ``denominators_half``. The gap is `R - R_h`. Its standard error is given
+    by the delta method on the `n` paired experiments
+
+    .. MATH::
+
+        d_e = \frac{x_e - R y_e}{\overline{y}} - \frac{x^h_e - R_h y^h_e}{\overline{y^h}},
+        \qquad
+        \sqrt{\frac{\sum_e d_e^2}{n (n - 1)}}
+
+    where `\overline{y}` and `\overline{y^h}` are the means of the
+    denominators. It estimates the standard deviation of the gap when the
+    experiments are independent and each one provides its full and its half
+    values.
+
+    INPUT:
+
+    - ``numerators``, ``denominators``, ``numerators_half``,
+      ``denominators_half`` -- four lists of real numbers of the same
+      non-empty length
+
+    OUTPUT:
+
+    A pair ``(gap, e)`` of Python floats. With a single experiment the
+    standard error is not defined and ``e`` is ``nan``. When the half
+    denominators sum to zero (a run too short to have a half), the second
+    ratio is not defined and both values are ``nan``.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.misc.statistics import ratio_gap_and_standard_error, ratio_and_standard_error
+        sage: ratio_gap_and_standard_error([1.0, 9.0], [1.0, 3.0], [1.0, 3.0], [1.0, 1.0])
+        (0.5, 0.25)
+        sage: ratio_gap_and_standard_error([1.0], [2.0], [1.0], [4.0])
+        (0.25, nan)
+
+    The gap is the difference of the two ratios::
+
+        sage: x, y = [1.0, 9.0, 4.0], [1.0, 3.0, 2.0]
+        sage: xh, yh = [1.0, 3.0, 1.0], [1.0, 1.0, 1.0]
+        sage: ratio_gap_and_standard_error(x, y, xh, yh)[0] == ratio_and_standard_error(x, y)[0] - ratio_and_standard_error(xh, yh)[0]
+        True
+
+    TESTS::
+
+        sage: ratio_gap_and_standard_error([], [], [], [])
+        Traceback (most recent call last):
+        ...
+        ValueError: the ratio needs at least one value
+        sage: ratio_gap_and_standard_error([1.0, 2.0], [1.0], [1.0, 2.0], [1.0, 2.0])
+        Traceback (most recent call last):
+        ...
+        ValueError: the numerators and the denominators must have the same length
+        sage: ratio_gap_and_standard_error([1.0, 2.0], [1.0, 2.0], [0.0, 0.0], [0.0, 0.0])
+        (nan, nan)
+    """
+    from math import sqrt
+    n = len(numerators)
+    if not (len(denominators) == len(numerators_half) == len(denominators_half) == n):
+        raise ValueError("the numerators and the denominators must have the same length")
+    if n == 0:
+        raise ValueError("the ratio needs at least one value")
+    total = float(sum(denominators))
+    total_half = float(sum(denominators_half))
+    if total_half == 0:
+        return float('nan'), float('nan')
+    r = float(sum(numerators)) / total
+    r_half = float(sum(numerators_half)) / total_half
+    gap = r - r_half
+    if n == 1:
+        return gap, float('nan')
+    mean = total / n
+    mean_half = total_half / n
+    d = sum(((x - r * y) / mean - (xh - r_half * yh) / mean_half)**2
+            for x, y, xh, yh in zip(numerators, denominators, numerators_half, denominators_half))
+    return gap, sqrt(d / (n * (n - 1)))

@@ -1078,7 +1078,11 @@ class PermutationCover:
            standard output.
 
          - ``return_speed`` -- whether or not return the lyapunov exponents list
-           in a pair with the speed of the geodesic.
+           in a pair with the speed of the geodesic: the Teichmüller time per
+           Rauzy step, the total time over the total number of steps. It
+           depends on the length of the run: the invariant measure of the
+           Rauzy induction is infinite, so the Teichmüller time per step
+           tends to 0 along an orbit.
 
          - ``isotypic_decomposition`` -- either ``True`` for all the real
            characters, or one character or a list of characters (as in
@@ -1112,12 +1116,14 @@ class PermutationCover:
            experiments are independent, and the fluctuations of an experiment
            are of order `T^{-1/2}` in the Teichmüller time `T` of its orbit
            piece. The error does not account for the bias of a finite orbit
-           piece. With
+           piece: a ``RuntimeWarning`` names the exponents whose estimates
+           from the full run and from its half differ beyond their
+           statistical error. With
            ``True`` the output is the pair ``(exponents, errors)``, where
            ``errors`` has the shape of ``exponents`` (a list of lists with
            ``isotypic_decomposition``, the same pairs with the characters
            with ``return_char``), and with ``return_speed`` too it is
-           ``(speed, exponents, speed_error, errors)``.
+           ``(speed, exponents, errors)``.
 
          - ``teichmueller_time`` -- a positive real number or ``None``
            (default); the Teichmüller time of each experiment, which stops at
@@ -1236,7 +1242,7 @@ class PermutationCover:
             True
 
         The errors with a single experiment are not defined, and the speed
-        comes with its error::
+        comes without error::
 
             sage: import math
             sage: _, errors = c.lyapunov_exponents_H_plus(nb_experiments=1, nb_iterations=2**10,
@@ -1246,8 +1252,8 @@ class PermutationCover:
             sage: r = c.lyapunov_exponents_H_plus(nb_experiments=4, nb_iterations=2**10, seed=1,
             ....:                                 return_speed=True, return_error=True)
             sage: len(r)
-            4
-            sage: r[0] > 0 and r[2] > 0 and len(r[1]) == len(r[3])
+            3
+            sage: r[0] > 0 and len(r[1]) == len(r[2])
             True
 
         More vectors than the dimension::
@@ -1315,7 +1321,7 @@ class PermutationCover:
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time
-        from surface_dynamics.misc.statistics import ratio_and_standard_error
+        from surface_dynamics.misc.statistics import ratio_and_standard_error, ratio_gap_and_standard_error
 
         n = len(self)
 
@@ -1392,32 +1398,46 @@ class PermutationCover:
         nn = sum(call_dimensions) + 1
         steps = [r[0] for r in records]
         times = [r[1][0] for r in records]
-        res = []
-        res_err = []
-        for j in range(nn):
-            if j == 0:
-                num, den = times, steps
-            elif projections is None and nn == 2:
+        times_half = [r[3][0] for r in records]
+        lexp = sum(times) / sum(steps)
+        res = [lexp]
+        res_err = [float('nan')]
+        res_gap = [float('nan')]
+        res_gap_err = [float('nan')]
+        labels = []
+        gaps = []
+        gap_errors = []
+        for j in range(1, nn):
+            if projections is None and nn == 2:
                 # a single vector without projections: L1 norms
-                num, den = [r[1][1] for r in records], times
+                num = [r[1][1] for r in records]
+                num_half = [r[3][1] for r in records]
             else:
                 # squared norms
-                num, den = [r[1][j] / 2 for r in records], times
-            m, e = ratio_and_standard_error(num, den)
+                num = [r[1][j] / 2 for r in records]
+                num_half = [r[3][j] / 2 for r in records]
+            m, e = ratio_and_standard_error(num, times)
+            g, ge = ratio_gap_and_standard_error(num, times, num_half, times_half)
             res.append(m)
             res_err.append(e)
+            res_gap.append(g)
+            res_gap_err.append(ge)
+            if j <= sum(dimensions):
+                labels.append("theta_%d" % j)
+                gaps.append(g)
+                gap_errors.append(ge)
+        lyapunov_exponents._report_bias(labels, gaps, gap_errors, nb_kept)
 
         res_final = []
         err_final = []
 
-        lexp = res[0]
-        lexp_err = res_err[0]
-
         if verbose:
             from math import log, floor
             output_file.write("sample of %d experiments\n" % nb_experiments)
-            if nb_kept < nb_experiments:
-                output_file.write("%d failed experiments\n" % (nb_experiments - nb_kept))
+            if nb_failed:
+                output_file.write("%d experiments with a non-finite value\n" % nb_failed)
+            if nb_capped:
+                output_file.write("%d experiments reached nb_iterations before teichmueller_time\n" % nb_capped)
             if teichmueller_time is None:
                 output_file.write("%d iterations (~2^%d)\n" % (
                         nb_iterations,
@@ -1426,8 +1446,7 @@ class PermutationCover:
                 output_file.write("Teichmueller time %f per experiment, at most %d iterations\n" % (
                         teichmueller_time, nb_iterations))
             output_file.write("elapsed time %s\n" % time.strftime("%H:%M:%S", time.gmtime(t1-t0)))
-            output_file.write("Teichmueller time per Rauzy step: %f (std. err. = %f)\n" % (
-                    lexp, lexp_err))
+            output_file.write("Teichmueller time per Rauzy step: %f\n" % lexp)
 
         if with_characters:
             i_0 = 1
@@ -1445,6 +1464,8 @@ class PermutationCover:
                     err_int.append(e)
                     if verbose:
                         output_file.write("theta_%d          : %f (std. err. = %f)\n" % (i, m, e))
+                        output_file.write("theta_%d gap (full - half): %f (std. err. = %f)\n" % (
+                                i, res_gap[i], res_gap_err[i]))
                 if return_char:
                     res_final.append((res_int, chars[i_char]))
                     err_final.append((err_int, chars[i_char]))
@@ -1458,6 +1479,8 @@ class PermutationCover:
                 m, e = res[i], res_err[i]
                 if verbose:
                     output_file.write("theta%d           : %f (std. err. = %f)\n" % (i, m, e))
+                    output_file.write("theta%d gap (full - half): %f (std. err. = %f)\n" % (
+                            i, res_gap[i], res_gap_err[i]))
                 res_final.append(m)
                 err_final.append(e)
 
@@ -1465,7 +1488,7 @@ class PermutationCover:
             res_final = res_final[0]
             err_final = err_final[0]
         if return_speed and return_error:
-            return (lexp, res_final, lexp_err, err_final)
+            return (lexp, res_final, err_final)
         elif return_speed:
             return (lexp, res_final)
         elif return_error:

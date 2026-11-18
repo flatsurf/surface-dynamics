@@ -1873,7 +1873,7 @@ cdef class Origami_dense_pyx:
 
         INPUT:
 
-        - ``nb_iterations`` - integer (default: 2**17) - the number of
+        - ``nb_iterations`` - integer (default: 20480 = 0x5000) - the number of
           iterations performed in the algorithm; with ``teichmueller_time``,
           the maximal number of iterations
 
@@ -1899,7 +1899,9 @@ cdef class Origami_dense_pyx:
           experiments are independent, and the fluctuations of an experiment
           are of order `T^{-1/2}` in the Teichmüller time `T` of its orbit
           piece. The error does not account for the bias of a finite orbit
-          piece.
+          piece: a ``RuntimeWarning`` names the exponents whose estimates
+          from the full run and from its half differ beyond their
+          statistical error.
 
         - ``seed`` - an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
@@ -2415,6 +2417,23 @@ cdef class Origami_dense_pyx:
                 errors.append(R('nan') if isnan(err) else R(err))
             errors = errors[:nb_vectors_p], errors[n_p:n_p+nb_vectors_m]
 
+        from surface_dynamics.misc.statistics import ratio_gap_and_standard_error
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_bias
+        times = [r[1][0] for r in records]
+        times_half = [r[3][0] for r in records]
+        labels = []
+        gaps = []
+        gap_errors = []
+        for sign, start, count in (("+", 0, nb_vectors_p), ("-", n_p, nb_vectors_m)):
+            for i in range(count):
+                g, ge = ratio_gap_and_standard_error(
+                    [r[1][start + i + 1] / 2 for r in records], times,
+                    [r[3][start + i + 1] / 2 for r in records], times_half)
+                labels.append("lambda_%d^%s" % (i + 2, sign))
+                gaps.append(g)
+                gap_errors.append(ge)
+        _report_bias(labels, gaps, gap_errors, len(records))
+
         if only_mean:
             values = means[:nb_vectors_p], means[n_p:n_p+nb_vectors_m]
         else:
@@ -2452,6 +2471,21 @@ cdef class Origami_dense_pyx:
                 means.append(R(m))
                 errors.append(R('nan') if isnan(err) else R(err))
             errors = errors[:nb_vectors]
+
+        from surface_dynamics.misc.statistics import ratio_gap_and_standard_error
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_bias
+        times = [r[1][0] for r in records]
+        times_half = [r[3][0] for r in records]
+        gaps = []
+        gap_errors = []
+        for i in range(nb_vectors):
+            g, ge = ratio_gap_and_standard_error(
+                [r[1][i + 1] / 2 for r in records], times,
+                [r[3][i + 1] / 2 for r in records], times_half)
+            gaps.append(g)
+            gap_errors.append(ge)
+        _report_bias(["lambda_%d" % (i + 2) for i in range(nb_vectors)],
+                     gaps, gap_errors, len(records))
 
         values = means[:nb_vectors] if only_mean else res[:nb_vectors]
 
