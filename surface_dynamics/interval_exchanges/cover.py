@@ -1043,7 +1043,8 @@ class PermutationCover:
                                   isotypic_decomposition=False,
                                   return_char=False, verbose=False,
                                   floating_point=True, seed=None,
-                                  return_error=False, teichmueller_time=None):
+                                  return_error=False, teichmueller_time=None,
+                                  return_covariance=False):
         r"""
         Compute the H^+ Lyapunov exponents in  the covering locus.
 
@@ -1124,6 +1125,22 @@ class PermutationCover:
            ``isotypic_decomposition``, the same pairs with the characters
            with ``return_char``), and with ``return_speed`` too it is
            ``(speed, exponents, errors)``.
+
+         - ``return_covariance`` -- whether to return the covariance matrix of
+           the mean exponents (default ``False``), a square matrix over
+           ``RDF`` with one row per exponent returned, in the order of the
+           flattened ``exponents`` (the exponents of each character in the
+           order of the characters). It is computed by the delta method (see
+           :func:`~surface_dynamics.misc.statistics.ratio_covariance`), also
+           with ``return_error``: its diagonal is the square of the errors.
+           The error of a linear combination `\sum_i v_i \lambda_i` of the
+           exponents, as a partial sum or a sum over characters, is
+           ``sqrt(v * C * v)`` for the matrix ``C``: the errors alone do not
+           give it, since the exponents of one experiment are correlated. The
+           speed has no covariance. The outputs are, in this order, the speed
+           (``return_speed``), the exponents, the errors (``return_error``)
+           and the covariance, one value alone being returned bare and
+           several as a tuple.
 
          - ``teichmueller_time`` -- a positive real number or ``None``
            (default); the Teichmüller time of each experiment, which stops at
@@ -1256,6 +1273,34 @@ class PermutationCover:
             sage: r[0] > 0 and len(r[1]) == len(r[2])
             True
 
+        The covariance gives the error of a sum of exponents::
+
+            sage: p = iet.Permutation('a b c d', 'd c b a')
+            sage: c2 = p.cover([[0]] * 4, as_tuple=True)
+            sage: exponents, C = c2.lyapunov_exponents_H_plus(nb_experiments=10,
+            ....:                   nb_iterations=2**14, seed=1, return_covariance=True)
+            sage: v = vector(RDF, [1, 1])
+            sage: sum(exponents), sqrt(v * C * v)  # random
+            (1.3239178319255103, 0.0096607003717916...)
+            sage: _, errors = c2.lyapunov_exponents_H_plus(nb_experiments=10,
+            ....:                   nb_iterations=2**14, seed=1, return_error=True)
+            sage: C.nrows() == len(exponents)
+            True
+            sage: all(abs(C[i, i] - errors[i]**2) <= 1e-12 * errors[i]**2 for i in range(2))
+            True
+
+        With the characters, the rows follow the characters::
+
+            sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
+            sage: c7 = p.regular_cover(Zmod(7), [2, 1, 1])
+            sage: exponents, C = c7.lyapunov_exponents_H_plus(isotypic_decomposition=True,
+            ....:                   nb_experiments=4, nb_iterations=2**12, seed=1,
+            ....:                   return_covariance=True)
+            sage: [len(x) for x in exponents]
+            [0, 2, 2, 2]
+            sage: C.dimensions()
+            (6, 6)
+
         More vectors than the dimension::
 
             sage: c.lyapunov_exponents_H_plus(nb_vectors=4)
@@ -1321,7 +1366,9 @@ class PermutationCover:
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time
-        from surface_dynamics.misc.statistics import ratio_and_standard_error, ratio_gap_and_standard_error
+        from sage.matrix.constructor import matrix
+        from sage.rings.real_double import RDF
+        from surface_dynamics.misc.statistics import ratio_and_standard_error, ratio_gap_and_standard_error, ratio_covariance
 
         n = len(self)
 
@@ -1348,7 +1395,12 @@ class PermutationCover:
         if nb_vectors < 0:
             raise ValueError("the number of vectors must be positive")
         if nb_vectors == 0:
-            return ([], []) if return_error else []
+            output = [[]]
+            if return_error:
+                output.append([])
+            if return_covariance:
+                output.append(matrix(RDF, 0, 0))
+            return tuple(output) if len(output) > 1 else output[0]
         if nb_experiments <= 0:
             raise ValueError("the number of experiments must be positive")
         if nb_iterations <= 0:
@@ -1405,6 +1457,7 @@ class PermutationCover:
         res_gap = [float('nan')]
         res_gap_err = [float('nan')]
         labels = []
+        nums = []
         gaps = []
         gap_errors = []
         for j in range(1, nn):
@@ -1423,6 +1476,7 @@ class PermutationCover:
             res_gap.append(g)
             res_gap_err.append(ge)
             if j <= sum(dimensions):
+                nums.append(num)
                 labels.append("theta_%d" % j)
                 gaps.append(g)
                 gap_errors.append(ge)
@@ -1487,14 +1541,17 @@ class PermutationCover:
         if flatten:
             res_final = res_final[0]
             err_final = err_final[0]
-        if return_speed and return_error:
-            return (lexp, res_final, err_final)
-        elif return_speed:
-            return (lexp, res_final)
-        elif return_error:
-            return (res_final, err_final)
-        else:
-            return res_final
+        output = []
+        if return_speed:
+            output.append(lexp)
+        output.append(res_final)
+        if return_error:
+            output.append(err_final)
+        if return_covariance:
+            _, covariance = ratio_covariance(nums, times)
+            nb_returned = len(nums)
+            output.append(matrix(RDF, nb_returned, nb_returned, [c for row in covariance for c in row]))
+        return tuple(output) if len(output) > 1 else output[0]
 
     def masur_polygon(self, lengths, heights):
         r"""

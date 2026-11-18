@@ -1855,7 +1855,8 @@ cdef class Origami_dense_pyx:
             nb_iterations=0X5000, nb_experiments=4, only_mean=True,
             return_error=False, seed=None,
             nb_vectors=None, nb_vectors_p=None, nb_vectors_m=None,
-            involution=None, teichmueller_time=None):
+            involution=None, teichmueller_time=None,
+            return_covariance=False):
         r"""
         Approximation of Lyapunov exponents of the Kontsevich-Zorich cocycle.
 
@@ -1902,6 +1903,20 @@ cdef class Origami_dense_pyx:
           piece: a ``RuntimeWarning`` names the exponents whose estimates
           from the full run and from its half differ beyond their
           statistical error.
+
+        - ``return_covariance`` - boolean (default: ``False``) - if ``True``,
+          also return the covariance matrix of the mean exponents, a square
+          matrix over ``RDF`` with one row per exponent returned: the
+          exponents `\lambda_2, \lambda_3, \ldots` in order, with an
+          involution the ``+`` exponents then the ``-`` ones. It is the
+          covariance of the means also with ``only_mean=False``, given by the
+          delta method (see
+          :func:`~surface_dynamics.misc.statistics.ratio_covariance`): its
+          diagonal is the square of the errors, and the error of a linear
+          combination `\sum_i v_i \lambda_i` of the exponents is ``sqrt(v *
+          C * v)`` for the matrix ``C``. The outputs are, in this order, the
+          exponents, the errors (``return_error``) and the covariance, one
+          value alone being returned bare and several as a tuple.
 
         - ``seed`` - an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
@@ -1963,6 +1978,21 @@ cdef class Origami_dense_pyx:
             sage: lexp, errors  # random
             (([0.5988, 0.1980], [0.7979, 0.3953]), ([0.0012, 0.0018], [0.0014, 0.0016]))
             sage: [len(x) for x in errors] == [len(x) for x in lexp]
+            True
+
+        The covariance of the exponents gives the error of any combination
+        of them::
+
+            sage: from surface_dynamics import origamis
+            sage: S = origamis.Stair(6)
+            sage: lexp, errors, C = S.lyapunov_exponents_approx(nb_vectors=2, nb_experiments=4,
+            ....:                       nb_iterations=2**12, seed=1, return_error=True,
+            ....:                       return_covariance=True)
+            sage: lexp  # random
+            [0.6665, 0.3342]
+            sage: C.dimensions()
+            (2, 2)
+            sage: all(abs(C[i, i] - errors[i]**2) <= 1e-12 * errors[i]**2 for i in range(2))
             True
 
         The same seed gives the same output::
@@ -2077,6 +2107,18 @@ cdef class Origami_dense_pyx:
             ....:                                         seed=1, return_error=True)
             sage: all(e.is_NaN() for e in errors)
             True
+
+        The covariance of the mean exponents is computed from the same
+        records, with the exponents of the involution as ``+`` then ``-``::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: values, C = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10,
+            ....:                                         seed=1, only_mean=False,
+            ....:                                         return_covariance=True)
+            sage: C.dimensions() == (len(values[0]) + len(values[1]),) * 2
+            True
+            sage: o.lyapunov_exponents_approx(nb_vectors=0, return_error=True, return_covariance=True)
+            ([], [], [])
         """
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64, _teichmueller_time_to_double
         seed = _seed_to_uint64(seed)
@@ -2086,13 +2128,21 @@ cdef class Origami_dense_pyx:
         if involution is None:
             nb_vectors, = args
             if nb_vectors == 0:
-                return ([], []) if return_error else []
+                output = [[]]
+                if return_error:
+                    output.append([])
+                if return_covariance:
+                    from sage.matrix.constructor import matrix
+                    from sage.rings.real_double import RDF
+                    output.append(matrix(RDF, 0, 0))
+                return tuple(output) if len(output) > 1 else output[0]
 
             return self.pyx_lyapunov_exponents_approx(nb_iterations,
                                                       nb_experiments,
                                                       nb_vectors, only_mean,
                                                       return_error, seed,
-                                                      teichmueller_time)
+                                                      teichmueller_time,
+                                                      return_covariance)
 
         else:
             involution, nb_vectors_p, nb_vectors_m = args
@@ -2100,7 +2150,8 @@ cdef class Origami_dense_pyx:
                     involution,
                     nb_iterations, nb_experiments,
                     nb_vectors_p, nb_vectors_m,
-                    only_mean, return_error, seed, teichmueller_time)
+                    only_mean, return_error, seed, teichmueller_time,
+                    return_covariance)
 
     def _lyapunov_arguments(self, nb_vectors, nb_vectors_p, nb_vectors_m, involution):
         r"""
@@ -2388,7 +2439,8 @@ cdef class Origami_dense_pyx:
                                                        only_mean,
                                                        return_error,
                                                        seed,
-                                                       teichmueller_time):
+                                                       teichmueller_time,
+                                                       return_covariance):
         n_p = 2 if nb_vectors_p == 1 else nb_vectors_p
         n_m = 2 if nb_vectors_m == 1 else nb_vectors_m
         n = n_p + n_m
@@ -2439,14 +2491,20 @@ cdef class Origami_dense_pyx:
         else:
             values = res[:nb_vectors_p], res[n_p:n_p+nb_vectors_m]
 
+        output = [values]
         if return_error:
-            return values, errors
-        return values
+            output.append(errors)
+        if return_covariance:
+            output.append(self._lyapunov_covariance(
+                records,
+                list(range(nb_vectors_p)) + list(range(n_p, n_p + nb_vectors_m))))
+        return tuple(output) if len(output) > 1 else values
 
     cdef pyx_lyapunov_exponents_approx(self,
                                        nb_iterations, nb_experiments,
                                        nb_vectors, only_mean, return_error,
-                                       seed, teichmueller_time):
+                                       seed, teichmueller_time,
+                                       return_covariance):
         n = max(2, nb_vectors)
 
         records, nb_failed, nb_capped = self._lyapunov_records(
@@ -2489,9 +2547,48 @@ cdef class Origami_dense_pyx:
 
         values = means[:nb_vectors] if only_mean else res[:nb_vectors]
 
+        output = [values]
         if return_error:
-            return values, errors
-        return values
+            output.append(errors)
+        if return_covariance:
+            output.append(self._lyapunov_covariance(
+                records, list(range(nb_vectors))))
+        return tuple(output) if len(output) > 1 else values
+
+    def _lyapunov_covariance(self, records, indices):
+        r"""
+        Return the covariance matrix of the mean exponents of the given
+        ``indices`` of the sums of ``records``.
+
+        INPUT:
+
+        - ``records`` -- the records of the experiments
+
+        - ``indices`` -- the positions, among the sums after the Teichmüller
+          time, of the exponents returned
+
+        OUTPUT: a square matrix over ``RDF``, see
+        :func:`~surface_dynamics.misc.statistics.ratio_covariance`
+
+        EXAMPLES::
+
+            sage: from surface_dynamics.all import Origami
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: records, _, _ = o._lyapunov_exponents_raw(nb_iterations=2**10, nb_experiments=4, seed=1)
+            sage: o._lyapunov_covariance(records, [0, 1]).dimensions()
+            (2, 2)
+            sage: o._lyapunov_covariance(records, []).dimensions()
+            (0, 0)
+        """
+        from sage.matrix.constructor import matrix
+        from sage.rings.real_double import RDF
+        from surface_dynamics.misc.statistics import ratio_covariance
+        times = [sums[0] for _, sums, _, _ in records]
+        _, covariance = ratio_covariance(
+            [[sums[i + 1] / 2 for _, sums, _, _ in records] for i in indices],
+            times)
+        k = len(indices)
+        return matrix(RDF, k, k, [c for row in covariance for c in row])
 
     def as_graph(self):
         r"""

@@ -144,6 +144,111 @@ def ratio_and_standard_error(numerators, denominators):
     return r, sqrt(d / (n * (n - 1))) / (total / n)
 
 
+def ratio_covariance(numerators, denominators):
+    r"""
+    Return the ratios of several lists of numerators over a common list of
+    denominators, and the covariance matrix of these ratios.
+
+    The ratio `i` is `R_i = \sum_e x_{i,e} / \sum_e y_e` where `x_{i,e}` are
+    the numerators of the list `i` and `y_e` the ``denominators``. With
+    `d_{i,e} = (x_{i,e} - R_i y_e) / \overline{y}`, `\overline{y}` the mean of
+    the denominators, the covariance is given by the delta method
+
+    .. MATH::
+
+        C_{ij} = \frac{\sum_e d_{i,e} d_{j,e}}{n (n - 1)}
+
+    where `n` is the number of experiments. Its diagonal is the square of the
+    standard error of :func:`ratio_and_standard_error`, and for any vector
+    `v` the number `v^T C v` is the square of the standard error of the ratio
+    `\sum_i v_i R_i` of the summed numerators `\sum_i v_i x_{i,e}` over the
+    denominators. It estimates the covariance of the ratios when the
+    experiments are independent and have the same distribution.
+
+    INPUT:
+
+    - ``numerators`` -- a list of `k` lists of real numbers, each of the
+      length of ``denominators``
+
+    - ``denominators`` -- a non-empty list of real numbers
+
+    OUTPUT:
+
+    A pair ``(ratios, covariance)``: ``ratios`` is a list of `k` Python
+    floats and ``covariance`` a list of `k` lists of `k` Python floats. With
+    a single experiment the covariance is not defined and all its entries
+    are ``nan``.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.misc.statistics import ratio_covariance, ratio_and_standard_error
+        sage: ratios, C = ratio_covariance([[1.0, 9.0], [2.0, 2.0]], [1.0, 3.0])
+        sage: ratios
+        [2.5, 1.0]
+        sage: C
+        [[0.5625, -0.375], [-0.375, 0.25]]
+
+    The error of the sum of the two ratios is the one of the sum of the
+    numerators::
+
+        sage: sum(C[i][j] for i in range(2) for j in range(2))
+        0.0625
+        sage: ratio_and_standard_error([3.0, 11.0], [1.0, 3.0])
+        (3.5, 0.25)
+
+    The diagonal is the square of the standard errors::
+
+        sage: x, y = [1.0, 9.0, 4.0], [1.0, 3.0, 2.0]
+        sage: (ratios, C) = ratio_covariance([x, [2.0, 2.0, 7.0]], y)
+        sage: abs(C[0][0] - ratio_and_standard_error(x, y)[1]**2) < 1e-15
+        True
+
+    TESTS::
+
+        sage: ratio_covariance([], [1.0, 2.0])
+        ([], [])
+        sage: ratio_covariance([[1.0], [3.0]], [2.0])
+        ([0.5, 1.5], [[nan, nan], [nan, nan]])
+        sage: ratio_covariance([[1.0, 2.0]], [])
+        Traceback (most recent call last):
+        ...
+        ValueError: the ratio needs at least one value
+        sage: ratio_covariance([[1.0, 2.0], [1.0]], [1.0, 2.0])
+        Traceback (most recent call last):
+        ...
+        ValueError: the numerators and the denominators must have the same length
+
+    The error of a sum agrees with the one computed on the summed
+    numerators::
+
+        sage: x1, x2, y = [1.0, 9.0, 4.0], [2.0, 2.0, 7.0], [1.0, 3.0, 2.0]
+        sage: ratios, C = ratio_covariance([x1, x2], y)
+        sage: s = [a + b for a, b in zip(x1, x2)]
+        sage: v = sum(C[i][j] for i in range(2) for j in range(2))
+        sage: abs(v - ratio_and_standard_error(s, y)[1]**2) < 1e-15
+        True
+    """
+    n = len(denominators)
+    if n == 0:
+        raise ValueError("the ratio needs at least one value")
+    for x in numerators:
+        if len(x) != n:
+            raise ValueError("the numerators and the denominators must have the same length")
+    total = float(sum(denominators))
+    ratios = [float(sum(x)) / total for x in numerators]
+    k = len(ratios)
+    if n == 1:
+        nan = float('nan')
+        return ratios, [[nan] * k for _ in range(k)]
+    mean = total / n
+    d = [[float(xe - r * ye) / mean for xe, ye in zip(x, denominators)]
+         for x, r in zip(numerators, ratios)]
+    scale = float(n * (n - 1))
+    covariance = [[sum(a * b for a, b in zip(d[i], d[j])) / scale for j in range(k)]
+                  for i in range(k)]
+    return ratios, covariance
+
+
 def ratio_gap_and_standard_error(numerators, denominators, numerators_half, denominators_half):
     r"""
     Return the difference of two ratios of sums and its standard error.

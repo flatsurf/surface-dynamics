@@ -673,7 +673,8 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
     def lyapunov_exponents_approx(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
-                                  return_error=False, teichmueller_time=None):
+                                  return_error=False, teichmueller_time=None,
+                                  return_covariance=False):
         r"""
         Return approximate Lyapunov exponents of the KZ-cocycle.
 
@@ -700,6 +701,10 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           comparable precision on every stratum. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
           warning.
+
+        - ``return_covariance`` -- whether to return the covariance matrix of
+          the exponents, last among the outputs (default ``False``). See
+          :meth:`PermutationCover.lyapunov_exponents_H_plus`.
 
         The other arguments are those of
         :meth:`PermutationCover.lyapunov_exponents_H_plus`.
@@ -732,6 +737,14 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             2
             sage: speed, exponents  # random
             (0.059, [1.002, 0.33])
+
+        The covariance gives the error of the sum of the exponents::
+
+            sage: exponents, C = p.lyapunov_exponents_approx(nb_experiments=4,
+            ....:                         nb_iterations=2**10, seed=1, return_covariance=True)
+            sage: v = vector(RDF, [1, 1])
+            sage: sqrt(v * C * v)  # random
+            0.0575
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
@@ -740,7 +753,8 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     verbose=verbose, output_file=output_file, seed=seed,
-                    return_error=return_error, teichmueller_time=teichmueller_time)
+                    return_error=return_error, teichmueller_time=teichmueller_time,
+                    return_covariance=return_covariance)
 
 class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
     r"""
@@ -1053,7 +1067,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
     def lyapunov_exponents_H_plus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
-                                  return_error=False, teichmueller_time=None):
+                                  return_error=False, teichmueller_time=None,
+                                  return_covariance=False):
         r"""
         Compute the H^+ Lyapunov exponents of the stratum associated to this
         permutation.
@@ -1102,6 +1117,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           comparable precision on every stratum. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
           warning.
+
+        - ``return_covariance`` -- whether to return the covariance matrix of
+          the exponents, last among the outputs (default ``False``). See
+          :meth:`PermutationCover.lyapunov_exponents_H_plus`. The experiments
+          of this method are independent of those of
+          :meth:`lyapunov_exponents_H_minus`, so there is no covariance
+          between the two spectra.
 
         EXAMPLES::
 
@@ -1158,12 +1180,14 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     verbose=verbose, output_file=output_file, seed=seed,
-                    return_error=return_error, teichmueller_time=teichmueller_time)
+                    return_error=return_error, teichmueller_time=teichmueller_time,
+                    return_covariance=return_covariance)
 
     def lyapunov_exponents_H_minus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
-                                  return_error=False, teichmueller_time=None):
+                                  return_error=False, teichmueller_time=None,
+                                  return_covariance=False):
         r"""
         Compute the H^- Lyapunov exponents of the stratum associated to this
         permutation.
@@ -1223,6 +1247,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           cap: an experiment that reaches it first is left out with a
           warning.
 
+        - ``return_covariance`` -- whether to return the covariance matrix of
+          the exponents, last among the outputs (default ``False``). See
+          :meth:`PermutationCover.lyapunov_exponents_H_plus`. The experiments
+          of this method are independent of those of
+          :meth:`lyapunov_exponents_H_plus`, so there is no covariance between
+          the two spectra.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
@@ -1254,6 +1285,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: speed, exponents, errors = res
             sage: len(exponents) == len(errors) == 2
             True
+            sage: res = p.lyapunov_exponents_H_minus(nb_experiments=4, nb_iterations=2**10,
+            ....:                                    seed=1, return_speed=True, return_error=True,
+            ....:                                    return_covariance=True)
+            sage: speed, exponents, errors, C = res
+            sage: C.dimensions()
+            (2, 2)
 
         Each experiment stopped at a Teichmüller time::
 
@@ -1322,17 +1359,18 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     isotypic_decomposition=character,
                     verbose=verbose, output_file=output_file, seed=seed,
-                    return_error=return_error, teichmueller_time=teichmueller_time)
-        if return_speed and return_error:
-            speed, exponents, errors = res
-            return (speed, exponents[0], errors[0])
-        if return_speed:
-            speed, exponents = res
-            return (speed, exponents[0])
+                    return_error=return_error, teichmueller_time=teichmueller_time,
+                    return_covariance=return_covariance)
+        outputs = list(res) if isinstance(res, tuple) else [res]
+        # the outputs are the speed, the exponents, the errors and the
+        # covariance, each one only when asked; the exponents and the errors
+        # are lists of one list. The covariance of a single character is
+        # already that of the list.
+        position = 1 if return_speed else 0
+        outputs[position] = outputs[position][0]
         if return_error:
-            exponents, errors = res
-            return (exponents[0], errors[0])
-        return res[0]
+            outputs[position + 1] = outputs[position + 1][0]
+        return tuple(outputs) if len(outputs) > 1 else outputs[0]
 
 
 class FlippedLabelledPermutationIET(FlippedPermutationIET, LabelledPermutationIET):
