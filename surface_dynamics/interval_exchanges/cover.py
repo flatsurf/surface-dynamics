@@ -932,6 +932,58 @@ class PermutationCover:
                 raise ValueError(f"{c} is an invalid character")
         return [c for c in all_characters if c in characters]
 
+    def _selected_characters_and_counts(self, characters):
+        r"""
+        Return the selected characters and the number of exponents asked for
+        each of them.
+
+        INPUT:
+
+        - ``characters`` -- as in :meth:`_selected_characters`, or a dict
+          ``{character: k}`` with ``k`` an integer or ``None``
+
+        OUTPUT: a pair of lists, the characters in the order of
+        ``self._real_characters()[0]`` and their counts (``None`` for the
+        dimension of the character, which is not known here)
+
+        EXAMPLES::
+
+            sage: from surface_dynamics import iet
+            sage: from sage.all import Zmod
+            sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
+            sage: c = p.regular_cover(Zmod(7), [2, 1, 1])
+            sage: ch7 = c._real_characters()[0]
+            sage: chars, counts = c._selected_characters_and_counts({ch7[3]: 1, ch7[1]: None})
+            sage: chars == [ch7[1], ch7[3]], counts
+            (True, [None, 1])
+            sage: chars, counts = c._selected_characters_and_counts([ch7[3], ch7[1]])
+            sage: chars == [ch7[1], ch7[3]], counts
+            (True, [None, None])
+
+        TESTS::
+
+            sage: c._selected_characters_and_counts({})
+            Traceback (most recent call last):
+            ...
+            ValueError: no character selected
+            sage: c._selected_characters_and_counts({(1, 2): 0})
+            Traceback (most recent call last):
+            ...
+            ValueError: (1, 2) is an invalid character
+        """
+        if not isinstance(characters, dict):
+            chars = self._selected_characters(characters)
+            return chars, [None] * len(chars)
+        if not characters:
+            raise ValueError("no character selected")
+        counts = {}
+        for chi, k in characters.items():
+            if not isinstance(chi, (tuple, list)):
+                raise ValueError(f"{chi} is an invalid character")
+            counts[tuple(chi)] = k
+        chars = self._selected_characters([[*chi] for chi in counts])
+        return chars, [counts[chi] for chi in chars]
+
     def isotypic_projectors(self, characters=None, floating_point=True):
         r"""
         Return the list of projectors on isotypical components in the canonical basis
@@ -1058,8 +1110,8 @@ class PermutationCover:
 
          - ``nb_vectors`` -- the number of exponents to compute. The number of
            vectors must not exceed the dimension of the space! It can not be
-           given with ``isotypic_decomposition``: the number of vectors is then
-           the sum of the dimensions of the characters.
+           given with ``isotypic_decomposition``: give the number of exponents
+           of each character as the values of a dict.
 
          - ``nb_experiments`` -- the number of experiments to perform (default
            10). The exponents are the ratios of the sums over the experiments
@@ -1087,9 +1139,14 @@ class PermutationCover:
 
          - ``isotypic_decomposition`` -- either ``True`` for all the real
            characters, or one character or a list of characters (as in
-           ``self._real_characters()[0]``). The result is then a list with one
-           list of exponents per character, in the order of the characters of
-           the group.
+           ``self._real_characters()[0]``), or a dict ``{character: k}``. The
+           keys of the dict select the characters and a value is ``None``
+           (the exponents of the dimension of the character) or an integer `k`
+           between `0` and the dimension, the number of exponents returned for
+           that character, counted with their repetitions: the exponents of a
+           character of dimension `d > 1` may repeat. The result is a list
+           with one list of exponents per character, in the order of the
+           characters of the group.
 
          - ``return_char`` -- whether or not return the character corresponding to
            the isotypic component.
@@ -1140,7 +1197,8 @@ class PermutationCover:
            speed has no covariance. The outputs are, in this order, the speed
            (``return_speed``), the exponents, the errors (``return_error``),
            the covariance and the zero test (``zero_test``), one value alone
-           being returned bare and several as a tuple.
+           being returned bare and several as a tuple. The covariance has no
+           row for a tested exponent.
 
          - ``zero_test`` -- whether to test that the exponents after the
            first ``nb_vectors`` are zero (default ``False``). With ``True``
@@ -1159,7 +1217,31 @@ class PermutationCover:
            must then be less than the genus, which bounds the number of
            positive exponents (``0`` is allowed and tests the first
            exponent); without ``zero_test`` it may reach the dimension of
-           the space. It is not implemented with ``isotypic_decomposition``.
+           the space.
+
+           With ``isotypic_decomposition``, the test applies to characters
+           whose number `k` of exponents is below their dimension. With
+           ``True`` it is made on every selected character whose `k` is an
+           integer below its dimension (a ``ValueError`` if there is none);
+           with one character or a collection (set, list, tuple) of
+           characters it is made on those alone, which must be selected and
+           have such a `k` (``None`` stands for the dimension, which leaves
+           no exponent to test). A tested character follows `k + 1` vectors in
+           its component, and the exponent `k + 1` of the character is tested;
+           the first `k` stay the only ones in the exponents, errors,
+           covariance and bias warning. The test is one-sided: it checks that
+           the exponent `k + 1` is zero, not that the exponent `k` is
+           positive, and `k` counts the repetitions of the exponents. The
+           tested exponent is never a negative one: the first ``dimension``
+           exponents of a component are its non-negative ones, its spectrum
+           being symmetric, and the extra relative directions of the code
+           space have exponent zero. The tests come last in the output, after
+           the covariance, as a list with one entry per selected character, in
+           the order of the exponents: a
+           :class:`~surface_dynamics.misc.statistics.ZeroTest`, or ``None``
+           for a character not tested (pairs ``(test, character)`` with
+           ``return_char``). Without ``isotypic_decomposition``, ``zero_test``
+           must be ``True`` or ``False``.
 
          - ``teichmueller_time`` -- a positive real number or ``None``
            (default); the Teichmüller time of each experiment, which stops at
@@ -1276,6 +1358,43 @@ class PermutationCover:
             sage: t.alpha - t.reference < 4 * t.error
             True
 
+        The zero test of a character: the trivial character (of dimension 1)
+        has the exponent 1, and the quaternionic one (of dimension 2) has no
+        positive exponent, so that the test starts from its first exponent::
+
+            sage: chars = c._real_characters()[0]
+            sage: exponents, tests = c.lyapunov_exponents_H_plus(
+            ....:     isotypic_decomposition={chars[0]: None, chars[4]: 0}, zero_test={chars[4]},
+            ....:     nb_experiments=10, teichmueller_time=1000, seed=1)
+            sage: exponents, tests  # random
+            ([[1.0...], []], [None, ZeroTest(alpha=0.1583, error=0.3153, reference=0.1525)])
+            sage: t = tests[1]
+            sage: t.alpha - t.reference < 4 * t.error
+            True
+            sage: exponents, tests = c.lyapunov_exponents_H_plus(
+            ....:     isotypic_decomposition={chars[0]: None, chars[4]: 0}, zero_test={chars[4]},
+            ....:     nb_experiments=10, teichmueller_time=1000, seed=1, return_char=True)
+            sage: [chi for _, chi in tests] == [chars[0], chars[4]]
+            True
+            sage: [z is None for z, _ in tests]
+            [True, False]
+
+        A positive exponent is rejected by the test::
+
+            sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
+            sage: c = cyclic_cover(7, 1, 1, 2)
+            sage: ch = c._real_characters()[0]
+            sage: exponents, t =c.lyapunov_exponents_H_plus(isotypic_decomposition={ch[1]: 0},
+            ....:                   zero_test=True, teichmueller_time=200, seed=1)
+            doctest:warning
+            ...
+            RuntimeWarning: the exponent theta_1 of char_1 does not look like zero: ...
+            sage: exponents, t = c.lyapunov_exponents_H_plus(isotypic_decomposition={ch[1]: 1},
+            ....:                   zero_test=True, teichmueller_time=200, seed=1)
+            doctest:warning
+            ...
+            RuntimeWarning: the exponent theta_2 of char_1 does not look like zero: ...
+
         TESTS:
 
         The same seed gives the same output::
@@ -1390,11 +1509,14 @@ class PermutationCover:
             sage: p.lyapunov_exponents_H_plus(nb_vectors=1, isotypic_decomposition=True)
             Traceback (most recent call last):
             ...
-            ValueError: nb_vectors can not be given with isotypic_decomposition: the number of vectors is the sum of the dimensions of the characters
+            ValueError: nb_vectors can not be given with isotypic_decomposition: give the number of exponents of each character as the values of a dict
+            sage: p.lyapunov_exponents_H_plus(nb_vectors=1, isotypic_decomposition={(1, 1): None})
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors can not be given with isotypic_decomposition: give the number of exponents of each character as the values of a dict
 
-        The zero test needs an exponent after the first ``nb_vectors``, is not
-        implemented with the characters, and has no error with a single
-        experiment::
+        The zero test needs an exponent after the first ``nb_vectors``, and
+        has no error with a single experiment::
 
             sage: p = iet.Permutation('a b', 'b a')
             sage: Q = QuaternionGroup()
@@ -1403,17 +1525,58 @@ class PermutationCover:
             Traceback (most recent call last):
             ...
             ValueError: zero_test needs an exponent after the first nb_vectors (=3): the number of vectors must be less than the genus (=3)
-            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition=True, zero_test=True)
-            Traceback (most recent call last):
-            ...
-            NotImplementedError: zero_test is not implemented with isotypic_decomposition: the number of positive exponents of a character is not given
             sage: exponents, t = c.lyapunov_exponents_H_plus(nb_vectors=1, zero_test=True, nb_experiments=1,
             ....:                                            teichmueller_time=1000, seed=1)
             sage: len(exponents), math.isnan(t.error)
             (1, True)
+
+        The zero test of the characters: a character as ``zero_test`` needs
+        ``isotypic_decomposition``, and the tested characters need an
+        exponent after the first `k`::
+
+            sage: chars = c._real_characters()[0]
+            sage: c.lyapunov_exponents_H_plus(nb_vectors=1, zero_test=chars[0])
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test with a character needs isotypic_decomposition
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition=True, zero_test=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test=True needs a character with a number of exponents below its dimension
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition={chars[0]: None}, zero_test=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test=True needs a character with a number of exponents below its dimension
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition={chars[4]: 3})
+            Traceback (most recent call last):
+            ...
+            ValueError: the number of exponents of the character ... is 3: it must be an integer between 0 and its dimension 2
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition=[chars[0]], zero_test=chars[4])
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test: the character ... is not selected
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition={chars[0]: None, chars[4]: 0},
+            ....:                             zero_test=chars[0])
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test: the number of exponents of the character ... must be below its dimension 1
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition={chars[0]: None, chars[4]: 2},
+            ....:                             zero_test=[chars[4]])
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test: the number of exponents of the character ... must be below its dimension 2
+
+        A single experiment has no error with the characters::
+
+            sage: exponents, tests = c.lyapunov_exponents_H_plus(
+            ....:     isotypic_decomposition={chars[0]: None, chars[4]: 0}, zero_test=True,
+            ....:     nb_experiments=1, teichmueller_time=1000, seed=2)
+            sage: math.isnan(tests[1].error), tests[0]
+            (True, None)
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time
+        from numbers import Integral
         from sage.matrix.constructor import matrix
         from sage.rings.real_double import RDF
         from surface_dynamics.misc.statistics import ratio_and_standard_error, ratio_gap_and_standard_error, ratio_covariance
@@ -1424,8 +1587,22 @@ class PermutationCover:
         if with_characters:
             if nb_vectors is not None:
                 raise ValueError("nb_vectors can not be given with isotypic_decomposition: "
-                                 "the number of vectors is the sum of the dimensions of the characters")
-            chars = self._selected_characters(isotypic_decomposition)
+                                 "give the number of exponents of each character as the values of a dict")
+            chars, counts = self._selected_characters_and_counts(isotypic_decomposition)
+            if zero_test is True:
+                zero_chars = None
+            elif zero_test is False or zero_test is None:
+                zero_chars = []
+            else:
+                if isinstance(zero_test, (set, frozenset)):
+                    zero_test = list(zero_test)
+                zero_chars = self._selected_characters(zero_test)
+                for chi in zero_chars:
+                    if chi not in chars:
+                        raise ValueError(f"zero_test: the character {chi} is not selected")
+            zero_test = zero_chars is None or bool(zero_chars)
+        elif isinstance(zero_test, (tuple, list, set, frozenset)):
+            raise ValueError("zero_test with a character needs isotypic_decomposition")
 
         if nb_vectors is None:
             nb_vectors = self.genus()
@@ -1443,13 +1620,11 @@ class PermutationCover:
         if nb_vectors < 0:
             raise ValueError("the number of vectors must be positive")
         if zero_test:
-            if with_characters:
-                raise NotImplementedError("zero_test is not implemented with isotypic_decomposition: "
-                                          "the number of positive exponents of a character is not given")
-            g = self.genus()
-            if nb_vectors >= g:
-                raise ValueError("zero_test needs an exponent after the first nb_vectors (=%d): "
-                                 "the number of vectors must be less than the genus (=%d)" % (nb_vectors, g))
+            if not with_characters:
+                g = self.genus()
+                if nb_vectors >= g:
+                    raise ValueError("zero_test needs an exponent after the first nb_vectors (=%d): "
+                                     "the number of vectors must be less than the genus (=%d)" % (nb_vectors, g))
         elif nb_vectors == 0:
             output = [[]]
             if return_error:
@@ -1480,16 +1655,42 @@ class PermutationCover:
         if with_characters:
             projections, dimensions = self.isotypic_projectors(characters=chars,
                                                                floating_point=floating_point)
-            call_dimensions = dimensions
-            if not sum(dimensions):
+            nc = len(dimensions)
+            counts_given = list(counts)
+            counts = list(counts)
+            for i in range(nc):
+                count = counts[i]
+                if count is None:
+                    counts[i] = dimensions[i]
+                elif not isinstance(count, Integral) or not 0 <= count <= dimensions[i]:
+                    raise ValueError("the number of exponents of the character %s is %s: "
+                                     "it must be an integer between 0 and its dimension %d"
+                                     % (chars[i], count, dimensions[i]))
+            tested = [False] * nc
+            if zero_chars is None:
+                tested = [counts_given[i] is not None and counts[i] < dimensions[i]
+                          for i in range(nc)]
+                if not any(tested):
+                    raise ValueError("zero_test=True needs a character with a number of "
+                                     "exponents below its dimension")
+            else:
+                for chi in zero_chars:
+                    i = chars.index(chi)
+                    if counts[i] >= dimensions[i]:
+                        raise ValueError("zero_test: the number of exponents of the character %s "
+                                         "must be below its dimension %d" % (chi, dimensions[i]))
+                    tested[i] = True
+            # a tested exponent follows the returned ones
+            call_dimensions = [counts[i] + tested[i] for i in range(nc)]
+            if not sum(call_dimensions):
                 # no vector to follow: the speed is the only output used,
                 # and one vector without projection computes it fastest
                 projections = None
                 call_dimensions = [1]
         else:
             projections = None
-            dimensions = [nb_vectors]
-            # the tested exponent follows the returned ones
+            dimensions = counts = [nb_vectors]
+            tested = [bool(zero_test)]
             call_dimensions = [nb_vectors + 1] if zero_test else dimensions
 
         t0 = time.time()
@@ -1514,10 +1715,8 @@ class PermutationCover:
         res_err = [float('nan')]
         res_gap = [float('nan')]
         res_gap_err = [float('nan')]
-        labels = []
-        nums = []
-        gaps = []
-        gap_errors = []
+        all_nums = [None]
+        all_nums_half = [None]
         for j in range(1, nn):
             if projections is None and nn == 2:
                 # a single vector without projections: L1 norms
@@ -1533,17 +1732,41 @@ class PermutationCover:
             res_err.append(e)
             res_gap.append(g)
             res_gap_err.append(ge)
-            if j <= sum(dimensions):
-                nums.append(num)
+            all_nums.append(num)
+            all_nums_half.append(num_half)
+
+        # the vectors of a character are consecutive, the tested one after
+        # the returned ones
+        starts = []
+        start = 1
+        for i in range(len(counts)):
+            starts.append(start)
+            start += counts[i] + tested[i]
+        labels = []
+        nums = []
+        gaps = []
+        gap_errors = []
+        zeros = [None] * len(counts)
+        zero_labels = [None] * len(counts)
+        if with_characters:
+            char_index = {chi: i for i, chi in enumerate(self._real_characters()[0])}
+        for i in range(len(counts)):
+            for j in range(starts[i], starts[i] + counts[i]):
+                nums.append(all_nums[j])
                 labels.append("theta_%d" % j)
-                gaps.append(g)
-                gap_errors.append(ge)
-            elif zero_test and j == nb_vectors + 1:
-                zero_num, zero_num_half = num, num_half
+                gaps.append(res_gap[j])
+                gap_errors.append(res_gap_err[j])
         lyapunov_exponents._report_bias(labels, gaps, gap_errors, nb_kept)
-        if zero_test:
-            zero = lyapunov_exponents._zero_test("theta_%d" % (nb_vectors + 1), zero_num, times,
-                                                 zero_num_half, times_half)
+        for i in range(len(counts)):
+            if tested[i]:
+                j = starts[i] + counts[i]
+                if with_characters:
+                    label = "theta_%d of char_%d" % (counts[i] + 1, char_index[chars[i]])
+                else:
+                    label = "theta_%d" % j
+                zero_labels[i] = label
+                zeros[i] = lyapunov_exponents._zero_test(label, all_nums[j], times,
+                                                         all_nums_half[j], times_half)
 
         res_final = []
         err_final = []
@@ -1566,16 +1789,16 @@ class PermutationCover:
             output_file.write("Teichmueller time per Rauzy step: %f\n" % lexp)
 
         if with_characters:
-            i_0 = 1
             nc = len(dimensions)
             for i_char in range(nc):
+                i_0 = starts[i_char]
                 res_int = []
                 err_int = []
                 if verbose:
                     output_file.write("##### char_%d #####\n" % (i_char))
                     output_file.write("chi = {}\n".format(chars[i_char]))
                     output_file.write("dim = {}\n".format(dimensions[i_char]))
-                for i in range(i_0, i_0 + dimensions[i_char]):
+                for i in range(i_0, i_0 + counts[i_char]):
                     m, e = res[i], res_err[i]
                     res_int.append(m)
                     err_int.append(e)
@@ -1583,13 +1806,16 @@ class PermutationCover:
                         output_file.write("theta_%d          : %f (std. err. = %f)\n" % (i, m, e))
                         output_file.write("theta_%d gap (full - half): %f (std. err. = %f)\n" % (
                                 i, res_gap[i], res_gap_err[i]))
+                zero = zeros[i_char]
+                if zero is not None and verbose:
+                    output_file.write("%s zero test: alpha = %f (std. err. = %f), reference = %f\n" % (
+                            zero_labels[i_char], zero.alpha, zero.error, zero.reference))
                 if return_char:
                     res_final.append((res_int, chars[i_char]))
                     err_final.append((err_int, chars[i_char]))
                 else:
                     res_final.append(res_int)
                     err_final.append(err_int)
-                i_0 += dimensions[i_char]
 
         else:
             for i in range(1, nb_vectors+1):
@@ -1600,9 +1826,10 @@ class PermutationCover:
                             i, res_gap[i], res_gap_err[i]))
                 res_final.append(m)
                 err_final.append(e)
-            if zero_test and verbose:
-                output_file.write("theta_%d zero test: alpha = %f (std. err. = %f), reference = %f\n" % (
-                        nb_vectors + 1, zero.alpha, zero.error, zero.reference))
+            zero = zeros[0]
+            if zero is not None and verbose:
+                output_file.write("%s zero test: alpha = %f (std. err. = %f), reference = %f\n" % (
+                        zero_labels[0], zero.alpha, zero.error, zero.reference))
 
         if flatten:
             res_final = res_final[0]
@@ -1618,7 +1845,13 @@ class PermutationCover:
             nb_returned = len(nums)
             output.append(matrix(RDF, nb_returned, nb_returned, [c for row in covariance for c in row]))
         if zero_test:
-            output.append(zero)
+            if with_characters:
+                if return_char:
+                    output.append([(z, chi) for z, chi in zip(zeros, chars)])
+                else:
+                    output.append(zeros)
+            else:
+                output.append(zeros[0])
         return tuple(output) if len(output) > 1 else output[0]
 
     def masur_polygon(self, lengths, heights):
