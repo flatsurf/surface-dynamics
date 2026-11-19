@@ -151,8 +151,16 @@ int randomize_length_quad_cover(quad_cover * qcc);
 /* and steps[1] receive the numbers of steps of the half run and of the run. */
 /* theta_half and steps[0] equal theta and steps[1] of the call with the     */
 /* parameters of the half run.                                               */
-int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps);
-int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double* projections);
+/*                                                                           */
+/* With several vectors, the lengths are renormalized at every step, but     */
+/* the vectors are orthogonalized (and, on the isotypic path, projected)     */
+/* only at a step where T has grown by at least orthogonalization_time       */
+/* since their last orthogonalization (0: at every step), and once more at   */
+/* the end of the half run and of the run if the last step did not, so that  */
+/* the raw sums hold the whole growth of the vectors. The orbit, T and the   */
+/* numbers of steps do not depend on orthogonalization_time.                */
+int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps);
+int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double* projections);
 /* Projections are applied with a left product to vectors.
    The set of matrice is expected to be a list with the following form :
        M_(i_char)[(lab_i, deg_i), (lab_j, deg_j)] = projections [i_char*(size_of_matrix**2) + (deg_i*nb_labels + lab_i)*size_of_matrix + (deg_j*nb_labels + lab_j)]

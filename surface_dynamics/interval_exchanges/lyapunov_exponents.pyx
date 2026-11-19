@@ -65,8 +65,8 @@ cdef extern from "lyapunov_exponents.h":
 
     # int orthogonalize_GS(quad_cover * qcc, double * theta)
 
-    int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps)
-    int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double *proj)
+    int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps)
+    int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double *proj)
     int top_lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps)
 
 
@@ -438,12 +438,24 @@ def _lyapunov_exponents_H_plus_cover_raw(
         nb_experiments, nb_iterations,
         dimensions,
         np.ndarray[np.float64_t, ndim=3] projections,
-        seed=None, first_experiment=0, teichmueller_time=None):
+        seed=None, first_experiment=0, teichmueller_time=None,
+        orthogonalization_time=0):
     r"""
     Return the raw sums of the experiments of :func:`lyapunov_exponents_H_plus_cover`.
 
     INPUT: the arguments of :func:`lyapunov_exponents_H_plus_cover`, checked
-    in the same way.
+    in the same way, and
+
+    - ``orthogonalization_time`` -- a non-negative finite real number
+      (default: 0); with several vectors, they are orthogonalized only at a
+      step where the Teichmüller time has grown by at least this amount since
+      their last orthogonalization, and at the end of the half run and of
+      the run (0: at every step). The orbit, the Teichmüller time and the
+      numbers of steps do not depend on it; the sums differ by rounding,
+      except for a large interval when the exponents span a wide range,
+      where the loss of orthogonality of the classical Gram-Schmidt process
+      changes them beyond rounding. A single vector without projections
+      ignores it.
 
     OUTPUT: a triple ``(records, nb_failed, nb_capped)``:
 
@@ -497,12 +509,48 @@ def _lyapunov_exponents_H_plus_cover_raw(
         sage: [r[2:] for r in records] == [h[:2] for h in half]
         True
 
+    Orthogonalizing the vectors less often changes the sums by rounding
+    only::
+
+        sage: records, _, _ = _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**12, [2], None, seed=1)
+        sage: sparse, _, _ = _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**12, [2], None, seed=1,
+        ....:     orthogonalization_time=0.5)
+        sage: [r[0] for r in records] == [s[0] for s in sparse]
+        True
+        sage: [r[1][0] for r in records] == [s[1][0] for s in sparse]
+        True
+        sage: records == sparse
+        False
+        sage: all(abs(x - y) < 1e-8 * r[1][0]
+        ....:     for r, s in zip(records, sparse) for x, y in zip(r[1], s[1]))
+        True
+
     An experiment that reaches ``nb_iterations`` first is counted and left
     out::
 
         sage: _lyapunov_exponents_H_plus_cover_raw(
         ....:     gp, 4, twin, None, 2, 2**10, [2], None, seed=1, teichmueller_time=10**6)
         ([], 0, 2)
+
+    TESTS::
+
+        sage: _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**10, [2], None, seed=1, orthogonalization_time=-1)
+        Traceback (most recent call last):
+        ...
+        ValueError: orthogonalization_time (=-1) must be a non-negative finite real number
+        sage: _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**10, [2], None, seed=1, orthogonalization_time=float('nan'))
+        Traceback (most recent call last):
+        ...
+        ValueError: orthogonalization_time (=nan) must be a non-negative finite real number
+        sage: _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**10, [2], None, seed=1, orthogonalization_time=float('inf'))
+        Traceback (most recent call last):
+        ...
+        ValueError: orthogonalization_time (=inf) must be a non-negative finite real number
     """
     cdef int i, n
     cdef int *p = NULL   # permutation
@@ -524,6 +572,7 @@ def _lyapunov_exponents_H_plus_cover_raw(
     cdef double *proj = NULL
     cdef size_t nb_iterations_c
     cdef double time_c
+    cdef double orth_c
     cdef int code
     cdef Py_ssize_t nb_failed = 0
     cdef Py_ssize_t nb_capped = 0
@@ -586,6 +635,13 @@ def _lyapunov_exponents_H_plus_cover_raw(
         raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
     nb_iterations_c = nb_iterations
     time_c = _teichmueller_time_to_double(teichmueller_time)
+    try:
+        orth_c = float(orthogonalization_time)
+    except (TypeError, ValueError):
+        orth_c = float('nan')
+    if not (orth_c >= 0 and not isinf(orth_c)):
+        raise ValueError("orthogonalization_time (={}) must be a non-negative finite real number".format(
+            orthogonalization_time))
 
     try:
         first_py = index(first_experiment)
@@ -666,9 +722,10 @@ def _lyapunov_exponents_H_plus_cover_raw(
             if mode == 0:
                 code = top_lyapunov_exponents_H_plus(qcc, nb_iterations_c, time_c, theta, theta_half, steps)
             elif mode == 1:
-                code = lyapunov_exponents_isotypic(qcc, nb_iterations_c, time_c, theta, theta_half, steps, nc, dim, proj)
+                code = lyapunov_exponents_isotypic(qcc, nb_iterations_c, time_c, orth_c, theta, theta_half, steps,
+                                                   nc, dim, proj)
             else:
-                code = lyapunov_exponents_H_plus(qcc, nb_iterations_c, time_c, theta, theta_half, steps)
+                code = lyapunov_exponents_H_plus(qcc, nb_iterations_c, time_c, orth_c, theta, theta_half, steps)
             sig_off()
             free_quad_cover(&qcc)
             check_code(code)
