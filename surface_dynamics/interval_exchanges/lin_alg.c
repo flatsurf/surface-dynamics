@@ -1,17 +1,21 @@
 /* Linear algebra on the vectors of a quad_cover                            */
 /* 1) random orthonormal vectors                                            */
-/* 2) orthogonalization by a Householder LQ factorization of LAPACK         */
+/* 2) orthogonalization by a Householder LQ factorization: written here for */
+/*    a block of at most LYAPUNOV_LQ_HOUSEHOLDER_MAX vectors, the dgelqf    */
+/*    and dorglq of LAPACK above                                            */
 /*                                                                          */
 /* Vector i on sheet k of a slice of degree x nb_vectors doubles sits at    */
 /* i + nb_vectors * k, and the labels and the buffer are the nb_labels + 1  */
 /* slices of v_storage. Once the buffer is the last slice, the first        */
 /* nb_labels slices hold the matrix A^T (one row per vector, one column per */
 /* sheet of a label, nb_labels * degree columns) in column-major order with */
-/* leading dimension nb_vectors. dgelqf factors it as A^T = L Q, |L_ii| the */
-/* |R_ii| of the QR factorization of A, and dorglq overwrites it in place   */
-/* with the orthonormal rows of Q, the new vectors. The order of the labels */
-/* inside v_storage permutes the columns, which changes neither L nor the   */
-/* span of the rows. A Householder factorization is backward stable: the    */
+/* leading dimension nb_vectors. The factorization A^T = L Q gives |L_ii|,  */
+/* the |R_ii| of the QR factorization of A, and the formation of Q          */
+/* overwrites A^T in place with its orthonormal rows, the new vectors (the  */
+/* two steps of dgelqf and dorglq, or of householder_lq_factor and          */
+/* householder_lq_form_q). The order of the labels inside v_storage         */
+/* permutes the columns, which changes neither L nor the span of the rows.  */
+/* A Householder factorization is backward stable: the                      */
 /* loss of orthogonality grows as eps exp(gap dT) over an interval dT, and  */
 /* not as eps exp(2 gap dT) as in the classical Gram-Schmidt process.       */
 
@@ -92,6 +96,112 @@ buffer_to_last_slice(quad_cover * qcc)
     qcc->buffer = last;
 }
 
+/* The Householder LQ factorization of an m x n block (1 <= m <= n), entry  */
+/* (i, c) at a[i + lda * c], with the arithmetic of dgelq2 and dorgl2 of    */
+/* LAPACK in plain loops. The loops on the rows i run innermost, on         */
+/* contiguous memory. The squared norm of a row is a plain sum of squares,  */
+/* without the scaling of dnrm2 and dlapy2: the rows enter with norm 1      */
+/* after the previous orthogonalization, and a square underflows or         */
+/* overflows only for a norm beyond 2^(+-511), a growth or a loss of        */
+/* separation far beyond the breakdown of the orthogonality, reached once   */
+/* eps exp(gap dT) nears 1, that is gap dT near 36.                         */
+
+static void
+householder_apply_right(int m, int n, double *a, int lda, int j, double tau,
+                        double *w)
+/* apply H = I - tau v v^T from the right to the rows j + 1, ..., m - 1,    */
+/* with v_j = 1 and v_c = a(j, c) for c > j (a(j, j) is not read):          */
+/* w_i = a(i, j) + sum_{c > j} a(i, c) v_c, then a(i, c) -= tau w_i v_c;    */
+/* w holds at least m doubles                                               */
+{
+    int i, c;
+    double *col, t;
+
+    if (tau == 0. || j + 1 >= m)
+        return;
+    col = a + (size_t) lda * j;
+    for (i = j + 1; i < m; ++i)
+        w[i] = col[i];
+    for (c = j + 1; c < n; ++c)
+    {
+        col = a + (size_t) lda * c;
+        t = col[j];
+        for (i = j + 1; i < m; ++i)
+            w[i] += col[i] * t;
+    }
+    col = a + (size_t) lda * j;
+    for (i = j + 1; i < m; ++i)
+        col[i] -= tau * w[i];
+    for (c = j + 1; c < n; ++c)
+    {
+        col = a + (size_t) lda * c;
+        t = -tau * col[j];
+        for (i = j + 1; i < m; ++i)
+            col[i] += w[i] * t;
+    }
+}
+
+void
+householder_lq_factor(int m, int n, double *a, int lda, double *tau,
+                      double *work)
+/* the LQ factorization of dgelq2: L on and below the diagonal, row j of a  */
+/* right of the diagonal the reflector of row j (v_j = 1 implicit), tau[j]  */
+/* its scalar factor; |L_jj| = |a(j, j)| on return; work of m doubles       */
+{
+    int j, c;
+    double alpha, beta, xnorm2, t, *row;
+
+    for (j = 0; j < m; ++j)
+    {
+        row = a + j;
+        alpha = row[(size_t) lda * j];
+        xnorm2 = 0.;
+        for (c = j + 1; c < n; ++c)
+        {
+            t = row[(size_t) lda * c];
+            xnorm2 += t * t;
+        }
+        if (xnorm2 == 0.)
+        {
+            tau[j] = 0.;
+            continue;
+        }
+        beta = -copysign(sqrt(alpha * alpha + xnorm2), alpha);
+        tau[j] = (beta - alpha) / beta;
+        t = 1. / (alpha - beta);
+        for (c = j + 1; c < n; ++c)
+            row[(size_t) lda * c] *= t;
+        row[(size_t) lda * j] = beta;
+        householder_apply_right(m, n, a, lda, j, tau[j], work);
+    }
+}
+
+void
+householder_lq_form_q(int m, int n, double *a, int lda, const double *tau,
+                      double *work)
+/* overwrite the output of householder_lq_factor with the m orthonormal     */
+/* rows of Q = H_{m-1} ... H_0 restricted to its first m rows, as dorgl2    */
+/* with k = m; work of m doubles                                            */
+{
+    int j, c;
+    double *row;
+
+    for (j = m - 1; j >= 0; --j)
+    {
+        row = a + j;
+        if (j < m - 1)
+        {
+            row[(size_t) lda * j] = 1.;
+            householder_apply_right(m, n, a, lda, j, tau[j], work);
+        }
+        for (c = j + 1; c < n; ++c)
+            row[(size_t) lda * c] *= -tau[j];
+        row[(size_t) lda * j] = 1. - tau[j];
+        for (c = 0; c < j; ++c)
+            row[(size_t) lda * c] = 0.;
+    }
+}
+
 static int
 orthonormalize_block(quad_cover * qcc, size_t first, size_t m, double *theta)
 /* replace the m consecutive vectors first, ..., first + m - 1 by the       */
@@ -99,6 +209,8 @@ orthonormalize_block(quad_cover * qcc, size_t first, size_t m, double *theta)
 /* not NULL, theta[first + j + 1] += 2 log |L_jj| for 0 <= j < m, the log  */
 /* of the squared norm of vector j once projected on the orthogonal of the */
 /* previous ones; the buffer must be the last slice of v_storage           */
+/* a block of at most LYAPUNOV_LQ_HOUSEHOLDER_MAX vectors goes through the */
+/* routines above, a larger one through dgelqf and dorglq of LAPACK         */
 {
     int mm, nn, lda, info = 0;
     size_t j;
@@ -110,6 +222,16 @@ orthonormalize_block(quad_cover * qcc, size_t first, size_t m, double *theta)
     mm = (int) m;
     nn = (int) (qcc->nb_labels * qcc->degree);
     lda = (int) qcc->nb_vectors;
+
+    if (m <= LYAPUNOV_LQ_HOUSEHOLDER_MAX)
+    {
+        householder_lq_factor(mm, nn, a, lda, qcc->tau, qcc->work);
+        if (theta != NULL)
+            for (j = 0; j < m; ++j)
+                theta[first + j + 1] += 2 * log(fabs(a[j + qcc->nb_vectors * j]));
+        householder_lq_form_q(mm, nn, a, lda, qcc->tau, qcc->work);
+        return LYAPUNOV_SUCCESS;
+    }
 
     qcc->lapack.dgelqf(&mm, &nn, a, &lda, qcc->tau, qcc->work, &qcc->lwork, &info);
     if (info != 0)

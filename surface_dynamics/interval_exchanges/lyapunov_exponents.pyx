@@ -18,7 +18,9 @@ from libc.stdlib cimport malloc, free
 from libc.string cimport memcpy
 from libc.stdint cimport uint64_t
 from libc.limits cimport INT_MAX
+from libc.math cimport fabs, NAN
 from cysignals.signals cimport sig_on, sig_off
+from cysignals.memory cimport check_malloc, sig_free
 from scipy.linalg.cython_lapack cimport dgelqf, dorglq
 import warnings
 from math import isnan, isinf
@@ -74,6 +76,8 @@ cdef extern from "lyapunov_exponents.h":
     # void rauzy_induction_H_plus_quad_cover(quad_cover *qcc)
 
     # int orthogonalize_LQ(quad_cover * qcc, double * theta)
+    void householder_lq_factor(int m, int n, double *a, int lda, double *tau, double *work)
+    void householder_lq_form_q(int m, int n, double *a, int lda, const double *tau, double *work)
 
     int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps)
     int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double *proj)
@@ -443,6 +447,150 @@ def _random_stream(seed, experiment, n):
     cdef Py_ssize_t i
     lyapunov_rng_seed(&r, seed_c, experiment_c)
     return [lyapunov_rng_next(&r) for i in range(n)]
+
+
+def _lq_factorization(rows, algorithm='householder', lda=None):
+    r"""
+    Return the diagonal of `L` and the rows of `Q` of the LQ factorization
+    of a block of rows, as in the orthogonalization of the vectors.
+
+    The block is stored column-major with leading dimension ``lda``, as a
+    block of vectors inside all the vectors; the rows beyond the block are
+    filled with NaN and must be left untouched.
+
+    INPUT:
+
+    - ``rows`` -- a list of `m` lists of `n` floats, `1 \leq m \leq n`
+
+    - ``algorithm`` -- (default: ``'householder'``) ``'householder'`` for the
+      factorization written in C, ``'lapack'`` for ``dgelqf`` then
+      ``dorglq`` of LAPACK
+
+    - ``lda`` -- (default: `m`) the leading dimension, at least `m`
+
+    OUTPUT:
+
+    A pair ``(diagonal, q)``: the list of the `|L_{jj}|`, read between the
+    factorization and the formation of `Q`, and the list of the `m`
+    orthonormal rows of `Q`.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _lq_factorization
+        sage: diagonal, q = _lq_factorization([[3, 4, 0], [1, 1, 1]])
+        sage: diagonal
+        [5.0, 1.019803902718557]
+        sage: [[round(x, 12) + 0.0 for x in row] for row in q]
+        [[-0.6, -0.8, 0.0], [0.156892908111, -0.117669681083, 0.980580675691]]
+
+    The same factorization by LAPACK, the block stored with a leading
+    dimension above its number of rows::
+
+        sage: diagonal, q = _lq_factorization([[3, 4, 0], [1, 1, 1]], algorithm='lapack', lda=4)
+        sage: diagonal
+        [5.0, 1.019803902718557]
+        sage: [[round(x, 12) + 0.0 for x in row] for row in q]
+        [[-0.6, -0.8, 0.0], [0.156892908111, -0.117669681083, 0.980580675691]]
+
+    The block must not have more rows than columns::
+
+        sage: _lq_factorization([[1, 2], [3, 4], [5, 6]])
+        Traceback (most recent call last):
+        ...
+        ValueError: the block must have 1 <= m <= n, got m = 3 rows of n = 2 entries
+
+    TESTS::
+
+        sage: _lq_factorization([])
+        Traceback (most recent call last):
+        ...
+        ValueError: the block must have 1 <= m <= n, got m = 0 rows of n = 0 entries
+        sage: _lq_factorization([[1, 2], [3]])
+        Traceback (most recent call last):
+        ...
+        ValueError: the rows must have the same length
+        sage: _lq_factorization([[1, 2]], lda=0)
+        Traceback (most recent call last):
+        ...
+        ValueError: lda (=0) must be at least the number of rows 1
+        sage: _lq_factorization([[1, 2]], algorithm='qr')
+        Traceback (most recent call last):
+        ...
+        ValueError: algorithm (='qr') must be 'householder' or 'lapack'
+    """
+    cdef double *a = NULL
+    cdef double *tau = NULL
+    cdef double *work = NULL
+    cdef double optimum[2]
+    cdef int mm, nn, ldaa, lwork, info = 0
+    cdef Py_ssize_t i, c
+    cdef lyapunov_lapack lapack
+
+    rows = [[float(x) for x in row] for row in rows]
+    m = len(rows)
+    n = len(rows[0]) if rows else 0
+    if any(len(row) != n for row in rows):
+        raise ValueError("the rows must have the same length")
+    if not 1 <= m <= n:
+        raise ValueError("the block must have 1 <= m <= n, got m = {} rows of n = {} entries".format(m, n))
+    if lda is None:
+        lda = m
+    lda = index(lda)
+    if lda < m:
+        raise ValueError("lda (={}) must be at least the number of rows {}".format(lda, m))
+    if algorithm not in ('householder', 'lapack'):
+        raise ValueError("algorithm (={!r}) must be 'householder' or 'lapack'".format(algorithm))
+    if lda * n > INT_MAX:
+        raise ValueError("the block is too large")
+    mm = m
+    nn = n
+    ldaa = lda
+
+    try:
+        a = <double *> check_malloc(ldaa * nn * sizeof(double))
+        tau = <double *> check_malloc(mm * sizeof(double))
+        for c in range(nn):
+            for i in range(mm):
+                a[i + ldaa * c] = rows[i][c]
+            for i in range(mm, ldaa):
+                a[i + ldaa * c] = NAN
+
+        if algorithm == 'householder':
+            work = <double *> check_malloc(mm * sizeof(double))
+            householder_lq_factor(mm, nn, a, ldaa, tau, work)
+            diagonal = [fabs(a[i + ldaa * i]) for i in range(mm)]
+            householder_lq_form_q(mm, nn, a, ldaa, tau, work)
+        else:
+            lapack.dgelqf = <lyapunov_dgelqf_t> dgelqf
+            lapack.dorglq = <lyapunov_dorglq_t> dorglq
+            lwork = -1
+            lapack.dgelqf(&mm, &nn, a, &ldaa, tau, optimum, &lwork, &info)
+            if info != 0:
+                raise RuntimeError("the workspace query of dgelqf failed with info = {}".format(info))
+            lapack.dorglq(&mm, &nn, &mm, a, &ldaa, tau, optimum + 1, &lwork, &info)
+            if info != 0:
+                raise RuntimeError("the workspace query of dorglq failed with info = {}".format(info))
+            lwork = max(mm, <int> optimum[0], <int> optimum[1])
+            work = <double *> check_malloc(lwork * sizeof(double))
+            lapack.dgelqf(&mm, &nn, a, &ldaa, tau, work, &lwork, &info)
+            if info != 0:
+                raise RuntimeError("dgelqf failed with info = {}".format(info))
+            diagonal = [fabs(a[i + ldaa * i]) for i in range(mm)]
+            lapack.dorglq(&mm, &nn, &mm, a, &ldaa, tau, work, &lwork, &info)
+            if info != 0:
+                raise RuntimeError("dorglq failed with info = {}".format(info))
+
+        for c in range(nn):
+            for i in range(mm, ldaa):
+                if not isnan(a[i + ldaa * c]):
+                    raise RuntimeError("the row {} beyond the block changed".format(i))
+        q = [[a[i + ldaa * c] for c in range(nn)] for i in range(mm)]
+    finally:
+        sig_free(a)
+        sig_free(tau)
+        sig_free(work)
+
+    return diagonal, q
 
 
 def _lyapunov_exponents_H_plus_cover_raw(

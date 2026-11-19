@@ -209,9 +209,10 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
         return NULL;
     }
 
-    /* workspace queries (lwork = -1) on all the vectors, the largest block:  */
-    /* a smaller block of the isotypic path needs at most the same workspace, */
-    /* and LAPACK needs at least m doubles for a block of m vectors; the      */
+    /* workspace queries (lwork = -1) on all the vectors, the largest block,  */
+    /* for the LAPACK path: a smaller block of the isotypic path needs at     */
+    /* most the same workspace, and LAPACK, as the Householder routines of    */
+    /* lin_alg.c, needs at least m doubles for a block of m vectors; the      */
     /* sizes fit in an int, checked by the caller                             */
     m = (int) nb_vectors;
     n = (int) (gp->n * degree);

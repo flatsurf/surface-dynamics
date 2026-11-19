@@ -43,6 +43,15 @@ typedef void (*lyapunov_dgelqf_t)(int *m, int *n, double *a, int *lda, double *t
 typedef void (*lyapunov_dorglq_t)(int *m, int *n, int *k, double *a, int *lda, double *tau, double *work, int *lwork, int *info);
 typedef struct { lyapunov_dgelqf_t dgelqf; lyapunov_dorglq_t dorglq; } lyapunov_lapack;
 
+/* The largest block of vectors orthogonalized by the Householder LQ       */
+/* factorization written in lin_alg.c rather than by LAPACK: on a few      */
+/* vectors of a few dozen entries, the arithmetic is small next to the     */
+/* fixed cost of each call of LAPACK, mostly in its Level-2 BLAS calls     */
+/* on tiny sizes, one per reflector, and their dispatch. On more vectors   */
+/* the arithmetic dominates and the optimized BLAS of LAPACK wins; the     */
+/* crossover depends little on the number of entries per vector.           */
+#define LYAPUNOV_LQ_HOUSEHOLDER_MAX 22
+
 /* vectors convention                                            */
 /* 0 <= i < nb_vectors                                           */
 /* 0 <= j < nb_intervals                                         */
@@ -108,7 +117,9 @@ typedef struct{
   size_t *perm_buffer, *perm_one, *perm_two;
   /* the LQ factorization of the orthogonalization: the LAPACK routines, the */
   /* nb_vectors scalar factors of the Householder reflectors, and the work    */
-  /* buffer of lwork doubles, sized by workspace queries for all the vectors  */
+  /* buffer of lwork >= nb_vectors doubles, sized by workspace queries of     */
+  /* LAPACK for all the vectors (the routines of lin_alg.c need m doubles for */
+  /* a block of m vectors)                                                    */
   lyapunov_lapack lapack;
   double *tau;
   double *work;
@@ -195,6 +206,13 @@ void rauzy_induction_H_plus_quad_cover(quad_cover *qcc);
 
 int set_random_vectors(quad_cover * qcc);
 void print_vectors(quad_cover * qcc);
+
+/* the Householder LQ factorization of an m x n block, 1 <= m <= n, entry */
+/* (i, c) at a[i + lda * c], lda >= m, work of at least m doubles: the     */
+/* factorization of dgelq2 (|L_jj| = |a[j + lda * j]| on return), then the */
+/* m orthonormal rows of Q in place, as dorgl2                             */
+void householder_lq_factor(int m, int n, double *a, int lda, double *tau, double *work);
+void householder_lq_form_q(int m, int n, double *a, int lda, const double *tau, double *work);
 
 int orthogonalize_LQ(quad_cover * qcc, double * theta);
 int orthogonalize_iso(quad_cover * qcc, double * theta, size_t nb_char, size_t* dimension);

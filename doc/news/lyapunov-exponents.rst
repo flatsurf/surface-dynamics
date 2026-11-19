@@ -63,9 +63,10 @@
   ``orthogonalization_time=0`` gives the former results up to rounding.
 
 * The Lyapunov exponents computations of interval exchanges and of their
-  covers orthogonalize the vectors by a Householder LQ factorization of
-  LAPACK, through SciPy, instead of a classical Gram-Schmidt process, which
-  keeps them orthogonal over longer intervals of Teichmüller time. Their
+  covers orthogonalize the vectors by a Householder LQ factorization,
+  written in C for small blocks of vectors and of LAPACK through SciPy for
+  large ones, instead of a classical Gram-Schmidt process, which keeps them
+  orthogonal over longer intervals of Teichmüller time. Their
   results change at the level of rounding. SciPy becomes a build
   dependency.
 
