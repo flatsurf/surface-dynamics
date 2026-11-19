@@ -37,11 +37,33 @@
 
 /* The LAPACK routines of the LQ factorization, with the Fortran calling   */
 /* convention (every argument by pointer). The caller fills them, from     */
-/* SciPy's cython_lapack or from a LAPACK library: this code does not      */
-/* depend on where they come from.                                         */
+/* SciPy's cython_lapack or, when LYAPUNOV_SYSTEM_LAPACK is defined, from  */
+/* the LAPACK library linked: this code does not depend on where they come */
+/* from.                                                                   */
 typedef void (*lyapunov_dgelqf_t)(int *m, int *n, double *a, int *lda, double *tau, double *work, int *lwork, int *info);
 typedef void (*lyapunov_dorglq_t)(int *m, int *n, int *k, double *a, int *lda, double *tau, double *work, int *lwork, int *info);
 typedef struct { lyapunov_dgelqf_t dgelqf; lyapunov_dorglq_t dorglq; } lyapunov_lapack;
+
+/* Fill lapack from the LAPACK library linked and return 1, or return 0    */
+/* and leave it untouched when the library was not asked for at build time */
+/* (the caller then takes the routines of SciPy).                          */
+#ifdef LYAPUNOV_SYSTEM_LAPACK
+extern void dgelqf_(int *m, int *n, double *a, int *lda, double *tau, double *work, int *lwork, int *info);
+extern void dorglq_(int *m, int *n, int *k, double *a, int *lda, double *tau, double *work, int *lwork, int *info);
+
+static inline int lyapunov_lapack_system(lyapunov_lapack *lapack)
+{
+  lapack->dgelqf = dgelqf_;
+  lapack->dorglq = dorglq_;
+  return 1;
+}
+#else
+static inline int lyapunov_lapack_system(lyapunov_lapack *lapack)
+{
+  (void) lapack;
+  return 0;
+}
+#endif
 
 /* The largest block of vectors orthogonalized by the Householder LQ       */
 /* factorization written in lin_alg.c rather than by LAPACK: on a few      */

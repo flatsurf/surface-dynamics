@@ -63,6 +63,11 @@
   ``'lapack'`` (that of LAPACK) or ``'auto'`` (``'householder'`` for small
   blocks of vectors, ``'lapack'`` for large ones).
 
+* Added the build variable ``SURFACE_DYNAMICS_LAPACK`` that links the Lyapunov
+  exponents extension to a LAPACK library of the system (``system``, or the
+  name of a pkg-config package) instead of the routines of SciPy, the
+  default.
+
 **Changed:**
 
 * With several vectors, the Lyapunov exponents computations of interval

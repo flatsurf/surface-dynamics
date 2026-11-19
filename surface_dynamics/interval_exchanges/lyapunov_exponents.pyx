@@ -46,6 +46,8 @@ cdef extern from "lyapunov_exponents.h":
         lyapunov_dgelqf_t dgelqf
         lyapunov_dorglq_t dorglq
 
+    int lyapunov_lapack_system(lyapunov_lapack *lapack)
+
     # the methods of the orthogonalization
     ctypedef enum lyapunov_orthogonalization:
         LYAPUNOV_ORTHOGONALIZATION_AUTO
@@ -90,6 +92,38 @@ cdef extern from "lyapunov_exponents.h":
     int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps)
     int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double *proj)
     int top_lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps)
+
+
+cdef void _fill_lapack(lyapunov_lapack *lapack):
+    r"""
+    Fill ``lapack`` with the routines of the LAPACK library linked when the
+    extension was built for it, and with those of SciPy otherwise.
+    """
+    if not lyapunov_lapack_system(lapack):
+        lapack.dgelqf = <lyapunov_dgelqf_t> dgelqf
+        lapack.dorglq = <lyapunov_dorglq_t> dorglq
+
+
+def _lapack_provider():
+    r"""
+    Return where the LAPACK routines of the orthogonalization come from.
+
+    OUTPUT: ``'scipy'`` (the default build) or ``'system'`` (a build with the
+    environment variable ``SURFACE_DYNAMICS_LAPACK`` set to ``system`` or to
+    the name of a pkg-config package)
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _lapack_provider
+        sage: _lapack_provider() in ('scipy', 'system')
+        True
+    """
+    cdef lyapunov_lapack probe
+    probe.dgelqf = NULL
+    probe.dorglq = NULL
+    if lyapunov_lapack_system(&probe):
+        return 'system'
+    return 'scipy'
 
 
 cdef int check_code(int code) except -1:
@@ -588,8 +622,7 @@ def _lq_factorization(rows, algorithm='householder', lda=None):
             gram_schmidt_rows(mm, nn, a, ldaa, work, scal, scal_new)
             diagonal = [sqrt(work[i]) for i in range(mm)]
         else:
-            lapack.dgelqf = <lyapunov_dgelqf_t> dgelqf
-            lapack.dorglq = <lyapunov_dorglq_t> dorglq
+            _fill_lapack(&lapack)
             lwork = -1
             lapack.dgelqf(&mm, &nn, a, &ldaa, tau, optimum, &lwork, &info)
             if info != 0:
@@ -772,8 +805,7 @@ def _lyapunov_exponents_H_plus_cover_raw(
     cdef Py_ssize_t nb_capped = 0
     cdef np.ndarray[np.float64_t, ndim=1] flat_projections
     cdef lyapunov_lapack lapack
-    lapack.dgelqf = <lyapunov_dgelqf_t> dgelqf
-    lapack.dorglq = <lyapunov_dorglq_t> dorglq
+    _fill_lapack(&lapack)
 
     if not isinstance(gp, (tuple, list)) or not isinstance(twin, (tuple, list)):
         raise ValueError("gp and twin should be lists")
@@ -1026,7 +1058,13 @@ def lyapunov_exponents_H_plus_cover(
       against `O(k)` for a step of Rauzy induction, and the Teichmüller time
       of a step decreases as the number of intervals grows; at every step the
       orthogonalization dominates the run as soon as `d` and `k` are large,
-      and an interval of order 1 removes most of its cost.
+      and an interval of order 1 removes most of its cost. A longer interval
+      than the default pays off on large strata only: at the default
+      interval the orthogonalizations still weigh only when `d` and `k` are
+      large, since the Teichmüller time of a step falls as the number of
+      intervals grows and so more steps separate two orthogonalizations. On
+      a small stratum the steps dominate already, and a longer interval only
+      brings the loss of accuracy closer (see *Accuracy*).
 
       Accuracy: over an interval `dT` the vectors separate by a factor
       `\exp(\mathrm{gap}\, dT)`, where `\mathrm{gap}` is the difference

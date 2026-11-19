@@ -2,7 +2,9 @@
 Setup script for the surface-dynamics package.
 
 This script defines the compilation of the .pyx files into extension modules
-which cannot be configured in pyproject.toml yet.
+which cannot be configured in pyproject.toml yet. The environment variable
+SURFACE_DYNAMICS_LAPACK (``system`` or a pkg-config name) links the Lyapunov
+exponents extension to a LAPACK library instead of SciPy's routines.
 """
 # ****************************************************************************
 #       Copyright (C) 2024 Julian Rüth
@@ -13,6 +15,9 @@ which cannot be configured in pyproject.toml yet.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+import os
+import subprocess
+
 import numpy
 from Cython.Build import cythonize
 from setuptools import setup, Extension
@@ -21,6 +26,37 @@ from setuptools import setup, Extension
 # See https://trac.sagemath.org/ticket/31632
 import Cython.Compiler.Options
 Cython.Compiler.Options.embed_pos_in_docstring = True
+
+
+def lapack_options():
+    r"""
+    Return the keyword arguments of the Lyapunov exponents extension that
+    select its LAPACK routines.
+
+    By default the extension takes dgelqf and dorglq from SciPy, so that it
+    links to no LAPACK library and a wheel needs none. With
+    SURFACE_DYNAMICS_LAPACK set to ``system`` the C code calls the routines
+    of ``-llapack`` instead, and with any other value those of the library
+    that pkg-config reports for that package name.
+    """
+    value = os.environ.get('SURFACE_DYNAMICS_LAPACK', '').strip()
+    if value in ('', 'scipy'):
+        return {}
+    options = {'define_macros': [('LYAPUNOV_SYSTEM_LAPACK', '1')]}
+    if value == 'system':
+        options['libraries'] = ['lapack']
+        return options
+
+    def pkg_config(flag):
+        try:
+            return subprocess.check_output(['pkg-config', flag, value], stderr=subprocess.STDOUT, text=True).split()
+        except (OSError, subprocess.CalledProcessError) as e:
+            raise SystemExit("SURFACE_DYNAMICS_LAPACK={}: `pkg-config {} {}` failed, is the package {} installed and in PKG_CONFIG_PATH? ({})".format(value, flag, value, value, e))
+
+    options['extra_compile_args'] = pkg_config('--cflags')
+    options['extra_link_args'] = pkg_config('--libs')
+    return options
+
 
 # NOTE: When adding files here, make sure to duplicate the list in the inputs
 # of the build task in pyproject.toml.
@@ -44,6 +80,7 @@ extensions = [
             "surface_dynamics/interval_exchanges/permutation.c",
         ],
         include_dirs=[numpy.get_include()],
+        **lapack_options()
     ),
     Extension(
         "surface_dynamics.interval_exchanges.integer_iet",
