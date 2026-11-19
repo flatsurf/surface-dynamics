@@ -17,7 +17,9 @@ from builtins import range
 from libc.stdlib cimport malloc, free
 from libc.string cimport memcpy
 from libc.stdint cimport uint64_t
+from libc.limits cimport INT_MAX
 from cysignals.signals cimport sig_on, sig_off
+from scipy.linalg.cython_lapack cimport dgelqf, dorglq
 import warnings
 from math import isnan, isinf
 from operator import index
@@ -35,6 +37,13 @@ cdef extern from "lyapunov_exponents.h":
     ctypedef struct generalized_permutation:
         pass
 
+    # the LAPACK routines of the orthogonalization
+    ctypedef void (*lyapunov_dgelqf_t)(int *m, int *n, double *a, int *lda, double *tau, double *work, int *lwork, int *info)
+    ctypedef void (*lyapunov_dorglq_t)(int *m, int *n, int *k, double *a, int *lda, double *tau, double *work, int *lwork, int *info)
+    ctypedef struct lyapunov_lapack:
+        lyapunov_dgelqf_t dgelqf
+        lyapunov_dorglq_t dorglq
+
     # return codes
     enum:
         LYAPUNOV_SUCCESS
@@ -42,10 +51,11 @@ cdef extern from "lyapunov_exponents.h":
         LYAPUNOV_ERROR_ARGUMENT
         LYAPUNOV_ERROR_RENORMALIZATION
         LYAPUNOV_ERROR_ORTHOGONALITY
+        LYAPUNOV_ERROR_LAPACK
 
     # initialisation/allocation/free
     generalized_permutation * new_generalized_permutation(int *perm, int *twin, int k, int n)
-    quad_cover * new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree, size_t nb_vectors)
+    quad_cover * new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree, size_t nb_vectors, const lyapunov_lapack *lapack)
     void seed_quad_cover(quad_cover * qcc, uint64_t seed, uint64_t experiment)
     int renormalize_length_quad_cover(quad_cover *qcc)
 
@@ -63,7 +73,7 @@ cdef extern from "lyapunov_exponents.h":
     # algorithms
     # void rauzy_induction_H_plus_quad_cover(quad_cover *qcc)
 
-    # int orthogonalize_GS(quad_cover * qcc, double * theta)
+    # int orthogonalize_LQ(quad_cover * qcc, double * theta)
 
     int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps)
     int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double *proj)
@@ -85,6 +95,8 @@ cdef int check_code(int code) except -1:
         raise RuntimeError("the lengths of the top and of the bottom intervals cannot be renormalized")
     if code == LYAPUNOV_ERROR_ORTHOGONALITY:
         raise RuntimeError("the vectors failed the orthonormality check of the isotypic components")
+    if code == LYAPUNOV_ERROR_LAPACK:
+        raise RuntimeError("a LAPACK routine failed in the orthogonalization of the vectors")
     raise RuntimeError("unknown error code {} in the computation of Lyapunov exponents".format(code))
 
 
@@ -570,6 +582,9 @@ def _lyapunov_exponents_H_plus_cover_raw(
     cdef Py_ssize_t nb_failed = 0
     cdef Py_ssize_t nb_capped = 0
     cdef np.ndarray[np.float64_t, ndim=1] flat_projections
+    cdef lyapunov_lapack lapack
+    lapack.dgelqf = <lyapunov_dgelqf_t> dgelqf
+    lapack.dorglq = <lyapunov_dorglq_t> dorglq
 
     if not isinstance(gp, (tuple, list)) or not isinstance(twin, (tuple, list)):
         raise ValueError("gp and twin should be lists")
@@ -599,6 +614,9 @@ def _lyapunov_exponents_H_plus_cover_raw(
         if not all(len(l) == <int> degree and set(l) == sd for l in sigma):
             raise ValueError("sigma should be a list of lists of length d that are permutations of {0, 1, ..., d}")
     size = n * degree
+    if size > <size_t> INT_MAX:
+        # LAPACK takes its sizes as int
+        raise ValueError("the dimension n * degree = {} exceeds the largest int {}".format(size, INT_MAX))
 
     try:
         dims = [index(d) for d in dimensions]
@@ -703,7 +721,7 @@ def _lyapunov_exponents_H_plus_cover_raw(
             # each experiment starts from a fresh structure, so that it
             # depends on its stream only
             memcpy(s_data, s_init, degree * n * sizeof(size_t))
-            qcc = <quad_cover *> new_quad_cover(gp_c, s, degree, nb_vectors)
+            qcc = <quad_cover *> new_quad_cover(gp_c, s, degree, nb_vectors, &lapack)
             if qcc == NULL:
                 raise MemoryError("allocation failure in the computation of Lyapunov exponents")
             seed_quad_cover(qcc, seed_c, first_c + e)
@@ -815,13 +833,14 @@ def lyapunov_exponents_H_plus_cover(
       Accuracy: over an interval `dT` the vectors separate by a factor
       `\exp(\mathrm{gap}\, dT)`, where `\mathrm{gap}` is the difference
       between the first and the last exponent computed, at most 2 since the
-      exponents are normalized. The classical Gram-Schmidt process loses
-      orthogonality as `\epsilon \exp(2\, \mathrm{gap}\, dT)`, `\epsilon`
-      the unit roundoff of a ``double`` (about `1.1 \cdot 10^{-16}`): the
-      loss stays far below the statistical error while `\mathrm{gap}\, dT`
-      is a few units, and the results break down as `\mathrm{gap}\, dT`
-      approaches `\log(1/\epsilon)/2`, about 18. The default keeps
-      `\mathrm{gap}\, dT` at most 2.
+      exponents are normalized. The vectors are orthogonalized by a
+      Householder LQ factorization, which loses orthogonality as
+      `\epsilon \exp(\mathrm{gap}\, dT)`, `\epsilon` the unit roundoff of a
+      ``double`` (about `1.1 \cdot 10^{-16}`): the loss stays far below the
+      statistical error while `\mathrm{gap}\, dT` is a few units, and the
+      results break down as `\mathrm{gap}\, dT` approaches
+      `\log(1/\epsilon)`, about 36. The default keeps `\mathrm{gap}\, dT` at
+      most 2.
 
     OUTPUT: a list of ``sum(dimensions) + 1`` lists, each with one value per
     experiment kept: the speed of the geodesic (its Teichmüller time per

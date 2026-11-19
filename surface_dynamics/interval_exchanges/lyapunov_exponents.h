@@ -22,9 +22,9 @@
 #define LYAPUNOV_SUCCESS              0
 /* an allocation failed */
 #define LYAPUNOV_ERROR_ALLOCATION     1
-/* invalid argument: more vectors than the dimension degree x nb_labels, */
-/* fewer than two vectors in a Gram-Schmidt orthogonalization, or        */
-/* dimensions of the isotypic components not summing to nb_vectors       */
+/* invalid argument: no vector or more vectors than the dimension degree x */
+/* nb_labels in an orthogonalization, or dimensions of the isotypic        */
+/* components not summing to nb_vectors                                    */
 #define LYAPUNOV_ERROR_ARGUMENT       2
 /* renormalize_length_quad_cover needs a negative factor to equalize */
 /* the total lengths of the top and of the bottom                    */
@@ -32,6 +32,16 @@
 /* check_orthogonality_iso found a vector that is not normalized or */
 /* two vectors that are not orthogonal                              */
 #define LYAPUNOV_ERROR_ORTHOGONALITY  5
+/* a LAPACK routine of the orthogonalization returned info != 0 */
+#define LYAPUNOV_ERROR_LAPACK         6
+
+/* The LAPACK routines of the LQ factorization, with the Fortran calling   */
+/* convention (every argument by pointer). The caller fills them, from     */
+/* SciPy's cython_lapack or from a LAPACK library: this code does not      */
+/* depend on where they come from.                                         */
+typedef void (*lyapunov_dgelqf_t)(int *m, int *n, double *a, int *lda, double *tau, double *work, int *lwork, int *info);
+typedef void (*lyapunov_dorglq_t)(int *m, int *n, int *k, double *a, int *lda, double *tau, double *work, int *lwork, int *info);
+typedef struct { lyapunov_dgelqf_t dgelqf; lyapunov_dorglq_t dorglq; } lyapunov_lapack;
 
 /* vectors convention                                            */
 /* 0 <= i < nb_vectors                                           */
@@ -96,10 +106,13 @@ typedef struct{
   double * buffer;         /* a buffer of size degree x nb_vectors          */
   double * v_buffer;         /* a buffer of size degree x nb_labels         */
   size_t *perm_buffer, *perm_one, *perm_two;
-  /* two buffers of size nb_vectors used by the Gram-Schmidt orthogonalization:  */
-  /* the scalar products of the current vector with the previous ones, and those */
-  /* of the next vector, swapped from one vector to the next                     */
-  double *scal, *scal_new;
+  /* the LQ factorization of the orthogonalization: the LAPACK routines, the */
+  /* nb_vectors scalar factors of the Householder reflectors, and the work    */
+  /* buffer of lwork doubles, sized by workspace queries for all the vectors  */
+  lyapunov_lapack lapack;
+  double *tau;
+  double *work;
+  int lwork;
   /* the random stream of the experiment, drawn by the random lengths and vectors */
   lyapunov_rng rng;
 } quad_cover;
@@ -123,7 +136,9 @@ void perm_product(size_t *sigma, size_t *tau, size_t *perm_buffer, size_t degree
 void permutation(int n, size_t *perm_buffer, size_t degree);
 void inverse_permutation(size_t *sigma, size_t *perm_buffer, size_t degree);
 
-quad_cover * new_quad_cover(generalized_permutation * gp, size_t **sigma, size_t degree, size_t nb_vectors);
+/* the LAPACK routines are copied from lapack; NULL on an allocation failure */
+/* or a failed workspace query                                               */
+quad_cover * new_quad_cover(generalized_permutation * gp, size_t **sigma, size_t degree, size_t nb_vectors, const lyapunov_lapack *lapack);
 void free_quad_cover(quad_cover ** qcc);
 /* start the random stream of the given experiment of a seed */
 void seed_quad_cover(quad_cover * qcc, uint64_t seed, uint64_t experiment);
@@ -146,7 +161,7 @@ int randomize_length_quad_cover(quad_cover * qcc);
 /* theta (end of the run) and theta_half (end of the half run) receive the   */
 /* nb_vectors + 1 raw sums: T, the sum of the -log of the renormalizations   */
 /* of the lengths, then the sums of the logarithms of the growth of the      */
-/* vectors (squared norms in the Gram-Schmidt orthogonalization, the L1      */
+/* vectors (squared norms in the LQ orthogonalization, the L1                */
 /* norm for the single vector of top_lyapunov_exponents_H_plus). steps[0]    */
 /* and steps[1] receive the numbers of steps of the half run and of the run. */
 /* theta_half and steps[0] equal theta and steps[1] of the call with the     */
@@ -181,7 +196,7 @@ void rauzy_induction_H_plus_quad_cover(quad_cover *qcc);
 int set_random_vectors(quad_cover * qcc);
 void print_vectors(quad_cover * qcc);
 
-int orthogonalize_GS(quad_cover * qcc, double * theta);
+int orthogonalize_LQ(quad_cover * qcc, double * theta);
 int orthogonalize_iso(quad_cover * qcc, double * theta, size_t nb_char, size_t* dimension);
 void check_orthogonality(quad_cover * qcc);
 int check_orthogonality_iso(quad_cover *qcc, size_t nb_char, size_t* dimensions);

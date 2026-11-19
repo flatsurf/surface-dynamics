@@ -1,13 +1,21 @@
-/* Some highly non optimized linear algebra routines */
-/* 1) random orthogonal vectors                      */
-/* 2) orthogonalization                              */
+/* Linear algebra on the vectors of a quad_cover                            */
+/* 1) random orthonormal vectors                                            */
+/* 2) orthogonalization by a Householder LQ factorization of LAPACK         */
+/*                                                                          */
+/* Vector i on sheet k of a slice of degree x nb_vectors doubles sits at    */
+/* i + nb_vectors * k, and the labels and the buffer are the nb_labels + 1  */
+/* slices of v_storage. Once the buffer is the last slice, the first        */
+/* nb_labels slices hold the matrix A^T (one row per vector, one column per */
+/* sheet of a label, nb_labels * degree columns) in column-major order with */
+/* leading dimension nb_vectors. dgelqf factors it as A^T = L Q, |L_ii| the */
+/* |R_ii| of the QR factorization of A, and dorglq overwrites it in place   */
+/* with the orthonormal rows of Q, the new vectors. The order of the labels */
+/* inside v_storage permutes the columns, which changes neither L nor the   */
+/* span of the rows. A Householder factorization is backward stable: the    */
+/* loss of orthogonality grows as eps exp(gap dT) over an interval dT, and  */
+/* not as eps exp(2 gap dT) as in the classical Gram-Schmidt process.       */
 
 #include "lyapunov_exponents.h"
-
-/* 0 <= i < nb_vectors   */
-/* 0 <= j < degree       */
-/* 0 <= k < nb_intervals */
-/*  index at pos (i,j,k) = v[k + nb_intervals * (j + degree * i)] */
 
 void
 print_vectors(quad_cover * qcc)
@@ -29,7 +37,7 @@ print_vectors(quad_cover * qcc)
 
 int
 set_random_vectors(quad_cover * qcc)
-/* set random orthogonal frame                                           */
+/* set random orthonormal frame                                          */
 /* a single vector is normalized to L1 norm 1, as in the renormalization */
 /* of top_lyapunov_exponents_H_plus                                      */
 {
@@ -57,314 +65,101 @@ set_random_vectors(quad_cover * qcc)
                 (qcc->labels)[i].v[j] /= norm;
         return LYAPUNOV_SUCCESS;
     }
-    return orthogonalize_GS(qcc, NULL);
+    return orthogonalize_LQ(qcc, NULL);
+}
+
+static void
+buffer_to_last_slice(quad_cover * qcc)
+/* make the buffer the last slice of v_storage, so that the slices of the  */
+/* labels are the first nb_labels ones: the label occupying the last slice */
+/* gets its data copied into the buffer, then the two pointers are swapped */
+/* (an interruption between the two assignments leaves two equal pointers, */
+/* which free_quad_cover tolerates since it frees v_storage only)          */
+{
+    size_t j, slice = qcc->degree * qcc->nb_vectors;
+    double *last = qcc->v_storage + qcc->nb_labels * slice;
+
+    if (qcc->buffer == last)
+        return;
+    for (j = 0; j < qcc->nb_labels; ++j)
+        if ((qcc->labels)[j].v == last)
+            break;
+    /* unreachable while the slices of the labels and the buffer are distinct */
+    if (j == qcc->nb_labels)
+        return;
+    memcpy(qcc->buffer, last, slice * sizeof(double));
+    (qcc->labels)[j].v = qcc->buffer;
+    qcc->buffer = last;
+}
+
+static int
+orthonormalize_block(quad_cover * qcc, size_t first, size_t m, double *theta)
+/* replace the m consecutive vectors first, ..., first + m - 1 by the       */
+/* orthonormal rows of the LQ factorization of their matrix; if theta is   */
+/* not NULL, theta[first + j + 1] += 2 log |L_jj| for 0 <= j < m, the log  */
+/* of the squared norm of vector j once projected on the orthogonal of the */
+/* previous ones; the buffer must be the last slice of v_storage           */
+{
+    int mm, nn, lda, info = 0;
+    size_t j;
+    double *a = qcc->v_storage + first;
+
+    if (m < 1 || m > qcc->nb_labels * qcc->degree)
+        return LYAPUNOV_ERROR_ARGUMENT;
+
+    mm = (int) m;
+    nn = (int) (qcc->nb_labels * qcc->degree);
+    lda = (int) qcc->nb_vectors;
+
+    qcc->lapack.dgelqf(&mm, &nn, a, &lda, qcc->tau, qcc->work, &qcc->lwork, &info);
+    if (info != 0)
+        return LYAPUNOV_ERROR_LAPACK;
+    if (theta != NULL)
+        for (j = 0; j < m; ++j)
+            theta[first + j + 1] += 2 * log(fabs(a[j + qcc->nb_vectors * j]));
+    qcc->lapack.dorglq(&mm, &nn, &mm, a, &lda, qcc->tau, qcc->work, &qcc->lwork, &info);
+    if (info != 0)
+        return LYAPUNOV_ERROR_LAPACK;
+
+    return LYAPUNOV_SUCCESS;
 }
 
 int
-orthogonalize_GS(quad_cover * qcc, double *theta)
-/* orthogonalization using Gram-Schmidt process                                                */
-/* it theta is not NULL it is updated by 2*log of the diagonal from position 1 to nb_vectors   */
-/* warning: it is 2*log(entry) and not log(entry)                                              */
-/* element at position (i,j,k): (qcc->labels)[j].v[i + nb_vectors*k];                          */
-/* the buffers qcc->scal and qcc->scal_new are read through local pointers, swapped locally:   */
-/* the fields of qcc are never written, so that a call interrupted by a jump leaves qcc valid  */
+orthogonalize_LQ(quad_cover * qcc, double *theta)
+/* orthonormalize the nb_vectors vectors by an LQ factorization            */
+/* if theta is not NULL, theta[j + 1] is updated by 2 log |L_jj| for       */
+/* 0 <= j < nb_vectors, the log of the squared norm of vector j once       */
+/* projected on the orthogonal of the previous ones                        */
+/* element at position (i,j,k): (qcc->labels)[j].v[i + nb_vectors*k]       */
 {
-    size_t i, ii, j, k;
-
-    double norm, sqnorm, c;
-    double *tmp = NULL;
-    double *vv;
-    double *scal = qcc->scal;
-    double *scal_new = qcc->scal_new;
-
-    if (qcc->nb_vectors < 2)
-        return LYAPUNOV_ERROR_ARGUMENT;
-    if (qcc->nb_vectors > qcc->degree * qcc->nb_labels)
-        return LYAPUNOV_ERROR_ARGUMENT;
-
-    /* put v in the holonomy free subspace */
-    /* compute <v_0,v_1> in scal_new[0] */
-    /* compute <v_0,v_0> in sqnorm */
-    scal_new[0] = 0.;
-    sqnorm = 0.;
-    for (j = 0; j < qcc->nb_labels; ++j)
-    {
-        vv = (qcc->labels)[j].v;
-        for (k = 0; k < qcc->degree; ++k)
-        {
-            scal_new[0] +=
-                vv[0 + qcc->nb_vectors * k] * vv[1 + qcc->nb_vectors * k];
-            sqnorm +=
-                vv[0 + qcc->nb_vectors * k] * vv[0 + qcc->nb_vectors * k];
-        }
-    }
-
-
-    /* vector by vector orhtonormalisation */
-    for (i = 1; i < qcc->nb_vectors - 1; ++i)
-    {
-        /* sqnorm contains <v_(i-1),v_(i-1)> */
-        /* v_0, v_1, ..., v_(i-2) are normalized */
-        /* v_0, v_1, ..., v_(i-1) are orthogonal */
-        /* scal_new contains the i scalar products <v_0,v_i>, <v_1,v_i>, ..., <v_(i-1),v_i> */
-        tmp = scal;
-        scal = scal_new;
-        scal_new = tmp;
-        for (ii = 0; ii <= i; ++ii)
-            scal_new[ii] = 0.;
-
-        c = scal[i - 1] / sqnorm;
-        if (theta != NULL)
-            theta[i] += log(sqnorm);
-        norm = sqrt(sqnorm);
-        sqnorm = 0.;
-
-        /* c = <v_i,v_(i-1)> / <v_(i-1,v_(i-1)> */
-        for (j = 0; j < qcc->nb_labels; ++j)
-        {
-            vv = (qcc->labels)[j].v;
-            for (k = 0; k < qcc->degree; ++k)
-            {
-                /* subtract the part of the span of v_0, v_1, ..., v_(i-2) */
-                for (ii = 0; ii < i - 1; ++ii)
-                    vv[i + qcc->nb_vectors * k] -=
-                        scal[ii] * vv[ii + qcc->nb_vectors * k];
-
-                /* subtract the part of the span of v_(i-1) */
-                vv[i + qcc->nb_vectors * k] -=
-                    c * vv[ii + qcc->nb_vectors * k];
-
-                /* normalize v_(i-1) */
-                vv[(i - 1) + qcc->nb_vectors * k] /= norm;
-
-                /* compute scalar products and norms for next loop */
-                /* sqnorm = <v_i, v_i> */
-                /* scal_new[ii] = <v_(i+1), v_ii> */
-                sqnorm +=
-                    vv[i + qcc->nb_vectors * k] * vv[i + qcc->nb_vectors * k];
-                for (ii = 0; ii <= i; ++ii)
-                    scal_new[ii] +=
-                        vv[ii + qcc->nb_vectors * k] * vv[i + 1 +
-                                                          qcc->nb_vectors * k];
-            }
-        }
-    }
-
-    /* here i = NB_VECTORS-1 */
-    /* renormalize v_(i-1)   */
-    /* put v_i in the orthogonal of the span of v_0, v_1, ..., v_(i-1) */
-    c = scal_new[i - 1] / sqnorm;
-    if (theta != NULL)
-        theta[i] += log(sqnorm);
-    norm = sqrt(sqnorm);
-    sqnorm = .0;
-
-    for (j = 0; j < qcc->nb_labels; ++j)
-    {
-        vv = (qcc->labels)[j].v;
-        for (k = 0; k < qcc->degree; ++k)
-        {
-            for (ii = 0; ii < i - 1; ++ii)
-                vv[i + qcc->nb_vectors * k] -=
-                    scal_new[ii] * vv[ii + qcc->nb_vectors * k];
-
-            vv[i + qcc->nb_vectors * k] -= c * vv[i - 1 + qcc->nb_vectors * k];
-
-            vv[i - 1 + qcc->nb_vectors * k] /= norm;
-
-            sqnorm +=
-                vv[i + qcc->nb_vectors * k] * vv[i + qcc->nb_vectors * k];
-        }
-    }
-
-    /* we renormalize v_i */
-    if (theta != NULL)
-        theta[i + 1] += log(sqnorm);
-    norm = sqrt(sqnorm);
-    for (j = 0; j < qcc->nb_labels; ++j)
-    {
-        vv = (qcc->labels)[j].v;
-        for (k = 0; k < qcc->degree; ++k)
-            vv[i + qcc->nb_vectors * k] /= norm;
-    }
-
-    return LYAPUNOV_SUCCESS;
+    buffer_to_last_slice(qcc);
+    return orthonormalize_block(qcc, 0, qcc->nb_vectors, theta);
 }
 
 
 int
 orthogonalize_iso(quad_cover * qcc, double *theta, size_t nb_char,
                   size_t * dimensions)
-/* orthogonalization using Gram-Schmidt process                                                */
-/* it theta is not NULL it is updated by 2*log of the diagonal from position 1 to nb_vectors   */
-/* warning: it is 2*log(entry) and not log(entry)                                              */
-/* element at position (i,j,k): (qcc->labels)[j].v[i + nb_vectors*k];                          */
-/* the buffers qcc->scal and qcc->scal_new are used as in orthogonalize_GS                     */
+/* orthonormalize, by an LQ factorization, the dimensions[c] consecutive   */
+/* vectors of each character c, without orthogonalizing the vectors of     */
+/* different characters against each other (they lie in orthogonal         */
+/* isotypic subspaces); a character of dimension 0 is skipped              */
+/* if theta is not NULL it is updated as in orthogonalize_LQ, at the       */
+/* positions of the vectors of each character                              */
 {
-    int sum_dimensions = 0;
-    size_t i, ii, i_char, j, k;
+    size_t i_char, sum_dimensions = 0;
+    int code;
 
-    double norm, sqnorm, c;
-    double *tmp = NULL;
-    double *vv;
-    double *scal = qcc->scal;
-    double *scal_new = qcc->scal_new;
-
+    buffer_to_last_slice(qcc);
     for (i_char = 0; i_char < nb_char; ++i_char)
     {
-
-        /* first deal with dim 1 */
-        if (dimensions[i_char] == 1)
+        if (dimensions[i_char] > 0)
         {
-            sqnorm = 0.;
-            for (j = 0; j < qcc->nb_labels; ++j)
-            {
-                vv = (qcc->labels)[j].v;
-                for (k = 0; k < qcc->degree; ++k)
-                    sqnorm +=
-                        vv[sum_dimensions +
-                           qcc->nb_vectors * k] * vv[sum_dimensions +
-                                                     qcc->nb_vectors * k];
-            }
-
-            /* we renormalize v */
-            if (theta != NULL)
-                theta[sum_dimensions + 1] += log(sqnorm);
-            norm = sqrt(sqnorm);
-            for (j = 0; j < qcc->nb_labels; ++j)
-            {
-                vv = (qcc->labels)[j].v;
-                for (k = 0; k < qcc->degree; ++k)
-                    vv[sum_dimensions + qcc->nb_vectors * k] /= norm;
-            }
-        }
-
-        if (dimensions[i_char] > 1)
-        {
-
-            if (qcc->nb_vectors > qcc->degree * qcc->nb_labels)
+            if (sum_dimensions + dimensions[i_char] > qcc->nb_vectors)
                 return LYAPUNOV_ERROR_ARGUMENT;
-
-            /* put v in the holonomy free subspace */
-            /* compute <v_0,v_1> in scal_new[0] */
-            /* compute <v_0,v_0> in sqnorm */
-            scal_new[0] = 0.;
-            sqnorm = 0.;
-            for (j = 0; j < qcc->nb_labels; ++j)
-            {
-                vv = (qcc->labels)[j].v;
-                for (k = 0; k < qcc->degree; ++k)
-                {
-                    scal_new[0] +=
-                        vv[sum_dimensions +
-                           qcc->nb_vectors * k] * vv[sum_dimensions + 1 +
-                                                     qcc->nb_vectors * k];
-                    sqnorm +=
-                        vv[sum_dimensions +
-                           qcc->nb_vectors * k] * vv[sum_dimensions +
-                                                     qcc->nb_vectors * k];
-                }
-            }
-
-
-            for (i = 1; i < dimensions[i_char] - 1; ++i)
-            {
-                /* vector by vector orhtonormalisation */
-                /* sqnorm contains <v_(i-1),v_(i-1)> */
-                /* v_0, v_1, ..., v_(i-2) are normalized */
-                /* v_0, v_1, ..., v_(i-1) are orthogonal */
-                /* scal_new contains the i scalar products <v_0,v_i>, <v_1,v_i>, ..., <v_(i-1),v_i> */
-                tmp = scal;
-                scal = scal_new;
-                scal_new = tmp;
-                for (ii = 0; ii <= i; ++ii)
-                    scal_new[ii] = 0.;
-
-                c = scal[i - 1] / sqnorm;
-                if (theta != NULL)
-                    theta[sum_dimensions + i] += log(sqnorm);
-                norm = sqrt(sqnorm);
-                sqnorm = 0.;
-
-                /* c = <v_i,v_(i-1)> / <v_(i-1,v_(i-1)> */
-                for (j = 0; j < qcc->nb_labels; ++j)
-                {
-                    vv = (qcc->labels)[j].v;
-                    for (k = 0; k < qcc->degree; ++k)
-                    {
-                        /* subtract the part of the span of v_0, v_1, ..., v_(i-2) */
-                        for (ii = 0; ii < i - 1; ++ii)
-                            vv[sum_dimensions + i + qcc->nb_vectors * k] -=
-                                scal[ii] * vv[sum_dimensions + ii +
-                                              qcc->nb_vectors * k];
-
-                        /* subtract the part of the span of v_(i-1) */
-                        vv[sum_dimensions + i + qcc->nb_vectors * k] -=
-                            c * vv[sum_dimensions + ii + qcc->nb_vectors * k];
-
-                        /* normalize v_(i-1) */
-                        vv[sum_dimensions + (i - 1) +
-                           qcc->nb_vectors * k] /= norm;
-
-                        /* compute scalar products and norms for next loop */
-                        /* sqnorm = <v_i, v_i> */
-                        /* scal_new[ii] = <v_(i+1), v_ii> */
-                        sqnorm +=
-                            vv[sum_dimensions + i +
-                               qcc->nb_vectors * k] * vv[sum_dimensions + i +
-                                                         qcc->nb_vectors * k];
-                        for (ii = 0; ii <= i; ++ii)
-                            scal_new[ii] +=
-                                vv[sum_dimensions + ii +
-                                   qcc->nb_vectors * k] * vv[sum_dimensions +
-                                                             i + 1 +
-                                                             qcc->nb_vectors *
-                                                             k];
-                    }
-                }
-            }
-
-            /* here i = NB_VECTORS-1 */
-            /* renormalize v_(i-1)   */
-            /* put v_i in the orthogonal of the span of v_0, v_1, ..., v_(i-1) */
-            c = scal_new[i - 1] / sqnorm;
-            if (theta != NULL)
-                theta[sum_dimensions + i] += log(sqnorm);
-            norm = sqrt(sqnorm);
-            sqnorm = .0;
-
-            for (j = 0; j < qcc->nb_labels; ++j)
-            {
-                vv = (qcc->labels)[j].v;
-                for (k = 0; k < qcc->degree; ++k)
-                {
-                    for (ii = 0; ii < i - 1; ++ii)
-                        vv[sum_dimensions + i + qcc->nb_vectors * k] -=
-                            scal_new[ii] * vv[sum_dimensions + ii +
-                                              qcc->nb_vectors * k];
-
-                    vv[sum_dimensions + i + qcc->nb_vectors * k] -=
-                        c * vv[sum_dimensions + i - 1 + qcc->nb_vectors * k];
-
-                    vv[sum_dimensions + i - 1 + qcc->nb_vectors * k] /= norm;
-
-                    sqnorm +=
-                        vv[sum_dimensions + i +
-                           qcc->nb_vectors * k] * vv[sum_dimensions + i +
-                                                     qcc->nb_vectors * k];
-                }
-            }
-
-            /* we renormalize v_i */
-            if (theta != NULL)
-                theta[sum_dimensions + i + 1] += log(sqnorm);
-            norm = sqrt(sqnorm);
-            for (j = 0; j < qcc->nb_labels; ++j)
-            {
-                vv = (qcc->labels)[j].v;
-                for (k = 0; k < qcc->degree; ++k)
-                    vv[sum_dimensions + i + qcc->nb_vectors * k] /= norm;
-            }
+            code = orthonormalize_block(qcc, sum_dimensions, dimensions[i_char], theta);
+            if (code != LYAPUNOV_SUCCESS)
+                return code;
         }
         sum_dimensions += dimensions[i_char];
     }

@@ -60,7 +60,14 @@
   exchanges and of their covers now orthogonalize the vectors once every unit
   of Teichmüller time instead of at every step, which makes them much faster
   on large strata and changes their results at the level of rounding.
-  ``orthogonalization_time=0`` gives the former results.
+  ``orthogonalization_time=0`` gives the former results up to rounding.
+
+* The Lyapunov exponents computations of interval exchanges and of their
+  covers orthogonalize the vectors by a Householder LQ factorization of
+  LAPACK, through SciPy, instead of a classical Gram-Schmidt process, which
+  keeps them orthogonal over longer intervals of Teichmüller time. Their
+  results change at the level of rounding. SciPy becomes a build
+  dependency.
 
 * The Lyapunov exponents computations draw from a generator of their own
   (xoshiro256++, seeded per experiment) instead of the ``random()`` of the

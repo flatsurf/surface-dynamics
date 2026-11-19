@@ -1,5 +1,7 @@
 /* computing Lyapunov exponents in H^+ */
 
+#include <limits.h>
+
 #include "lyapunov_exponents.h"
 
 
@@ -131,7 +133,7 @@ check_quad_cover(quad_cover * qcc)
 
 quad_cover *
 new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
-               size_t nb_vectors)
+               size_t nb_vectors, const lyapunov_lapack * lapack)
 /*   Create a quad_cover of given degree over a translation surface, with the given generalized_permutation for the interval exchange, */
 /*   moreover sigma is an array of permutations that gives the action of the fundamental group of the surface on the cover (we give the action */
 /*   for the canonical generating family of the group on the translation surface. */
@@ -140,6 +142,8 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
 
     int i;
     quad_cover *qcc;
+    int m, n, info, query;
+    double optimum[2];
 
     qcc = (quad_cover *) malloc(sizeof(quad_cover));
     if (qcc == NULL)
@@ -152,8 +156,10 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
     qcc->perm_one = NULL;
     qcc->perm_two = NULL;
     qcc->perm_buffer = NULL;
-    qcc->scal = NULL;
-    qcc->scal_new = NULL;
+    qcc->tau = NULL;
+    qcc->work = NULL;
+    qcc->lwork = 0;
+    qcc->lapack = *lapack;
 
     qcc->intervals = (interval *) malloc(2 * gp->n * sizeof(interval));
     if (qcc->intervals == NULL)
@@ -195,10 +201,42 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
         free_quad_cover(&qcc);
         return NULL;
     }
-    /* an orthogonalization of i <= nb_vectors vectors reads the entries below i */
-    qcc->scal = (double *) malloc(nb_vectors * sizeof(double));
-    qcc->scal_new = (double *) malloc(nb_vectors * sizeof(double));
-    if (qcc->scal == NULL || qcc->scal_new == NULL)
+    /* a block of m <= nb_vectors vectors uses the first m entries of tau */
+    qcc->tau = (double *) malloc(nb_vectors * sizeof(double));
+    if (qcc->tau == NULL)
+    {
+        free_quad_cover(&qcc);
+        return NULL;
+    }
+
+    /* workspace queries (lwork = -1) on all the vectors, the largest block:  */
+    /* a smaller block of the isotypic path needs at most the same workspace, */
+    /* and LAPACK needs at least m doubles for a block of m vectors; the      */
+    /* sizes fit in an int, checked by the caller                             */
+    m = (int) nb_vectors;
+    n = (int) (gp->n * degree);
+    query = -1;
+    info = 0;
+    qcc->lapack.dgelqf(&m, &n, qcc->v_storage, &m, qcc->tau, optimum, &query, &info);
+    if (info != 0)
+    {
+        free_quad_cover(&qcc);
+        return NULL;
+    }
+    qcc->lapack.dorglq(&m, &n, &m, qcc->v_storage, &m, qcc->tau, optimum + 1, &query, &info);
+    if (info != 0)
+    {
+        free_quad_cover(&qcc);
+        return NULL;
+    }
+    if (optimum[1] > optimum[0])
+        optimum[0] = optimum[1];
+    /* an optimum beyond INT_MAX falls back to the unblocked minimum */
+    if (optimum[0] < (double) m || optimum[0] > (double) INT_MAX)
+        optimum[0] = (double) m;
+    qcc->lwork = (int) optimum[0];
+    qcc->work = (double *) malloc(qcc->lwork * sizeof(double));
+    if (qcc->work == NULL)
     {
         free_quad_cover(&qcc);
         return NULL;
@@ -435,16 +473,16 @@ free_quad_cover(quad_cover ** qcc)
                 ((*qcc)->labels)[i].v = NULL;
         }
 
-        if ((*qcc)->scal != NULL)
+        if ((*qcc)->tau != NULL)
         {
-            free((*qcc)->scal);
-            (*qcc)->scal = NULL;
+            free((*qcc)->tau);
+            (*qcc)->tau = NULL;
         }
 
-        if ((*qcc)->scal_new != NULL)
+        if ((*qcc)->work != NULL)
         {
-            free((*qcc)->scal_new);
-            (*qcc)->scal_new = NULL;
+            free((*qcc)->work);
+            (*qcc)->work = NULL;
         }
 
         if ((*qcc)->labels != NULL)
@@ -915,7 +953,7 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
 /* value of theta[0] at their last orthogonalization; pending tells      */
 /* whether the vectors moved since then                                  */
 static int
-orthogonalize_GS_due(quad_cover * qcc, double *theta,
+orthogonalize_LQ_due(quad_cover * qcc, double *theta,
                      double orthogonalization_time, double *last_time,
                      int *pending)
 {
@@ -923,7 +961,7 @@ orthogonalize_GS_due(quad_cover * qcc, double *theta,
 
     if (theta[0] - *last_time < orthogonalization_time)
         return LYAPUNOV_SUCCESS;
-    code = orthogonalize_GS(qcc, theta);
+    code = orthogonalize_LQ(qcc, theta);
     if (code != LYAPUNOV_SUCCESS)
         return code;
     *last_time = theta[0];
@@ -933,9 +971,9 @@ orthogonalize_GS_due(quad_cover * qcc, double *theta,
 
 /* One step of lyapunov_exponents_H_plus: theta holds the nb_vectors + 1 */
 /* sums, nb_ren the number of renormalizations, and last_time and        */
-/* pending the state of orthogonalize_GS_due                             */
+/* pending the state of orthogonalize_LQ_due                             */
 static int
-lyapunov_step_GS(quad_cover * qcc, double *theta, size_t * nb_ren,
+lyapunov_step_LQ(quad_cover * qcc, double *theta, size_t * nb_ren,
                  double orthogonalization_time, double *last_time,
                  int *pending)
 {
@@ -950,7 +988,7 @@ lyapunov_step_GS(quad_cover * qcc, double *theta, size_t * nb_ren,
         code = renormalize_length_quad_cover(qcc);
         if (code != LYAPUNOV_SUCCESS)
             return code;
-        code = orthogonalize_GS_due(qcc, theta, orthogonalization_time,
+        code = orthogonalize_LQ_due(qcc, theta, orthogonalization_time,
                                     last_time, pending);
         if (code != LYAPUNOV_SUCCESS)
             return code;
@@ -969,7 +1007,7 @@ lyapunov_step_GS(quad_cover * qcc, double *theta, size_t * nb_ren,
     code = renormalize_length_quad_cover(qcc);
     if (code != LYAPUNOV_SUCCESS)
         return code;
-    return orthogonalize_GS_due(qcc, theta, orthogonalization_time,
+    return orthogonalize_LQ_due(qcc, theta, orthogonalization_time,
                                 last_time, pending);
 }
 
@@ -1001,7 +1039,7 @@ lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
     {
         for (; run_goes_on(i, theta[0], limit, limit_time); ++i)
         {
-            code = lyapunov_step_GS(qcc, theta, &nb_ren,
+            code = lyapunov_step_LQ(qcc, theta, &nb_ren,
                                     orthogonalization_time, &last_time,
                                     &pending);
             if (code != LYAPUNOV_SUCCESS)
@@ -1010,7 +1048,7 @@ lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
         /* the raw sums hold the growth of the vectors up to this step */
         if (pending)
         {
-            code = orthogonalize_GS_due(qcc, theta, 0., &last_time, &pending);
+            code = orthogonalize_LQ_due(qcc, theta, 0., &last_time, &pending);
             if (code != LYAPUNOV_SUCCESS)
                 return code;
         }
