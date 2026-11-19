@@ -1096,6 +1096,7 @@ class PermutationCover:
                                   return_char=False, verbose=False,
                                   floating_point=True, seed=None,
                                   return_error=False, teichmueller_time=None,
+                                  orthogonalization_time=1,
                                   return_covariance=False, zero_test=False):
         r"""
         Compute the H^+ Lyapunov exponents in  the covering locus.
@@ -1251,6 +1252,12 @@ class PermutationCover:
            comparable precision on every stratum. ``nb_iterations`` is then a
            cap: an experiment that reaches it first is left out with a
            warning.
+
+         - ``orthogonalization_time`` -- a non-negative finite real number
+           (default: 1); the vectors are orthogonalized only once the
+           Teichmüller time has grown by this amount (0: at every step); see
+           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+           for its cost and accuracy.
 
         EXAMPLES::
 
@@ -1720,7 +1727,8 @@ class PermutationCover:
         records, nb_failed, nb_capped = lyapunov_exponents._lyapunov_exponents_H_plus_cover_raw(
             gp, k, twin, self._permut_cover, nb_experiments, nb_iterations,
             call_dimensions, projections, seed=seed,
-            teichmueller_time=teichmueller_time)
+            teichmueller_time=teichmueller_time,
+            orthogonalization_time=orthogonalization_time)
         lyapunov_exponents._report_failed_experiments(
             nb_failed, nb_experiments, nb_capped)
         t1 = time.time()

@@ -674,6 +674,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
+                                  orthogonalization_time=1,
                                   return_covariance=False, zero_test=False):
         r"""
         Return approximate Lyapunov exponents of the KZ-cocycle.
@@ -701,6 +702,12 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           comparable precision on every stratum. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
           warning.
+
+        - ``orthogonalization_time`` -- a non-negative finite real number
+          (default: 1); the vectors are orthogonalized only once the
+          Teichmüller time has grown by this amount (0: at every step); see
+          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+          for its cost and accuracy.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
@@ -759,6 +766,22 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             ...
             RuntimeWarning: the exponent theta_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 0.95 (standard error 0.07), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
             ([0.99...], ZeroTest(alpha=0.95..., error=0.067..., reference=0.20...))
+
+        With all four vectors of `H(2)`, the worst case, orthogonalizing
+        once per unit of Teichmüller time instead of at every step changes
+        the exponents far below their error::
+
+            sage: a = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**16, nb_vectors=4, seed=1, orthogonalization_time=0)
+            sage: b = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**16, nb_vectors=4, seed=1)
+            sage: max(abs(x - y) for x, y in zip(a, b)) < 1e-8
+            True
+
+        TESTS::
+
+            sage: p.lyapunov_exponents_approx(nb_experiments=2, nb_iterations=2**10, nb_vectors=2, seed=1, orthogonalization_time=-1)
+            Traceback (most recent call last):
+            ...
+            ValueError: orthogonalization_time (=-1) must be a non-negative finite real number
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
@@ -768,6 +791,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
+                    orthogonalization_time=orthogonalization_time,
                     return_covariance=return_covariance, zero_test=zero_test)
 
 class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
@@ -1082,6 +1106,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
+                                  orthogonalization_time=1,
                                   return_covariance=False, zero_test=False):
         r"""
         Compute the H^+ Lyapunov exponents of the stratum associated to this
@@ -1131,6 +1156,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           comparable precision on every stratum. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
           warning.
+
+        - ``orthogonalization_time`` -- a non-negative finite real number
+          (default: 1); the vectors are orthogonalized only once the
+          Teichmüller time has grown by this amount (0: at every step); see
+          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+          for its cost and accuracy.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
@@ -1199,12 +1230,14 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     nb_iterations=nb_iterations, return_speed=return_speed,
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
+                    orthogonalization_time=orthogonalization_time,
                     return_covariance=return_covariance, zero_test=zero_test)
 
     def lyapunov_exponents_H_minus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=65536, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
+                                  orthogonalization_time=1,
                                   return_covariance=False, zero_test=False):
         r"""
         Compute the H^- Lyapunov exponents of the stratum associated to this
@@ -1264,6 +1297,13 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           comparable precision on every stratum. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
           warning.
+
+        - ``orthogonalization_time`` -- a non-negative finite real number
+          (default: 1); the vectors are orthogonalized (and projected) only
+          once the Teichmüller time has grown by this amount (0: at every
+          step); see
+          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+          for its cost and accuracy.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
@@ -1389,6 +1429,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     isotypic_decomposition=character,
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
+                    orthogonalization_time=orthogonalization_time,
                     return_covariance=return_covariance)
         outputs = list(res) if isinstance(res, tuple) else [res]
         # the outputs are the speed, the exponents, the errors and the

@@ -447,15 +447,8 @@ def _lyapunov_exponents_H_plus_cover_raw(
     in the same way, and
 
     - ``orthogonalization_time`` -- a non-negative finite real number
-      (default: 0); with several vectors, they are orthogonalized only at a
-      step where the Teichmüller time has grown by at least this amount since
-      their last orthogonalization, and at the end of the half run and of
-      the run (0: at every step). The orbit, the Teichmüller time and the
-      numbers of steps do not depend on it; the sums differ by rounding,
-      except for a large interval when the exponents span a wide range,
-      where the loss of orthogonality of the classical Gram-Schmidt process
-      changes them beyond rounding. A single vector without projections
-      ignores it.
+      (default: 0); see :func:`lyapunov_exponents_H_plus_cover`, whose
+      default is 1. A single vector without projections ignores it.
 
     OUTPUT: a triple ``(records, nb_failed, nb_capped)``:
 
@@ -758,7 +751,8 @@ def lyapunov_exponents_H_plus_cover(
         nb_experiments, nb_iterations,
         dimensions,
         np.ndarray[np.float64_t, ndim=3] projections,
-        seed=None, first_experiment=0, teichmueller_time=None):
+        seed=None, first_experiment=0, teichmueller_time=None,
+        orthogonalization_time=1):
     r"""
     Compute the Lyapunov exponents of the H^+ part of the KZ-cocycle for covering locii.
 
@@ -803,6 +797,32 @@ def lyapunov_exponents_H_plus_cover(
       comparable precision on every stratum. ``nb_iterations`` is then a
       cap: an experiment that reaches it first is left out with a warning
 
+    - ``orthogonalization_time`` -- a non-negative finite real number
+      (default: 1); with several vectors, or with projections, the vectors
+      are orthogonalized (and projected) only once the Teichmüller time has
+      grown by at least this amount since their last orthogonalization, and
+      at the end of the half run and of the run; ``0`` orthogonalizes at
+      every step. The orbit, the Teichmüller time and the number of steps do
+      not depend on it.
+
+      Cost: an orthogonalization of `k` vectors of size `d` (the number of
+      intervals times the degree of the cover) costs `O(d k^2)` operations,
+      against `O(k)` for a step of Rauzy induction, and the Teichmüller time
+      of a step decreases as the number of intervals grows; at every step the
+      orthogonalization dominates the run as soon as `d` and `k` are large,
+      and an interval of order 1 removes most of its cost.
+
+      Accuracy: over an interval `dT` the vectors separate by a factor
+      `\exp(\mathrm{gap}\, dT)`, where `\mathrm{gap}` is the difference
+      between the first and the last exponent computed, at most 2 since the
+      exponents are normalized. The classical Gram-Schmidt process loses
+      orthogonality as `\epsilon \exp(2\, \mathrm{gap}\, dT)`, `\epsilon`
+      the unit roundoff of a ``double`` (about `1.1 \cdot 10^{-16}`): the
+      loss stays far below the statistical error while `\mathrm{gap}\, dT`
+      is a few units, and the results break down as `\mathrm{gap}\, dT`
+      approaches `\log(1/\epsilon)/2`, about 18. The default keeps
+      `\mathrm{gap}\, dT` at most 2.
+
     OUTPUT: a list of ``sum(dimensions) + 1`` lists, each with one value per
     experiment kept: the speed of the geodesic (its Teichmüller time per
     iteration) first, then the exponents. An experiment with a NaN or an
@@ -845,7 +865,8 @@ def lyapunov_exponents_H_plus_cover(
 
         sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _lyapunov_exponents_H_plus_cover_raw
         sage: records, _, _ = _lyapunov_exponents_H_plus_cover_raw(
-        ....:     gp, 4, twin, None, 2, 2**14, [2], None, seed=1, teichmueller_time=100)
+        ....:     gp, 4, twin, None, 2, 2**14, [2], None, seed=1, teichmueller_time=100,
+        ....:     orthogonalization_time=1)
         sage: res == [[sums[0] / steps for steps, sums, _, _ in records]] + \
         ....:        [[sums[i] / (2 * sums[0]) for _, sums, _, _ in records] for i in (1, 2)]
         True
@@ -936,7 +957,8 @@ def lyapunov_exponents_H_plus_cover(
     """
     records, nb_failed, nb_capped = _lyapunov_exponents_H_plus_cover_raw(
         gp, k, twin, sigma, nb_experiments, nb_iterations, dimensions,
-        projections, seed, first_experiment, teichmueller_time)
+        projections, seed, first_experiment, teichmueller_time,
+        orthogonalization_time=orthogonalization_time)
     _report_failed_experiments(nb_failed, nb_experiments, nb_capped)
 
     nn = sum(index(d) for d in dimensions) + 1

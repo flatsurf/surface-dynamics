@@ -45,7 +45,22 @@
   square-tiled surfaces", which tests the regular examples of Matheus,
   Yoccoz and Zmiaikou.
 
+* Added the argument ``orthogonalization_time`` (default 1) to the Lyapunov
+  exponents computations of interval exchanges and of their covers
+  (``PermutationCover.lyapunov_exponents_H_plus``,
+  ``lyapunov_exponents_approx``, ``lyapunov_exponents_H_plus`` and
+  ``lyapunov_exponents_H_minus`` of the permutations, and
+  ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``):
+  the vectors are orthogonalized only once the Teichmüller time has grown by
+  this amount.
+
 **Changed:**
+
+* With several vectors, the Lyapunov exponents computations of interval
+  exchanges and of their covers now orthogonalize the vectors once every unit
+  of Teichmüller time instead of at every step, which makes them much faster
+  on large strata and changes their results at the level of rounding.
+  ``orthogonalization_time=0`` gives the former results.
 
 * The Lyapunov exponents computations draw from a generator of their own
   (xoshiro256++, seeded per experiment) instead of the ``random()`` of the
