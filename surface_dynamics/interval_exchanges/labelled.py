@@ -675,6 +675,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
                                   orthogonalization_time=1,
+                                  orthogonalization='auto',
                                   return_covariance=False, zero_test=False):
         r"""
         Return approximate Lyapunov exponents of the KZ-cocycle.
@@ -708,6 +709,16 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           Teichmüller time has grown by this amount (0: at every step); see
           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
           for its cost and accuracy.
+
+        - ``orthogonalization`` -- (default: ``'auto'``) the method that
+          orthonormalizes the vectors: ``'gram-schmidt'``, the classical
+          Gram-Schmidt process, whose loss of orthogonality grows with twice
+          the exponent of that of an LQ factorization; ``'householder'``, a
+          Householder LQ factorization written in C; ``'lapack'``, that of
+          LAPACK; or ``'auto'``, ``'householder'`` for at most 22 vectors and
+          ``'lapack'`` above; see
+          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`.
+          A single vector is never orthogonalized and ignores it.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
@@ -776,12 +787,24 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             sage: max(abs(x - y) for x, y in zip(a, b)) < 1e-8
             True
 
+        The Gram-Schmidt process and the LQ factorization of LAPACK agree on
+        the same orbit::
+
+            sage: a = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**12, nb_vectors=4, seed=1, orthogonalization='gram-schmidt')
+            sage: b = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**12, nb_vectors=4, seed=1, orthogonalization='lapack')
+            sage: max(abs(x - y) for x, y in zip(a, b)) < 1e-8
+            True
+
         TESTS::
 
             sage: p.lyapunov_exponents_approx(nb_experiments=2, nb_iterations=2**10, nb_vectors=2, seed=1, orthogonalization_time=-1)
             Traceback (most recent call last):
             ...
             ValueError: orthogonalization_time (=-1) must be a non-negative finite real number
+            sage: p.lyapunov_exponents_approx(nb_experiments=2, nb_iterations=2**10, nb_vectors=2, seed=1, orthogonalization='qr')
+            Traceback (most recent call last):
+            ...
+            ValueError: orthogonalization (='qr') must be 'auto', 'gram-schmidt', 'householder' or 'lapack'
         """
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
@@ -792,6 +815,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
                     orthogonalization_time=orthogonalization_time,
+                    orthogonalization=orthogonalization,
                     return_covariance=return_covariance, zero_test=zero_test)
 
 class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
@@ -1107,6 +1131,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
                                   orthogonalization_time=1,
+                                  orthogonalization='auto',
                                   return_covariance=False, zero_test=False):
         r"""
         Compute the H^+ Lyapunov exponents of the stratum associated to this
@@ -1162,6 +1187,16 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           Teichmüller time has grown by this amount (0: at every step); see
           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
           for its cost and accuracy.
+
+        - ``orthogonalization`` -- (default: ``'auto'``) the method that
+          orthonormalizes the vectors: ``'gram-schmidt'``, the classical
+          Gram-Schmidt process, whose loss of orthogonality grows with twice
+          the exponent of that of an LQ factorization; ``'householder'``, a
+          Householder LQ factorization written in C; ``'lapack'``, that of
+          LAPACK; or ``'auto'``, ``'householder'`` for at most 22 vectors and
+          ``'lapack'`` above; see
+          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`.
+          A single vector is never orthogonalized and ignores it.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
@@ -1231,6 +1266,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
                     orthogonalization_time=orthogonalization_time,
+                    orthogonalization=orthogonalization,
                     return_covariance=return_covariance, zero_test=zero_test)
 
     def lyapunov_exponents_H_minus(self, nb_vectors=None, nb_experiments=10,
@@ -1238,6 +1274,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
                                   orthogonalization_time=1,
+                                  orthogonalization='auto',
                                   return_covariance=False, zero_test=False):
         r"""
         Compute the H^- Lyapunov exponents of the stratum associated to this
@@ -1304,6 +1341,15 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           step); see
           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
           for its cost and accuracy.
+
+        - ``orthogonalization`` -- (default: ``'auto'``) the method that
+          orthonormalizes the vectors: ``'gram-schmidt'``, the classical
+          Gram-Schmidt process, whose loss of orthogonality grows with twice
+          the exponent of that of an LQ factorization; ``'householder'``, a
+          Householder LQ factorization written in C; ``'lapack'``, that of
+          LAPACK; or ``'auto'``, ``'householder'`` for at most 22 vectors and
+          ``'lapack'`` above; see
+          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
@@ -1430,6 +1476,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     verbose=verbose, output_file=output_file, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
                     orthogonalization_time=orthogonalization_time,
+                    orthogonalization=orthogonalization,
                     return_covariance=return_covariance)
         outputs = list(res) if isinstance(res, tuple) else [res]
         # the outputs are the speed, the exponents, the errors and the

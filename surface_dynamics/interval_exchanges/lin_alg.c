@@ -1,8 +1,13 @@
 /* Linear algebra on the vectors of a quad_cover                            */
 /* 1) random orthonormal vectors                                            */
-/* 2) orthogonalization by a Householder LQ factorization: written here for */
-/*    a block of at most LYAPUNOV_LQ_HOUSEHOLDER_MAX vectors, the dgelqf    */
-/*    and dorglq of LAPACK above                                            */
+/* 2) orthogonalization of a block of vectors by one of four methods, the   */
+/*    field orthogonalization of the quad_cover:                            */
+/*    - GRAM_SCHMIDT: the classical Gram-Schmidt process written here;      */
+/*    - HOUSEHOLDER: the Householder LQ factorization written here;         */
+/*    - LAPACK: the Householder LQ factorization dgelqf and dorglq of       */
+/*      LAPACK;                                                             */
+/*    - AUTO: HOUSEHOLDER for a block of at most                            */
+/*      LYAPUNOV_LQ_HOUSEHOLDER_MAX vectors, LAPACK above.                  */
 /*                                                                          */
 /* Vector i on sheet k of a slice of degree x nb_vectors doubles sits at    */
 /* i + nb_vectors * k, and the labels and the buffer are the nb_labels + 1  */
@@ -15,6 +20,8 @@
 /* two steps of dgelqf and dorglq, or of householder_lq_factor and          */
 /* householder_lq_form_q). The order of the labels inside v_storage         */
 /* permutes the columns, which changes neither L nor the span of the rows.  */
+/* In exact arithmetic the Gram-Schmidt process gives the same |L_jj| and,  */
+/* up to signs, the same rows, with fewer operations and no formation of Q. */
 /* A Householder factorization is backward stable: the                      */
 /* loss of orthogonality grows as eps exp(gap dT) over an interval dT, and  */
 /* not as eps exp(2 gap dT) as in the classical Gram-Schmidt process.       */
@@ -69,7 +76,7 @@ set_random_vectors(quad_cover * qcc)
                 (qcc->labels)[i].v[j] /= norm;
         return LYAPUNOV_SUCCESS;
     }
-    return orthogonalize_LQ(qcc, NULL);
+    return orthogonalize_vectors(qcc, NULL);
 }
 
 static void
@@ -202,17 +209,113 @@ householder_lq_form_q(int m, int n, double *a, int lda, const double *tau,
     }
 }
 
+void
+gram_schmidt_rows(int m, int n, double *a, int lda, double *sqnorms,
+                  double *scal, double *scal_new)
+/* the classical Gram-Schmidt process on the rows, entry (i, c) at          */
+/* a[i + lda * c]: row i is made orthogonal to the rows 0, ..., i - 1 by    */
+/* the scalar products of the row as it enters, the scalar products for    */
+/* row i + 1 being accumulated in the same pass over the columns as the    */
+/* update of row i and the normalization of row i - 1; sqnorms[j] receives */
+/* the squared norm of row j before its normalization (a zero one gives    */
+/* non-finite rows); scal and scal_new, swapped at each row through local  */
+/* pointers, hold the scalar products of the next row with the previous    */
+/* ones                                                                     */
+{
+    int i, ii, c;
+    double norm, sqnorm, t, *col, *tmp;
+
+    if (m == 1)
+    {
+        sqnorm = 0.;
+        for (c = 0; c < n; ++c)
+        {
+            col = a + (size_t) lda * c;
+            sqnorm += col[0] * col[0];
+        }
+        sqnorms[0] = sqnorm;
+        norm = sqrt(sqnorm);
+        for (c = 0; c < n; ++c)
+            a[(size_t) lda * c] /= norm;
+        return;
+    }
+
+    /* <v_0, v_1> in scal_new[0], <v_0, v_0> in sqnorm */
+    scal_new[0] = 0.;
+    sqnorm = 0.;
+    for (c = 0; c < n; ++c)
+    {
+        col = a + (size_t) lda * c;
+        scal_new[0] += col[0] * col[1];
+        sqnorm += col[0] * col[0];
+    }
+
+    for (i = 1; i < m - 1; ++i)
+    {
+        /* sqnorm holds <v_(i-1), v_(i-1)>, v_0, ..., v_(i-2) are normalized, */
+        /* v_0, ..., v_(i-1) are orthogonal, and scal_new holds the           */
+        /* <v_ii, v_i> for ii < i                                             */
+        tmp = scal;
+        scal = scal_new;
+        scal_new = tmp;
+        for (ii = 0; ii <= i; ++ii)
+            scal_new[ii] = 0.;
+
+        t = scal[i - 1] / sqnorm;
+        sqnorms[i - 1] = sqnorm;
+        norm = sqrt(sqnorm);
+        sqnorm = 0.;
+
+        for (c = 0; c < n; ++c)
+        {
+            col = a + (size_t) lda * c;
+            for (ii = 0; ii < i - 1; ++ii)
+                col[i] -= scal[ii] * col[ii];
+            col[i] -= t * col[i - 1];
+            col[i - 1] /= norm;
+            sqnorm += col[i] * col[i];
+            for (ii = 0; ii <= i; ++ii)
+                scal_new[ii] += col[ii] * col[i + 1];
+        }
+    }
+
+    /* here i = m - 1: the last row against the previous ones, the */
+    /* normalization of row i - 1, then that of row i              */
+    t = scal_new[i - 1] / sqnorm;
+    sqnorms[i - 1] = sqnorm;
+    norm = sqrt(sqnorm);
+    sqnorm = 0.;
+    for (c = 0; c < n; ++c)
+    {
+        col = a + (size_t) lda * c;
+        for (ii = 0; ii < i - 1; ++ii)
+            col[i] -= scal_new[ii] * col[ii];
+        col[i] -= t * col[i - 1];
+        col[i - 1] /= norm;
+        sqnorm += col[i] * col[i];
+    }
+
+    sqnorms[i] = sqnorm;
+    norm = sqrt(sqnorm);
+    for (c = 0; c < n; ++c)
+        a[i + (size_t) lda * c] /= norm;
+}
+
 static int
 orthonormalize_block(quad_cover * qcc, size_t first, size_t m, double *theta)
-/* replace the m consecutive vectors first, ..., first + m - 1 by the       */
-/* orthonormal rows of the LQ factorization of their matrix; if theta is   */
-/* not NULL, theta[first + j + 1] += 2 log |L_jj| for 0 <= j < m, the log  */
-/* of the squared norm of vector j once projected on the orthogonal of the */
-/* previous ones; the buffer must be the last slice of v_storage           */
-/* a block of at most LYAPUNOV_LQ_HOUSEHOLDER_MAX vectors goes through the */
-/* routines above, a larger one through dgelqf and dorglq of LAPACK         */
+/* replace the m consecutive vectors first, ..., first + m - 1 by          */
+/* orthonormal vectors spanning, for each j, the same space as the first   */
+/* j + 1 of them; if theta is not NULL, theta[first + j + 1] += 2 log      */
+/* |L_jj| for 0 <= j < m, the log of the squared norm of vector j once     */
+/* projected on the orthogonal of the previous ones; the buffer must be    */
+/* the last slice of v_storage                                             */
+/* the method is the field orthogonalization of qcc: the Gram-Schmidt      */
+/* process, whose squared norms go through qcc->work (at least m doubles), */
+/* or the LQ factorization by the routines above or by dgelqf and dorglq   */
+/* of LAPACK; AUTO takes the routines above for a block of at most         */
+/* LYAPUNOV_LQ_HOUSEHOLDER_MAX vectors and LAPACK for a larger one         */
 {
-    int mm, nn, lda, info = 0;
+    int mm, nn, lda, info = 0, householder;
     size_t j;
     double *a = qcc->v_storage + first;
 
@@ -223,7 +326,28 @@ orthonormalize_block(quad_cover * qcc, size_t first, size_t m, double *theta)
     nn = (int) (qcc->nb_labels * qcc->degree);
     lda = (int) qcc->nb_vectors;
 
-    if (m <= LYAPUNOV_LQ_HOUSEHOLDER_MAX)
+    switch (qcc->orthogonalization)
+    {
+        case LYAPUNOV_ORTHOGONALIZATION_AUTO:
+            householder = (m <= LYAPUNOV_LQ_HOUSEHOLDER_MAX);
+            break;
+        case LYAPUNOV_ORTHOGONALIZATION_HOUSEHOLDER:
+            householder = 1;
+            break;
+        case LYAPUNOV_ORTHOGONALIZATION_LAPACK:
+            householder = 0;
+            break;
+        case LYAPUNOV_ORTHOGONALIZATION_GRAM_SCHMIDT:
+            gram_schmidt_rows(mm, nn, a, lda, qcc->work, qcc->scal, qcc->scal_new);
+            if (theta != NULL)
+                for (j = 0; j < m; ++j)
+                    theta[first + j + 1] += log(qcc->work[j]);
+            return LYAPUNOV_SUCCESS;
+        default:
+            return LYAPUNOV_ERROR_ARGUMENT;
+    }
+
+    if (householder)
     {
         householder_lq_factor(mm, nn, a, lda, qcc->tau, qcc->work);
         if (theta != NULL)
@@ -247,8 +371,8 @@ orthonormalize_block(quad_cover * qcc, size_t first, size_t m, double *theta)
 }
 
 int
-orthogonalize_LQ(quad_cover * qcc, double *theta)
-/* orthonormalize the nb_vectors vectors by an LQ factorization            */
+orthogonalize_vectors(quad_cover * qcc, double *theta)
+/* orthonormalize the nb_vectors vectors by the method of qcc              */
 /* if theta is not NULL, theta[j + 1] is updated by 2 log |L_jj| for       */
 /* 0 <= j < nb_vectors, the log of the squared norm of vector j once       */
 /* projected on the orthogonal of the previous ones                        */
@@ -262,11 +386,11 @@ orthogonalize_LQ(quad_cover * qcc, double *theta)
 int
 orthogonalize_iso(quad_cover * qcc, double *theta, size_t nb_char,
                   size_t * dimensions)
-/* orthonormalize, by an LQ factorization, the dimensions[c] consecutive   */
+/* orthonormalize, by the method of qcc, the dimensions[c] consecutive     */
 /* vectors of each character c, without orthogonalizing the vectors of     */
 /* different characters against each other (they lie in orthogonal         */
 /* isotypic subspaces); a character of dimension 0 is skipped              */
-/* if theta is not NULL it is updated as in orthogonalize_LQ, at the       */
+/* if theta is not NULL it is updated as in orthogonalize_vectors, at the  */
 /* positions of the vectors of each character                              */
 {
     size_t i_char, sum_dimensions = 0;

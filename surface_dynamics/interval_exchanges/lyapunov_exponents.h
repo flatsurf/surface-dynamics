@@ -52,6 +52,18 @@ typedef struct { lyapunov_dgelqf_t dgelqf; lyapunov_dorglq_t dorglq; } lyapunov_
 /* crossover depends little on the number of entries per vector.           */
 #define LYAPUNOV_LQ_HOUSEHOLDER_MAX 22
 
+/* The method orthonormalizing a block of vectors (see lin_alg.c). AUTO    */
+/* takes the Householder LQ of lin_alg.c for a block of at most            */
+/* LYAPUNOV_LQ_HOUSEHOLDER_MAX vectors and LAPACK above; the other values  */
+/* take one method for every block. Another value makes the                */
+/* orthogonalization return LYAPUNOV_ERROR_ARGUMENT.                       */
+typedef enum {
+  LYAPUNOV_ORTHOGONALIZATION_AUTO = 0,
+  LYAPUNOV_ORTHOGONALIZATION_GRAM_SCHMIDT = 1,
+  LYAPUNOV_ORTHOGONALIZATION_HOUSEHOLDER = 2,
+  LYAPUNOV_ORTHOGONALIZATION_LAPACK = 3
+} lyapunov_orthogonalization;
+
 /* vectors convention                                            */
 /* 0 <= i < nb_vectors                                           */
 /* 0 <= j < nb_intervals                                         */
@@ -124,6 +136,11 @@ typedef struct{
   double *tau;
   double *work;
   int lwork;
+  /* the method of the orthogonalization, and the two buffers of nb_vectors   */
+  /* doubles of the Gram-Schmidt process: the scalar products of the next     */
+  /* vector with the previous ones, at the previous and at the current step   */
+  lyapunov_orthogonalization orthogonalization;
+  double *scal, *scal_new;
   /* the random stream of the experiment, drawn by the random lengths and vectors */
   lyapunov_rng rng;
 } quad_cover;
@@ -149,7 +166,7 @@ void inverse_permutation(size_t *sigma, size_t *perm_buffer, size_t degree);
 
 /* the LAPACK routines are copied from lapack; NULL on an allocation failure */
 /* or a failed workspace query                                               */
-quad_cover * new_quad_cover(generalized_permutation * gp, size_t **sigma, size_t degree, size_t nb_vectors, const lyapunov_lapack *lapack);
+quad_cover * new_quad_cover(generalized_permutation * gp, size_t **sigma, size_t degree, size_t nb_vectors, const lyapunov_lapack *lapack, lyapunov_orthogonalization orthogonalization);
 void free_quad_cover(quad_cover ** qcc);
 /* start the random stream of the given experiment of a seed */
 void seed_quad_cover(quad_cover * qcc, uint64_t seed, uint64_t experiment);
@@ -172,7 +189,7 @@ int randomize_length_quad_cover(quad_cover * qcc);
 /* theta (end of the run) and theta_half (end of the half run) receive the   */
 /* nb_vectors + 1 raw sums: T, the sum of the -log of the renormalizations   */
 /* of the lengths, then the sums of the logarithms of the growth of the      */
-/* vectors (squared norms in the LQ orthogonalization, the L1                */
+/* vectors (squared norms in the orthogonalization, the L1                   */
 /* norm for the single vector of top_lyapunov_exponents_H_plus). steps[0]    */
 /* and steps[1] receive the numbers of steps of the half run and of the run. */
 /* theta_half and steps[0] equal theta and steps[1] of the call with the     */
@@ -213,8 +230,13 @@ void print_vectors(quad_cover * qcc);
 /* m orthonormal rows of Q in place, as dorgl2                             */
 void householder_lq_factor(int m, int n, double *a, int lda, double *tau, double *work);
 void householder_lq_form_q(int m, int n, double *a, int lda, const double *tau, double *work);
+/* the classical Gram-Schmidt process on the m rows of an m x n block, 1 <= */
+/* m <= n, laid out as above: the rows become orthonormal and sqnorms[j]    */
+/* receives the squared norm by which row j was divided (L_jj^2); sqnorms,  */
+/* scal and scal_new hold m doubles each                                    */
+void gram_schmidt_rows(int m, int n, double *a, int lda, double *sqnorms, double *scal, double *scal_new);
 
-int orthogonalize_LQ(quad_cover * qcc, double * theta);
+int orthogonalize_vectors(quad_cover * qcc, double * theta);
 int orthogonalize_iso(quad_cover * qcc, double * theta, size_t nb_char, size_t* dimension);
 void check_orthogonality(quad_cover * qcc);
 int check_orthogonality_iso(quad_cover *qcc, size_t nb_char, size_t* dimensions);

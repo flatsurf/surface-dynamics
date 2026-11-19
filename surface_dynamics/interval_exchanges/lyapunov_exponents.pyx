@@ -18,7 +18,7 @@ from libc.stdlib cimport malloc, free
 from libc.string cimport memcpy
 from libc.stdint cimport uint64_t
 from libc.limits cimport INT_MAX
-from libc.math cimport fabs, NAN
+from libc.math cimport fabs, sqrt, NAN
 from cysignals.signals cimport sig_on, sig_off
 from cysignals.memory cimport check_malloc, sig_free
 from scipy.linalg.cython_lapack cimport dgelqf, dorglq
@@ -46,6 +46,13 @@ cdef extern from "lyapunov_exponents.h":
         lyapunov_dgelqf_t dgelqf
         lyapunov_dorglq_t dorglq
 
+    # the methods of the orthogonalization
+    ctypedef enum lyapunov_orthogonalization:
+        LYAPUNOV_ORTHOGONALIZATION_AUTO
+        LYAPUNOV_ORTHOGONALIZATION_GRAM_SCHMIDT
+        LYAPUNOV_ORTHOGONALIZATION_HOUSEHOLDER
+        LYAPUNOV_ORTHOGONALIZATION_LAPACK
+
     # return codes
     enum:
         LYAPUNOV_SUCCESS
@@ -57,7 +64,7 @@ cdef extern from "lyapunov_exponents.h":
 
     # initialisation/allocation/free
     generalized_permutation * new_generalized_permutation(int *perm, int *twin, int k, int n)
-    quad_cover * new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree, size_t nb_vectors, const lyapunov_lapack *lapack)
+    quad_cover * new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree, size_t nb_vectors, const lyapunov_lapack *lapack, lyapunov_orthogonalization orthogonalization)
     void seed_quad_cover(quad_cover * qcc, uint64_t seed, uint64_t experiment)
     int renormalize_length_quad_cover(quad_cover *qcc)
 
@@ -75,9 +82,10 @@ cdef extern from "lyapunov_exponents.h":
     # algorithms
     # void rauzy_induction_H_plus_quad_cover(quad_cover *qcc)
 
-    # int orthogonalize_LQ(quad_cover * qcc, double * theta)
+    # int orthogonalize_vectors(quad_cover * qcc, double * theta)
     void householder_lq_factor(int m, int n, double *a, int lda, double *tau, double *work)
     void householder_lq_form_q(int m, int n, double *a, int lda, const double *tau, double *work)
+    void gram_schmidt_rows(int m, int n, double *a, int lda, double *sqnorms, double *scal, double *scal_new)
 
     int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps)
     int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double *proj)
@@ -464,7 +472,9 @@ def _lq_factorization(rows, algorithm='householder', lda=None):
 
     - ``algorithm`` -- (default: ``'householder'``) ``'householder'`` for the
       factorization written in C, ``'lapack'`` for ``dgelqf`` then
-      ``dorglq`` of LAPACK
+      ``dorglq`` of LAPACK, ``'gram-schmidt'`` for the classical
+      Gram-Schmidt process written in C, whose `|L_{jj}|` is the norm of
+      row `j` once projected on the orthogonal of the previous rows
 
     - ``lda`` -- (default: `m`) the leading dimension, at least `m`
 
@@ -492,6 +502,15 @@ def _lq_factorization(rows, algorithm='householder', lda=None):
         sage: [[round(x, 12) + 0.0 for x in row] for row in q]
         [[-0.6, -0.8, 0.0], [0.156892908111, -0.117669681083, 0.980580675691]]
 
+    The Gram-Schmidt process gives the same diagonal and, up to signs, the
+    same rows::
+
+        sage: diagonal, q = _lq_factorization([[3, 4, 0], [1, 1, 1]], algorithm='gram-schmidt', lda=4)
+        sage: diagonal
+        [5.0, 1.019803902718557]
+        sage: [[round(x, 12) + 0.0 for x in row] for row in q]
+        [[0.6, 0.8, 0.0], [0.156892908111, -0.117669681083, 0.980580675691]]
+
     The block must not have more rows than columns::
 
         sage: _lq_factorization([[1, 2], [3, 4], [5, 6]])
@@ -516,11 +535,13 @@ def _lq_factorization(rows, algorithm='householder', lda=None):
         sage: _lq_factorization([[1, 2]], algorithm='qr')
         Traceback (most recent call last):
         ...
-        ValueError: algorithm (='qr') must be 'householder' or 'lapack'
+        ValueError: algorithm (='qr') must be 'householder', 'lapack' or 'gram-schmidt'
     """
     cdef double *a = NULL
     cdef double *tau = NULL
     cdef double *work = NULL
+    cdef double *scal = NULL
+    cdef double *scal_new = NULL
     cdef double optimum[2]
     cdef int mm, nn, ldaa, lwork, info = 0
     cdef Py_ssize_t i, c
@@ -538,8 +559,8 @@ def _lq_factorization(rows, algorithm='householder', lda=None):
     lda = index(lda)
     if lda < m:
         raise ValueError("lda (={}) must be at least the number of rows {}".format(lda, m))
-    if algorithm not in ('householder', 'lapack'):
-        raise ValueError("algorithm (={!r}) must be 'householder' or 'lapack'".format(algorithm))
+    if algorithm not in ('householder', 'lapack', 'gram-schmidt'):
+        raise ValueError("algorithm (={!r}) must be 'householder', 'lapack' or 'gram-schmidt'".format(algorithm))
     if lda * n > INT_MAX:
         raise ValueError("the block is too large")
     mm = m
@@ -560,6 +581,12 @@ def _lq_factorization(rows, algorithm='householder', lda=None):
             householder_lq_factor(mm, nn, a, ldaa, tau, work)
             diagonal = [fabs(a[i + ldaa * i]) for i in range(mm)]
             householder_lq_form_q(mm, nn, a, ldaa, tau, work)
+        elif algorithm == 'gram-schmidt':
+            work = <double *> check_malloc(mm * sizeof(double))
+            scal = <double *> check_malloc(mm * sizeof(double))
+            scal_new = <double *> check_malloc(mm * sizeof(double))
+            gram_schmidt_rows(mm, nn, a, ldaa, work, scal, scal_new)
+            diagonal = [sqrt(work[i]) for i in range(mm)]
         else:
             lapack.dgelqf = <lyapunov_dgelqf_t> dgelqf
             lapack.dorglq = <lyapunov_dorglq_t> dorglq
@@ -589,6 +616,8 @@ def _lq_factorization(rows, algorithm='householder', lda=None):
         sig_free(a)
         sig_free(tau)
         sig_free(work)
+        sig_free(scal)
+        sig_free(scal_new)
 
     return diagonal, q
 
@@ -599,7 +628,7 @@ def _lyapunov_exponents_H_plus_cover_raw(
         dimensions,
         np.ndarray[np.float64_t, ndim=3] projections,
         seed=None, first_experiment=0, teichmueller_time=None,
-        orthogonalization_time=0):
+        orthogonalization_time=0, orthogonalization='auto'):
     r"""
     Return the raw sums of the experiments of :func:`lyapunov_exponents_H_plus_cover`.
 
@@ -609,6 +638,12 @@ def _lyapunov_exponents_H_plus_cover_raw(
     - ``orthogonalization_time`` -- a non-negative finite real number
       (default: 0); see :func:`lyapunov_exponents_H_plus_cover`, whose
       default is 1. A single vector without projections ignores it.
+
+    - ``orthogonalization`` -- (default: ``'auto'``) the method that
+      orthonormalizes the vectors: ``'gram-schmidt'``, ``'householder'``,
+      ``'lapack'`` or ``'auto'``; see
+      :func:`lyapunov_exponents_H_plus_cover`. A single vector without
+      projections ignores it.
 
     OUTPUT: a triple ``(records, nb_failed, nb_capped)``:
 
@@ -704,6 +739,11 @@ def _lyapunov_exponents_H_plus_cover_raw(
         Traceback (most recent call last):
         ...
         ValueError: orthogonalization_time (=inf) must be a non-negative finite real number
+        sage: _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, 2**10, [2], None, seed=1, orthogonalization='qr')
+        Traceback (most recent call last):
+        ...
+        ValueError: orthogonalization (='qr') must be 'auto', 'gram-schmidt', 'householder' or 'lapack'
     """
     cdef int i, n
     cdef int *p = NULL   # permutation
@@ -726,6 +766,7 @@ def _lyapunov_exponents_H_plus_cover_raw(
     cdef size_t nb_iterations_c
     cdef double time_c
     cdef double orth_c
+    cdef lyapunov_orthogonalization method_c
     cdef int code
     cdef Py_ssize_t nb_failed = 0
     cdef Py_ssize_t nb_capped = 0
@@ -801,6 +842,15 @@ def _lyapunov_exponents_H_plus_cover_raw(
     if not (orth_c >= 0 and not isinf(orth_c)):
         raise ValueError("orthogonalization_time (={}) must be a non-negative finite real number".format(
             orthogonalization_time))
+    methods = {'auto': LYAPUNOV_ORTHOGONALIZATION_AUTO,
+               'gram-schmidt': LYAPUNOV_ORTHOGONALIZATION_GRAM_SCHMIDT,
+               'householder': LYAPUNOV_ORTHOGONALIZATION_HOUSEHOLDER,
+               'lapack': LYAPUNOV_ORTHOGONALIZATION_LAPACK}
+    try:
+        method_c = methods[orthogonalization]
+    except (KeyError, TypeError):
+        raise ValueError("orthogonalization (={!r}) must be 'auto', 'gram-schmidt', "
+                         "'householder' or 'lapack'".format(orthogonalization))
 
     try:
         first_py = index(first_experiment)
@@ -869,7 +919,7 @@ def _lyapunov_exponents_H_plus_cover_raw(
             # each experiment starts from a fresh structure, so that it
             # depends on its stream only
             memcpy(s_data, s_init, degree * n * sizeof(size_t))
-            qcc = <quad_cover *> new_quad_cover(gp_c, s, degree, nb_vectors, &lapack)
+            qcc = <quad_cover *> new_quad_cover(gp_c, s, degree, nb_vectors, &lapack, method_c)
             if qcc == NULL:
                 raise MemoryError("allocation failure in the computation of Lyapunov exponents")
             seed_quad_cover(qcc, seed_c, first_c + e)
@@ -918,7 +968,7 @@ def lyapunov_exponents_H_plus_cover(
         dimensions,
         np.ndarray[np.float64_t, ndim=3] projections,
         seed=None, first_experiment=0, teichmueller_time=None,
-        orthogonalization_time=1):
+        orthogonalization_time=1, orthogonalization='auto'):
     r"""
     Compute the Lyapunov exponents of the H^+ part of the KZ-cocycle for covering locii.
 
@@ -981,14 +1031,36 @@ def lyapunov_exponents_H_plus_cover(
       Accuracy: over an interval `dT` the vectors separate by a factor
       `\exp(\mathrm{gap}\, dT)`, where `\mathrm{gap}` is the difference
       between the first and the last exponent computed, at most 2 since the
-      exponents are normalized. The vectors are orthogonalized by a
-      Householder LQ factorization, which loses orthogonality as
+      exponents are normalized. A Householder LQ factorization (any
+      ``orthogonalization`` but ``'gram-schmidt'``) loses orthogonality as
       `\epsilon \exp(\mathrm{gap}\, dT)`, `\epsilon` the unit roundoff of a
       ``double`` (about `1.1 \cdot 10^{-16}`): the loss stays far below the
       statistical error while `\mathrm{gap}\, dT` is a few units, and the
       results break down as `\mathrm{gap}\, dT` approaches
       `\log(1/\epsilon)`, about 36. The default keeps `\mathrm{gap}\, dT` at
       most 2.
+
+    - ``orthogonalization`` -- (default: ``'auto'``) the method that
+      orthonormalizes the vectors (each block of the vectors of a character
+      with projections):
+
+      - ``'gram-schmidt'`` -- the classical Gram-Schmidt process, with the
+        fewest operations, whose loss of orthogonality grows as
+        `\epsilon \exp(2\, \mathrm{gap}\, dT)` instead of
+        `\epsilon \exp(\mathrm{gap}\, dT)` for an LQ factorization: it breaks
+        down at half the interval
+
+      - ``'householder'`` -- a Householder LQ factorization written in C,
+        free of the fixed cost of each call of LAPACK
+
+      - ``'lapack'`` -- the Householder LQ factorization ``dgelqf`` and
+        ``dorglq`` of LAPACK
+
+      - ``'auto'`` -- ``'householder'`` for a block of at most 22 vectors,
+        ``'lapack'`` for a larger one
+
+      A single vector without projections is never orthogonalized and
+      ignores it.
 
     OUTPUT: a list of ``sum(dimensions) + 1`` lists, each with one value per
     experiment kept: the speed of the geodesic (its Teichmüller time per
@@ -1125,7 +1197,8 @@ def lyapunov_exponents_H_plus_cover(
     records, nb_failed, nb_capped = _lyapunov_exponents_H_plus_cover_raw(
         gp, k, twin, sigma, nb_experiments, nb_iterations, dimensions,
         projections, seed, first_experiment, teichmueller_time,
-        orthogonalization_time=orthogonalization_time)
+        orthogonalization_time=orthogonalization_time,
+        orthogonalization=orthogonalization)
     _report_failed_experiments(nb_failed, nb_experiments, nb_capped)
 
     nn = sum(index(d) for d in dimensions) + 1

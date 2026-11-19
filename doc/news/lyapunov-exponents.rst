@@ -54,6 +54,15 @@
   the vectors are orthogonalized only once the Teichmüller time has grown by
   this amount.
 
+* Added the argument ``orthogonalization`` (default ``'auto'``) to the same
+  computations: the method that orthonormalizes the vectors,
+  ``'gram-schmidt'`` (the classical Gram-Schmidt process, with the fewest
+  operations but a loss of orthogonality that grows with twice the
+  exponent),
+  ``'householder'`` (a Householder LQ factorization written in C),
+  ``'lapack'`` (that of LAPACK) or ``'auto'`` (``'householder'`` for small
+  blocks of vectors, ``'lapack'`` for large ones).
+
 **Changed:**
 
 * With several vectors, the Lyapunov exponents computations of interval

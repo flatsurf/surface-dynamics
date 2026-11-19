@@ -10,7 +10,8 @@
 r"""
 The Householder LQ factorization written in C for the orthogonalization of
 the Lyapunov vectors, compared with ``dgelqf`` and ``dorglq`` of LAPACK on
-the same blocks.
+the same blocks, and the classical Gram-Schmidt process written in C,
+compared with the Householder factorization on well-conditioned blocks.
 """
 
 import numpy as np
@@ -119,3 +120,17 @@ def test_zero_reflector():
     ddiag, drows = compare(block)
     assert ddiag < 1e-12
     assert drows < 1e-12
+
+
+@pytest.mark.parametrize("m,n,lda", [(2, 21, None), (5, 17, None), (6, 21, None),
+                                     (20, 77, None), (100, 397, None), (5, 17, 9)])
+@pytest.mark.parametrize("seed", range(5))
+def test_gram_schmidt(m, n, lda, seed):
+    # the classical Gram-Schmidt process loses orthogonality as the square
+    # of the condition number, so it is only compared on well-conditioned
+    # blocks, where it gives the diagonal of the Householder factorization
+    block = np.random.default_rng(seed).uniform(-0.5, 0.5, (m, n))
+    dg, qg = factor(block, 'gram-schmidt', lda)
+    dh, _ = factor(block, 'householder', lda)
+    assert orthogonality(qg) < 1e-12
+    assert (np.abs(dg - dh) / dh).max() < 1e-12

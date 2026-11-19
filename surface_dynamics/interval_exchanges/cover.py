@@ -1097,6 +1097,7 @@ class PermutationCover:
                                   floating_point=True, seed=None,
                                   return_error=False, teichmueller_time=None,
                                   orthogonalization_time=1,
+                                  orthogonalization='auto',
                                   return_covariance=False, zero_test=False):
         r"""
         Compute the H^+ Lyapunov exponents in  the covering locus.
@@ -1259,6 +1260,18 @@ class PermutationCover:
            :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
            for its cost and accuracy.
 
+         - ``orthogonalization`` -- (default: ``'auto'``) the method that
+           orthonormalizes the vectors (those of each character with
+           ``isotypic_decomposition``): ``'gram-schmidt'``, the classical
+           Gram-Schmidt process, whose loss of orthogonality grows with twice
+           the exponent of that of an LQ factorization; ``'householder'``, a
+           Householder LQ factorization written in C; ``'lapack'``, that of
+           LAPACK; or ``'auto'``, ``'householder'`` for at most 22 vectors
+           and ``'lapack'`` above; see
+           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`.
+           A single vector without ``isotypic_decomposition`` is never
+           orthogonalized and ignores it.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
@@ -1279,11 +1292,11 @@ class PermutationCover:
             sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
             sage: c = p.regular_cover(Zmod(7), [2, 1, 1])
             sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, nb_experiments=2,
-            ....:                                    nb_iterations=2**14, teichmueller_time=100)
+            ....:                                    nb_iterations=2**14, teichmueller_time=100, seed=1)
             sage: [len(x) for x in lexp]
             [0, 2, 2, 2]
             sage: lexp  # random
-            [[], [0.28, 0.27], [0.57, 0.56], [0.29, 0.28]]
+            [[], [0.301, 0.288], [0.556, 0.546], [0.264, 0.255]]
             sage: c.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10,
             ....:                             teichmueller_time=10**6)
             Traceback (most recent call last):
@@ -1728,7 +1741,8 @@ class PermutationCover:
             gp, k, twin, self._permut_cover, nb_experiments, nb_iterations,
             call_dimensions, projections, seed=seed,
             teichmueller_time=teichmueller_time,
-            orthogonalization_time=orthogonalization_time)
+            orthogonalization_time=orthogonalization_time,
+            orthogonalization=orthogonalization)
         lyapunov_exponents._report_failed_experiments(
             nb_failed, nb_experiments, nb_capped)
         t1 = time.time()
