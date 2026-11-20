@@ -850,33 +850,19 @@ top_goes_on(quad_cover * qcc, double theta0, size_t i, size_t nb_iterations,
 }
 
 /* One step of top_lyapunov_exponents_H_plus: theta holds the two sums, */
-/* nb_ren the number of renormalizations and kahan the two compensations */
-/* of the Kahan summation when USE_KAHAN_SUMMATION is defined            */
+/* and nb_ren the number of renormalizations                            */
 static inline int
-top_lyapunov_step(quad_cover * qcc, double *theta, size_t * nb_ren,
-                  double *kahan)
+top_lyapunov_step(quad_cover * qcc, double *theta, size_t * nb_ren)
 {
     size_t j, k;
     double norm;
     int code;
-#ifdef USE_KAHAN_SUMMATION
-    double y, t;
-#else
-    (void) kahan;
-#endif
 
     rauzy_induction_H_plus_quad_cover(qcc);
 
     if (qcc->length < 0.00001)
     {
-#ifdef USE_KAHAN_SUMMATION
-        y = -logl(qcc->length) - kahan[0];
-        t = theta[0] + y;
-        kahan[0] = (t - theta[0]) - y;
-        theta[0] = t;
-#else
         theta[0] -= logl(qcc->length);
-#endif
         code = renormalize_length_quad_cover(qcc);
         if (code != LYAPUNOV_SUCCESS)
             return code;
@@ -893,14 +879,7 @@ top_lyapunov_step(quad_cover * qcc, double *theta, size_t * nb_ren,
         for (j = 0; j < qcc->nb_labels; ++j)
             for (k = 0; k < qcc->degree; ++k)
                 (qcc->labels)[j].v[k] /= norm;
-#ifdef USE_KAHAN_SUMMATION
-        y = log(norm) - kahan[1];
-        t = theta[1] + y;
-        kahan[1] = (t - theta[1]) - y;
-        theta[1] = t;
-#else
         theta[1] += log(norm);
-#endif
         if ((*nb_ren + 1) % 500 == 0)    // a bit of salt
         {
             qcc->top->lab->length +=
@@ -923,7 +902,6 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
     size_t i = 0, nb_ren = 0, ren, limit;
     double limit_time;
     long double stop_length;
-    double kahan[2] = {0, 0};
     int code, pass;
 
     code = set_random_lengths_quad_cover(qcc);
@@ -950,7 +928,7 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
              ++i)
         {
             ren = nb_ren;
-            code = top_lyapunov_step(qcc, theta, &nb_ren, kahan);
+            code = top_lyapunov_step(qcc, theta, &nb_ren);
             if (code != LYAPUNOV_SUCCESS)
                 return code;
             if (nb_ren != ren)
@@ -994,10 +972,9 @@ orthogonalize_vectors_due(quad_cover * qcc, double *theta,
 }
 
 /* One step of lyapunov_exponents_H_plus: theta holds the nb_vectors + 1 */
-/* sums, nb_ren the number of renormalizations, and last_time and        */
-/* pending the state of orthogonalize_vectors_due                        */
+/* sums, and last_time and pending the state of orthogonalize_vectors_due */
 static int
-lyapunov_step_plain(quad_cover * qcc, double *theta, size_t * nb_ren,
+lyapunov_step_plain(quad_cover * qcc, double *theta,
                     double orthogonalization_time, double *last_time,
                     int *pending)
 {
@@ -1006,27 +983,6 @@ lyapunov_step_plain(quad_cover * qcc, double *theta, size_t * nb_ren,
     rauzy_induction_H_plus_quad_cover(qcc);
     *pending = 1;
 
-    if (qcc->length < 0.001)
-    {
-        theta[0] -= logl(qcc->length);
-        code = renormalize_length_quad_cover(qcc);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
-        code = orthogonalize_vectors_due(qcc, theta, orthogonalization_time,
-                                         last_time, pending);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
-
-        if ((*nb_ren + 1) % 500 == 0)    // a bit of salt
-        {
-            qcc->top->lab->length +=
-                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-            qcc->bot->lab->length +=
-                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-        }
-
-        *nb_ren += 1;
-    }
     theta[0] -= logl(qcc->length);
     code = renormalize_length_quad_cover(qcc);
     if (code != LYAPUNOV_SUCCESS)
@@ -1041,7 +997,7 @@ lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
                           double orthogonalization_time, double *theta,
                           double *theta_half, size_t * steps)
 {
-    size_t i, nb_ren = 0, limit;
+    size_t i, limit;
     double limit_time, last_time = 0.;
     int code, pass, pending = 0;
 
@@ -1063,9 +1019,8 @@ lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
     {
         for (; run_goes_on(i, theta[0], limit, limit_time); ++i)
         {
-            code = lyapunov_step_plain(qcc, theta, &nb_ren,
-                                       orthogonalization_time, &last_time,
-                                       &pending);
+            code = lyapunov_step_plain(qcc, theta, orthogonalization_time,
+                                       &last_time, &pending);
             if (code != LYAPUNOV_SUCCESS)
                 return code;
         }
@@ -1114,10 +1069,9 @@ orthogonalize_iso_due(quad_cover * qcc, double *theta, size_t nb_char,
 }
 
 /* One step of lyapunov_exponents_isotypic: theta holds the nb_vectors + 1 */
-/* sums, nb_ren the number of renormalizations, and last_time and pending  */
-/* the state of orthogonalize_iso_due                                      */
+/* sums, and last_time and pending the state of orthogonalize_iso_due     */
 static int
-lyapunov_step_iso(quad_cover * qcc, double *theta, size_t * nb_ren,
+lyapunov_step_iso(quad_cover * qcc, double *theta,
                   size_t nb_char, size_t * dimensions, double *proj,
                   double orthogonalization_time, double *last_time,
                   int *pending)
@@ -1127,29 +1081,6 @@ lyapunov_step_iso(quad_cover * qcc, double *theta, size_t * nb_ren,
     rauzy_induction_H_plus_quad_cover(qcc);
     *pending = 1;
 
-    if (qcc->length < 0.001)
-    {
-        theta[0] -= logl(qcc->length);
-        code = renormalize_length_quad_cover(qcc);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
-
-        code = orthogonalize_iso_due(qcc, theta, nb_char, dimensions, proj,
-                                     orthogonalization_time, last_time,
-                                     pending);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
-
-        if ((*nb_ren + 1) % 500 == 0)    // a bit of salt
-        {
-            qcc->top->lab->length +=
-                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-            qcc->bot->lab->length +=
-                ((long double) (.5 - lyapunov_rng_double(&qcc->rng))) / 0x40000000000;
-        }
-
-        *nb_ren += 1;
-    }
     theta[0] -= logl(qcc->length);
     code = renormalize_length_quad_cover(qcc);
     if (code != LYAPUNOV_SUCCESS)
@@ -1166,9 +1097,14 @@ lyapunov_exponents_isotypic(quad_cover * qcc, size_t nb_iterations,
                             size_t nb_char, size_t * dimensions,
                             double *proj)
 {
-    size_t i, nb_ren = 0, limit;
+    size_t i, limit, sum_dimensions = 0;
     double limit_time, last_time = 0.;
     int code, pass, pending = 0;
+
+    for (i = 0; i < nb_char; ++i)
+        sum_dimensions += dimensions[i];
+    if (sum_dimensions != qcc->nb_vectors)
+        return LYAPUNOV_ERROR_ARGUMENT;
 
     code = set_random_lengths_quad_cover(qcc);
     if (code != LYAPUNOV_SUCCESS)
@@ -1180,9 +1116,6 @@ lyapunov_exponents_isotypic(quad_cover * qcc, size_t nb_iterations,
 
     project_isotypic(qcc, nb_char, dimensions, proj);
     code = orthogonalize_iso(qcc, theta, nb_char, dimensions);
-    if (code != LYAPUNOV_SUCCESS)
-        return code;
-    code = check_orthogonality_iso(qcc, nb_char, dimensions);
     if (code != LYAPUNOV_SUCCESS)
         return code;
 
@@ -1197,9 +1130,9 @@ lyapunov_exponents_isotypic(quad_cover * qcc, size_t nb_iterations,
     {
         for (; run_goes_on(i, theta[0], limit, limit_time); ++i)
         {
-            code = lyapunov_step_iso(qcc, theta, &nb_ren, nb_char,
-                                     dimensions, proj, orthogonalization_time,
-                                     &last_time, &pending);
+            code = lyapunov_step_iso(qcc, theta, nb_char, dimensions, proj,
+                                     orthogonalization_time, &last_time,
+                                     &pending);
             if (code != LYAPUNOV_SUCCESS)
                 return code;
         }

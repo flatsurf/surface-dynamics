@@ -61,7 +61,6 @@ cdef extern from "lyapunov_exponents.h":
         LYAPUNOV_ERROR_ALLOCATION
         LYAPUNOV_ERROR_ARGUMENT
         LYAPUNOV_ERROR_RENORMALIZATION
-        LYAPUNOV_ERROR_ORTHOGONALITY
         LYAPUNOV_ERROR_LAPACK
 
     # initialisation/allocation/free
@@ -139,8 +138,6 @@ cdef int check_code(int code) except -1:
         raise ValueError("invalid number of vectors or isotypic dimensions for the dimension of the cover")
     if code == LYAPUNOV_ERROR_RENORMALIZATION:
         raise RuntimeError("the lengths of the top and of the bottom intervals cannot be renormalized")
-    if code == LYAPUNOV_ERROR_ORTHOGONALITY:
-        raise RuntimeError("the vectors failed the orthonormality check of the isotypic components")
     if code == LYAPUNOV_ERROR_LAPACK:
         raise RuntimeError("a LAPACK routine failed in the orthogonalization of the vectors")
     raise RuntimeError("unknown error code {} in the computation of Lyapunov exponents".format(code))

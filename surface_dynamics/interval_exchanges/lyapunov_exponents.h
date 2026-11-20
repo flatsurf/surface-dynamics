@@ -8,9 +8,6 @@
 
 #define EPSILON_LENGTH_PROJECTION .0000000000000001L
 #define LENGTH_ERROR_TOLERANCE    .000000000001L
-# define LOG2l     0.6931471805599453094172321214581766L
-
-//#define USE_KAHAN_SUMMATION
 
 /***************************************************************/
 /* return codes of the functions below that return an int code */
@@ -29,9 +26,6 @@
 /* renormalize_length_quad_cover needs a negative factor to equalize */
 /* the total lengths of the top and of the bottom                    */
 #define LYAPUNOV_ERROR_RENORMALIZATION 4
-/* check_orthogonality_iso found a vector that is not normalized or */
-/* two vectors that are not orthogonal                              */
-#define LYAPUNOV_ERROR_ORTHOGONALITY  5
 /* a LAPACK routine of the orthogonalization returned info != 0 */
 #define LYAPUNOV_ERROR_LAPACK         6
 
@@ -86,11 +80,11 @@ typedef enum {
   LYAPUNOV_ORTHOGONALIZATION_LAPACK = 3
 } lyapunov_orthogonalization;
 
-/* vectors convention                                            */
-/* 0 <= i < nb_vectors                                           */
-/* 0 <= j < nb_intervals                                         */
-/* 0 <= k < degree                                               */
-/* elt at pos (i,j,k) = v[k + degree * (j + nb_intervals * i)]   */
+/* vectors convention                                                        */
+/* 0 <= i < nb_vectors                                                       */
+/* 0 <= j < nb_labels                                                        */
+/* 0 <= k < degree                                                           */
+/* entry of vector i at sheet k of label j = labels[j].v[i + nb_vectors * k] */
 
 /* actually, it would be good to store the teichmueller time */
 /* inside qcc and transparently renormalize the lengths      */
@@ -177,7 +171,6 @@ orientation -1.
 The permutations will be given by generator of the fundamental group
 which cross every interval positively.*/
 
-int check_permutation(size_t *sigma, size_t degree);
 void print_permutation(size_t *sigma, size_t degree);
 
 void perm_name(interval *inter, size_t *perm_buffer, size_t degree);
@@ -234,9 +227,7 @@ int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double te
 
 int top_lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps);
 
-/* one step of Rauzy induction (no Zorich acceleration) */
-/* depending on the method chosen, the vectors are updated differently */
-void rauzy_induction_quad_cover(quad_cover *qcc);
+/* one step of Rauzy induction (no Zorich acceleration) updating the single vector of each label */
 void rauzy_induction_H_plus_quad_cover(quad_cover *qcc);
 
 /***************************/
@@ -261,11 +252,6 @@ void gram_schmidt_rows(int m, int n, double *a, int lda, double *sqnorms, double
 int orthogonalize_vectors(quad_cover * qcc, double * theta);
 int orthogonalize_iso(quad_cover * qcc, double * theta, size_t nb_char, size_t* dimension);
 void check_orthogonality(quad_cover * qcc);
-int check_orthogonality_iso(quad_cover *qcc, size_t nb_char, size_t* dimensions);
 
 /*TODO: inline troubles*/
 void project_isotypic(quad_cover *qcc, size_t nb_char, size_t* dimension, double* projections);
-void check_projection(quad_cover *qcc, size_t nb_char, size_t* dimension, double* projections);
-
-/*TODO: inline troubles*/
-double max_norm(quad_cover *qcc);

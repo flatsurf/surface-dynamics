@@ -440,53 +440,6 @@ check_orthogonality(quad_cover * qcc)
 }
 
 
-int
-check_orthogonality_iso(quad_cover * qcc, size_t nb_char, size_t * dimensions)
-{
-    double s;
-    double *vv;
-    size_t i1, i2, j, k, i_char;
-    size_t sum_dimensions = 0;
-
-    for (i_char = 0; i_char < nb_char; ++i_char)
-        sum_dimensions += dimensions[i_char];
-
-    if (sum_dimensions != qcc->nb_vectors)
-        return LYAPUNOV_ERROR_ARGUMENT;
-
-    sum_dimensions = 0;
-
-    for (i_char = 0; i_char < nb_char; ++i_char)
-    {
-        for (i1 = sum_dimensions; i1 < sum_dimensions + dimensions[i_char];
-             ++i1)
-        {
-            for (i2 = i1; i2 < sum_dimensions + dimensions[i_char]; ++i2)
-            {
-                s = 0;
-                for (j = 0; j < qcc->nb_labels; ++j)
-                {
-                    vv = (qcc->labels)[j].v;
-                    for (k = 0; k < qcc->degree; ++k)
-                        s += vv[i1 + qcc->nb_vectors * k] * vv[i2 +
-                                                               qcc->
-                                                               nb_vectors * k];
-                }
-
-                if (i1 == i2 && (s - 1) > 0x40000000000)
-                    return LYAPUNOV_ERROR_ORTHOGONALITY;
-
-                if (i1 != i2 && s > 0x40000000000)
-                    return LYAPUNOV_ERROR_ORTHOGONALITY;
-            }
-        }
-        sum_dimensions += dimensions[i_char];
-    }
-
-    return LYAPUNOV_SUCCESS;
-}
-
-
 /*TODO: inline troubles*/
 void
 project_isotypic(quad_cover * qcc, size_t nb_char, size_t * dimensions,
@@ -549,28 +502,4 @@ project_isotypic(quad_cover * qcc, size_t nb_char, size_t * dimensions,
         }
         sum_dimensions += dimensions[i_char];
     }
-}
-
-
-/*TODO: inline troubles*/
-double
-max_norm(quad_cover * qcc)
-{
-    double sqnorm = 0., max = 0.;
-    size_t i_vec, lab, deg;
-
-    for (i_vec = 0; i_vec < qcc->nb_vectors; ++i_vec)
-    {
-        for (lab = 0; lab < qcc->nb_labels; ++lab)
-            for (deg = 0; deg < qcc->degree; ++deg)
-                sqnorm +=
-                    (qcc->labels)[lab].v[i_vec +
-                                         qcc->nb_vectors * deg] *
-                    (qcc->labels)[lab].v[i_vec + qcc->nb_vectors * deg];
-        if (sqnorm > max)
-            max = sqnorm;
-        sqnorm = 0;
-    }
-
-    return max;
 }

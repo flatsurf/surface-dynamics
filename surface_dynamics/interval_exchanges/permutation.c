@@ -9,47 +9,6 @@ print_permutation(size_t * sigma, size_t degree)
     printf("\n");
 }
 
-int
-check_permutation(size_t * sigma, size_t degree)
-{
-    size_t i, j;
-    size_t seen;
-
-    for (i = 0; i < degree; ++i)
-    {
-        seen = 0;
-        for (j = 0; j < degree; ++j)
-        {
-            if (sigma[j] == i)
-            {
-                if (seen)
-                {
-                    fprintf(stderr, "%zu appears twice in the permutation", i);
-                    return 1;
-                }
-            }
-            else
-                seen = 1;
-            ++j;
-        }
-        if (!seen)
-        {
-            fprintf(stderr, "%zu doesn't appear in the permutation", i);
-            return 1;
-        }
-    }
-    for (i = 0; i < degree; ++i)
-    {
-        if (sigma[i] >= degree || sigma[i] < 0)
-        {
-            fprintf(stderr, "%zu is not between 0 and %zu", i, degree);
-            return 1;
-        }
-    }
-    return 0;
-}
-
-
 /*TODO: inline troubles*/
 void
 inverse_permutation(size_t * sigma, size_t * perm_buffer, size_t degree)
