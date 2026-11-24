@@ -159,7 +159,72 @@ typedef struct{
   double *scal, *scal_new;
   /* the random stream of the experiment, drawn by the random lengths and vectors */
   lyapunov_rng rng;
+  /* the buffers of the Zorich step (see zorich_plan), sized once so that a  */
+  /* block allocates nothing:                                                */
+  /* - zorich_perm: 5 x degree entries, the permutation s of the winner, the */
+  /*   cycles of s one after the other, and for each sheet the start and     */
+  /*   the length of its cycle in that list and its position in it;          */
+  /* - zorich_window: (degree + 1) x nb_vectors doubles, the prefix sums of  */
+  /*   the rows of the sum U along one cycle of s;                           */
+  /* - zorich_count: 2 x nb_labels entries, the losses of the interval of    */
+  /*   orientation +1 (even index) and -1 (odd index) of each label;         */
+  /* - zorich_prefix: 2 x nb_labels long doubles, the prefix sums of the     */
+  /*   lengths of the losers read by the plan of the block.                  */
+  /* The sum U itself is held in buffer.                                     */
+  size_t *zorich_perm;
+  double *zorich_window;
+  size_t *zorich_count;
+  long double *zorich_prefix;
 } quad_cover;
+
+/* The plan of a Zorich step: the maximal run of Rauzy steps with the same  */
+/* winner, read from the lengths by zorich_plan.                             */
+/*                                                                           */
+/* The winner is the rightmost interval of the top when its length is        */
+/* strictly larger than the length of the rightmost interval of the bottom, */
+/* and the rightmost interval of the bottom otherwise, as in                 */
+/* rauzy_induction_H_plus_quad_cover. In case A (case_b = 0) the twin of the */
+/* winner is on the line of the losers and the r intervals right of it lose */
+/* in turn, from the rightmost, cyclically: n = q r + e with 0 <= e < r. In  */
+/* case B (case_b = 1, generalized permutations only) the twin of the winner */
+/* is on its own line, each loser moves next to it and q = 0, e = n.         */
+/*                                                                           */
+/* r is 0 when the plan did not read a whole lap of the losers (then n < r). */
+/* tie tells that the run ends on a tie: after the n steps the next step     */
+/* would face two equal lengths (n = 0 when the block starts with them).     */
+/* done is the number of steps already applied by zorich_apply.              */
+typedef struct {
+  interval *win;
+  int win_top;
+  int case_b;
+  int tie;
+  size_t n, q, e, r;
+  long double lap_length;   /* L, the sum of the lengths of the r losers (r > 0) */
+  long double *prefix;      /* the prefix sums of the lengths of the losers read */
+  size_t done;
+} zorich_block;
+
+/* Plan a Zorich step from the lengths into block, the prefix sums of the    */
+/* lengths of the losers into qcc->zorich_prefix (valid until the next plan) */
+/* after O(min(n + 1, r)) lengths read. Nothing of qcc moves. Return         */
+/* LYAPUNOV_ERROR_ARGUMENT in case A without a loser (the two rightmost      */
+/* intervals twins), with a run beyond SIZE_MAX steps or 1 / LDBL_EPSILON    */
+/* laps, or with a length that is not a number, and                          */
+/* LYAPUNOV_ERROR_RENORMALIZATION in case B when the line of the losers is   */
+/* too short for the length of the winner (unequal totals of the lines).     */
+int zorich_plan(quad_cover *qcc, zorich_block *block);
+/* Apply the next j steps of the planned block to the order of the          */
+/* intervals, the flags same_interval, the sheet permutations and the        */
+/* vectors, as j calls of rauzy_induction_H_plus_quad_cover would, but not   */
+/* to the lengths: consecutive calls chain. Return LYAPUNOV_ERROR_ARGUMENT,  */
+/* with nothing moved, when done + j exceeds n.                              */
+int zorich_apply(quad_cover *qcc, zorich_block *block, size_t j);
+/* The sum s_j of the lengths of the first j losers of the block, j <= n:   */
+/* the length taken from the winner by its first j steps.                    */
+long double zorich_taken(const zorich_block *block, size_t j);
+/* Move the lengths once for the whole block: the winner and qcc->length     */
+/* lose s_n; no renormalization.                                             */
+void zorich_finish(quad_cover *qcc, const zorich_block *block);
 
 /*The convention for orientation of path around is given by polygonal representation
 of the suspension surface is always pointing in the clockwise direction.
@@ -227,7 +292,7 @@ int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double te
 
 int top_lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double *theta, double *theta_half, size_t *steps);
 
-/* one step of Rauzy induction (no Zorich acceleration) updating the single vector of each label */
+/* one step of Rauzy induction (see zorich_plan for the run of a winner at once) */
 void rauzy_induction_H_plus_quad_cover(quad_cover *qcc);
 
 /***************************/

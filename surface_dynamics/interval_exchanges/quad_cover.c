@@ -1,5 +1,6 @@
 /* computing Lyapunov exponents in H^+ */
 
+#include <float.h>
 #include <limits.h>
 
 #include "lyapunov_exponents.h"
@@ -164,6 +165,10 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
     qcc->orthogonalization = orthogonalization;
     qcc->scal = NULL;
     qcc->scal_new = NULL;
+    qcc->zorich_perm = NULL;
+    qcc->zorich_window = NULL;
+    qcc->zorich_count = NULL;
+    qcc->zorich_prefix = NULL;
 
     qcc->intervals = (interval *) malloc(2 * gp->n * sizeof(interval));
     if (qcc->intervals == NULL)
@@ -295,6 +300,17 @@ new_quad_cover(generalized_permutation * gp, size_t ** sigma, size_t degree,
     qcc->perm_buffer = (size_t *) malloc(degree * sizeof(size_t));
     if (qcc->perm_one == NULL || qcc->perm_two == NULL
         || qcc->perm_buffer == NULL)
+    {
+        free_quad_cover(&qcc);
+        return NULL;
+    }
+
+    qcc->zorich_perm = (size_t *) malloc(5 * degree * sizeof(size_t));
+    qcc->zorich_window = (double *) malloc((degree + 1) * nb_vectors * sizeof(double));
+    qcc->zorich_count = (size_t *) malloc(2 * gp->n * sizeof(size_t));
+    qcc->zorich_prefix = (long double *) malloc(2 * gp->n * sizeof(long double));
+    if (qcc->zorich_perm == NULL || qcc->zorich_window == NULL
+        || qcc->zorich_count == NULL || qcc->zorich_prefix == NULL)
     {
         free_quad_cover(&qcc);
         return NULL;
@@ -534,6 +550,15 @@ free_quad_cover(quad_cover ** qcc)
             (*qcc)->perm_buffer = NULL;
         }
 
+        free((*qcc)->zorich_perm);
+        (*qcc)->zorich_perm = NULL;
+        free((*qcc)->zorich_window);
+        (*qcc)->zorich_window = NULL;
+        free((*qcc)->zorich_count);
+        (*qcc)->zorich_count = NULL;
+        free((*qcc)->zorich_prefix);
+        (*qcc)->zorich_prefix = NULL;
+
         free(*qcc);
         *qcc = NULL;
     }
@@ -763,6 +788,417 @@ rauzy_induction_H_plus_quad_cover(quad_cover * qcc)
 
     /*change beginning of loser interval */
     los = *los_ptr;
+}
+
+
+/* The Zorich step: the run of Rauzy steps of one winner w at once.         */
+/*                                                                           */
+/* The four cases of the orientations in rauzy_induction_H_plus_quad_cover   */
+/* are one rule. With s = sigma_w^-1 when w has orientation +1, s = sigma_w  */
+/* when it has -1, and d = 0, resp. 1, a loser y of label x and orientation  */
+/* o_y adds eps U_y[s^d] to the vectors of w, eps = o_y o_w, where           */
+/* U_y = V_x (o_y = +1) or V_x[sigma_x^-1] (o_y = -1) and V[p] is the gather */
+/* whose row k is the row p[k] of V; then V_x <- V_x[s] and                  */
+/* sigma_x <- sigma_x o s (o_y = +1), or sigma_x <- s^-1 o sigma_x           */
+/* (o_y = -1), with (p o q)[k] = p[q[k]]. Along the run w, sigma_w and s do  */
+/* not move, so that the loss number t = 0, 1, ... of a loser adds           */
+/* eps U_y[s^(t + d)], U_y taken at the start of the run, and after a losses */
+/* of its interval +1 and b of its interval -1 a label has                   */
+/* V_x <- V_x[s^a] and sigma_x <- s^-b o sigma_x o s^a: the losses of the    */
+/* two intervals of a label commute in this form.                            */
+
+
+/* Fill the buffers of the cycles of s = qcc->zorich_perm[0..degree): the    */
+/* cycles listed one after the other, and for each sheet the start and the   */
+/* length of its cycle in that list and its position in it.                  */
+static void
+zorich_cycles(quad_cover * qcc)
+{
+    size_t degree = qcc->degree;
+    size_t *s = qcc->zorich_perm;
+    size_t *cycle = s + degree, *start = s + 2 * degree;
+    size_t *length = s + 3 * degree, *position = s + 4 * degree;
+    size_t x, y, top = 0, first, len;
+
+    for (x = 0; x < degree; ++x)
+        length[x] = 0;
+    for (x = 0; x < degree; ++x)
+    {
+        if (length[x] != 0)
+            continue;
+        first = top;
+        y = x;
+        do
+        {
+            position[y] = top - first;
+            start[y] = first;
+            length[y] = 1;
+            cycle[top++] = y;
+            y = s[y];
+        }
+        while (y != x);
+        len = top - first;
+        for (y = first; y < top; ++y)
+            length[cycle[y]] = len;
+    }
+}
+
+/* out <- s^t, or s^-t when inverse is set, from the cycles of s */
+static void
+zorich_power(quad_cover * qcc, size_t t, int inverse, size_t * out)
+{
+    size_t degree = qcc->degree;
+    size_t *s = qcc->zorich_perm;
+    size_t *cycle = s + degree, *start = s + 2 * degree;
+    size_t *length = s + 3 * degree, *position = s + 4 * degree;
+    size_t x, len, shift;
+
+    for (x = 0; x < degree; ++x)
+    {
+        len = length[x];
+        shift = t % len;
+        if (inverse)
+            shift = len - shift;
+        out[x] = cycle[start[x] + (position[x] + shift) % len];
+    }
+}
+
+int
+zorich_plan(quad_cover * qcc, zorich_block * block)
+{
+    interval *y, *stop;
+    long double W, L, q, rest, acc = 0;
+    long double *P = qcc->zorich_prefix;
+    size_t i = 0, r, qq, e;
+
+    block->win_top = qcc->top->lab->length > qcc->bot->lab->length;
+    block->win = block->win_top ? qcc->top : qcc->bot;
+    block->case_b = block->win->lab->same_interval;
+    block->tie = 0;
+    block->q = 0;
+    block->r = 0;
+    block->lap_length = 0;
+    block->done = 0;
+    block->prefix = P;
+    W = block->win->lab->length;
+
+    /* the losers from the rightmost, their prefix sums while they stay      */
+    /* below W: the run ends at the first loser that would reach W, so that  */
+    /* a short run reads only its n + 1 first losers; in case A the losers   */
+    /* end at the twin of the winner, in case B at the end of the line       */
+    y = block->win_top ? qcc->bot : qcc->top;
+    stop = block->case_b ? NULL : block->win->twin;
+    P[0] = 0;
+    while (y != stop)
+    {
+        P[i + 1] = acc + y->lab->length;
+        if (P[i + 1] >= W)
+        {
+            block->n = block->e = i;
+            block->tie = P[i + 1] == W;
+            return LYAPUNOV_SUCCESS;
+        }
+        acc = P[i + 1];
+        ++i;
+        y = y->prev;
+    }
+
+    /* case B: the line of the winner holds the winner and its twin, so that */
+    /* with equal totals the line of the losers is longer than W            */
+    if (block->case_b)
+        return LYAPUNOV_ERROR_RENORMALIZATION;
+    if (i == 0)
+        return LYAPUNOV_ERROR_ARGUMENT;
+
+    /* case A, a whole lap below W: q = floor(W / L) laps, corrected so that  */
+    /* 0 <= rest < L for the rest W - q L computed with one rounding (fmal), */
+    /* then e more losers whose prefix sums stay below the rest              */
+    r = i;
+    L = acc;
+    q = floorl(W / L);
+    /* below 1 / LDBL_EPSILON the integers are exact long doubles, so that  */
+    /* q - 1 and q + 1 move q and the corrections end; the negated test     */
+    /* also refuses a NaN length, before the conversion of q to size_t      */
+    if (!(q < (long double) (SIZE_MAX / r) && q < 1 / LDBL_EPSILON))
+        return LYAPUNOV_ERROR_ARGUMENT;
+    if (q < 1)
+        q = 1;
+    rest = fmal(-q, L, W);
+    while (rest < 0 && q > 1)
+    {
+        q -= 1;
+        rest = fmal(-q, L, W);
+    }
+    while (rest >= L)
+    {
+        q += 1;
+        rest = fmal(-q, L, W);
+    }
+    if (q >= (long double) (SIZE_MAX / r))
+        return LYAPUNOV_ERROR_ARGUMENT;
+    qq = (size_t) q;
+    block->r = r;
+    block->lap_length = L;
+
+    if (rest == 0)
+    {
+        /* q laps leave a zero length: the last step of the last lap is a tie */
+        block->tie = 1;
+        block->n = qq * r - 1;
+        block->q = qq - 1;
+        block->e = r - 1;
+        return LYAPUNOV_SUCCESS;
+    }
+    e = 0;
+    while (P[e + 1] < rest)
+        ++e;
+    block->tie = P[e + 1] == rest;
+    block->n = qq * r + e;
+    block->q = qq;
+    block->e = e;
+    return LYAPUNOV_SUCCESS;
+}
+
+long double
+zorich_taken(const zorich_block * block, size_t j)
+{
+    if (block->r == 0)
+        return block->prefix[j];
+    return fmal((long double) (j / block->r), block->lap_length,
+                block->prefix[j % block->r]);
+}
+
+void
+zorich_finish(quad_cover * qcc, const zorich_block * block)
+{
+    long double taken = zorich_taken(block, block->n);
+
+    block->win->lab->length -= taken;
+    qcc->length -= taken;
+}
+
+/* Add eps U_y[p] to the rows of w: row k of y's label read at p[k], or at */
+/* sigma_x^-1[p[k]] (in inv, filled by the caller) for orientation -1      */
+static inline void
+zorich_add_gather(quad_cover * qcc, double *vw, interval * y, double eps,
+                  const size_t * p, const size_t * inv)
+{
+    size_t m = qcc->nb_vectors, k, i, row;
+    double *vx = y->lab->v;
+
+    for (k = 0; k < qcc->degree; ++k)
+    {
+        row = y->orientation == 1 ? p[k] : inv[p[k]];
+        for (i = 0; i < m; ++i)
+            vw[i + m * k] += eps * vx[i + m * row];
+    }
+}
+
+int
+zorich_apply(quad_cover * qcc, zorich_block * block, size_t j)
+{
+    interval *w = block->win, *twin = w->twin, *first, *y, *next;
+    interval **los_ptr = block->win_top ? &(qcc->bot) : &(qcc->top);
+    size_t degree = qcc->degree, m = qcc->nb_vectors;
+    size_t *s = qcc->zorich_perm, *count = qcc->zorich_count;
+    double *vw = w->lab->v, *U = qcc->buffer, *P = qcc->zorich_window;
+    double *tmp, eps, laps_d;
+    size_t q, e, r = 0, nb, i, k, c, x, a, b, len, laps, rem, pos, hi;
+    size_t d = w->orientation == 1 ? 0 : 1;
+
+    if (j > block->n - block->done)
+        return LYAPUNOV_ERROR_ARGUMENT;
+    if (j == 0)
+        return LYAPUNOV_SUCCESS;
+
+    /* the laps q and the losers e beyond them: in case A walk at most j     */
+    /* intervals towards the twin of w to learn whether a lap fits in j       */
+    first = *los_ptr;
+    if (block->case_b)
+    {
+        q = 0;
+        e = j;
+        nb = j;
+    }
+    else
+    {
+        y = first;
+        while (y != twin && r < j)
+        {
+            ++r;
+            y = y->prev;
+        }
+        if (y == twin)
+        {
+            if (r == 0)
+                return LYAPUNOV_ERROR_ARGUMENT;
+            q = j / r;
+            e = j % r;
+            nb = r;
+        }
+        else
+        {
+            q = 0;
+            e = j;
+            nb = j;
+        }
+    }
+
+    if (w->orientation == 1)
+        inverse_permutation(w->lab->sigma, s, degree);
+    else
+        memcpy(s, w->lab->sigma, degree * sizeof(size_t));
+    zorich_cycles(qcc);
+
+    /* the losses of each interval of the nb losers touched */
+    for (i = 0, y = first; i < nb; ++i, y = y->prev)
+    {
+        x = y->lab - qcc->labels;
+        count[2 * x] = count[2 * x + 1] = 0;
+    }
+    for (i = 0, y = first; i < nb; ++i, y = y->prev)
+    {
+        x = y->lab - qcc->labels;
+        count[2 * x + (y->orientation == -1)] += q + (i < e);
+    }
+
+    /* q laps: the vectors of w get sum_{t = d}^{d + q - 1} U[s^t] with U   */
+    /* the sum of eps U_y over the r losers, along each cycle of s of length */
+    /* len q / len times the sum of the cycle plus a window of q % len       */
+    /* terms, a difference of two prefix sums: O(r + 1) gathers whatever q   */
+    if (q > 0)
+    {
+        for (k = 0; k < degree * m; ++k)
+            U[k] = 0;
+        for (k = 0; k < degree; ++k)
+            qcc->perm_one[k] = k;
+        for (i = 0, y = first; i < r; ++i, y = y->prev)
+        {
+            eps = y->orientation * w->orientation;
+            if (y->orientation == -1)
+                inverse_permutation(y->lab->sigma, qcc->perm_buffer, degree);
+            zorich_add_gather(qcc, U, y, eps, qcc->perm_one, qcc->perm_buffer);
+        }
+        for (c = 0; c < degree; c += len)
+        {
+            len = s[3 * degree + s[degree + c]];
+            for (i = 0; i < m; ++i)
+                P[i] = 0;
+            for (k = 0; k < len; ++k)
+            {
+                x = s[degree + c + k];
+                for (i = 0; i < m; ++i)
+                    P[i + m * (k + 1)] = P[i + m * k] + U[i + m * x];
+            }
+            laps = q / len;
+            laps_d = (double) laps;
+            rem = q % len;
+            for (k = 0; k < len; ++k)
+            {
+                x = s[degree + c + k];
+                pos = (k + d) % len;
+                hi = pos + rem;
+                for (i = 0; i < m; ++i)
+                {
+                    if (hi <= len)
+                        vw[i + m * x] += laps_d * P[i + m * len]
+                            + (P[i + m * hi] - P[i + m * pos]);
+                    else
+                        vw[i + m * x] += laps_d * P[i + m * len]
+                            + (P[i + m * len] - P[i + m * pos])
+                            + P[i + m * (hi - len)];
+                }
+            }
+        }
+    }
+
+    /* the loss number q of the first e losers: eps U_y[s^(q + d)] */
+    if (e > 0)
+    {
+        zorich_power(qcc, q + d, 0, qcc->perm_one);
+        for (i = 0, y = first; i < e; ++i, y = y->prev)
+        {
+            eps = y->orientation * w->orientation;
+            if (y->orientation == -1)
+                inverse_permutation(y->lab->sigma, qcc->perm_buffer, degree);
+            zorich_add_gather(qcc, vw, y, eps, qcc->perm_one, qcc->perm_buffer);
+        }
+    }
+
+    /* each label of the losers, once: V_x <- V_x[s^a] through buffer, and  */
+    /* sigma_x <- s^-b o sigma_x o s^a                                       */
+    for (i = 0, y = first; i < nb; ++i, y = y->prev)
+    {
+        x = y->lab - qcc->labels;
+        a = count[2 * x];
+        b = count[2 * x + 1];
+        if (a == 0 && b == 0)
+            continue;
+        count[2 * x] = count[2 * x + 1] = 0;
+        if (a > 0)
+        {
+            zorich_power(qcc, a, 0, qcc->perm_one);
+            for (k = 0; k < degree; ++k)
+                memcpy(qcc->buffer + m * k, y->lab->v + m * qcc->perm_one[k],
+                       m * sizeof(double));
+            tmp = qcc->buffer;
+            qcc->buffer = y->lab->v;
+            y->lab->v = tmp;
+        }
+        else
+            for (k = 0; k < degree; ++k)
+                qcc->perm_one[k] = k;
+        if (b > 0)
+            zorich_power(qcc, b, 1, qcc->perm_two);
+        else
+            for (k = 0; k < degree; ++k)
+                qcc->perm_two[k] = k;
+        for (k = 0; k < degree; ++k)
+            qcc->perm_buffer[k] = qcc->perm_two[y->lab->sigma[qcc->perm_one[k]]];
+        memcpy(y->lab->sigma, qcc->perm_buffer, degree * sizeof(size_t));
+    }
+
+    if (block->case_b)
+    {
+        /* the j losers leave their line, from the rightmost, each just left */
+        /* of the twin of w, and change of line                              */
+        y = first;
+        for (i = 0; i < j; ++i)
+        {
+            next = y->prev;
+            next->next = NULL;
+            y->prev = twin->prev;
+            y->next = twin;
+            if (twin->prev != NULL)
+                twin->prev->next = y;
+            twin->prev = y;
+            y->lab->same_interval = 1 - y->lab->same_interval;
+            y = next;
+        }
+        *los_ptr = y;
+    }
+    else if (e > 0)
+    {
+        /* the segment right of the twin rotates by e: its e rightmost        */
+        /* intervals come just right of the twin, in the same order           */
+        y = first;
+        for (i = 1; i < e; ++i)
+            y = y->prev;
+        /* y is the leftmost of the e intervals, y->prev the new rightmost   */
+        next = y->prev;
+        if (next != twin)
+        {
+            next->next = NULL;
+            first->next = twin->next;
+            twin->next->prev = first;
+            y->prev = twin;
+            twin->next = y;
+            *los_ptr = next;
+        }
+    }
+
+    block->done += j;
+    return LYAPUNOV_SUCCESS;
 }
 
 

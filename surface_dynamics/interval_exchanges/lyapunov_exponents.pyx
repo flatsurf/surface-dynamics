@@ -25,6 +25,7 @@ from scipy.linalg.cython_lapack cimport dgelqf, dorglq
 import warnings
 from math import isnan, isinf
 from operator import index
+from numbers import Integral
 
 cdef extern from "lyapunov_random.h":
     ctypedef struct lyapunov_rng:
@@ -34,10 +35,33 @@ cdef extern from "lyapunov_random.h":
     uint64_t lyapunov_rng_next(lyapunov_rng *r)
 
 cdef extern from "lyapunov_exponents.h":
+    ctypedef struct label:
+        long double length
+        int same_interval
+        size_t *sigma
+        double *v
+    cdef struct Xinterval:
+        int orientation
+        label *lab
+        Xinterval *prev
+        Xinterval *next
+    ctypedef Xinterval interval
     ctypedef struct quad_cover:
-        pass
+        size_t nb_labels
+        size_t degree
+        size_t nb_vectors
+        interval *top
+        interval *bot
+        label *labels
+        long double length
     ctypedef struct generalized_permutation:
         pass
+    ctypedef struct zorich_block:
+        interval *win
+        int win_top
+        int case_b
+        int tie
+        size_t n
 
     # the LAPACK routines of the orthogonalization
     ctypedef void (*lyapunov_dgelqf_t)(int *m, int *n, double *a, int *lda, double *tau, double *work, int *lwork, int *info)
@@ -74,6 +98,7 @@ cdef extern from "lyapunov_exponents.h":
 
     void free_generalized_permutation(generalized_permutation ** gp)
     void free_quad_cover(quad_cover ** qcc)
+    void set_lengths(quad_cover * qcc, long double * lengths)
     # print
     # void print_generalized_permutation(generalized_permutation * p)
     void print_quad_cover(quad_cover * qcc)
@@ -81,7 +106,11 @@ cdef extern from "lyapunov_exponents.h":
     void print_permutation(size_t *perm, size_t degree)
 
     # algorithms
-    # void rauzy_induction_H_plus_quad_cover(quad_cover *qcc)
+    void rauzy_induction_H_plus_quad_cover(quad_cover *qcc)
+    int zorich_plan(quad_cover *qcc, zorich_block *block)
+    int zorich_apply(quad_cover *qcc, zorich_block *block, size_t j)
+    long double zorich_taken(const zorich_block *block, size_t j)
+    void zorich_finish(quad_cover *qcc, const zorich_block *block)
 
     # int orthogonalize_vectors(quad_cover * qcc, double * theta)
     void householder_lq_factor(int m, int n, double *a, int lda, double *tau, double *work)
@@ -652,6 +681,46 @@ def _lq_factorization(rows, algorithm='householder', lda=None):
     return diagonal, q
 
 
+cdef tuple _check_cover_arguments(gp, k, twin, sigma):
+    r"""
+    Check the arguments ``(gp, k, twin, sigma)`` of
+    :func:`_lyapunov_exponents_H_plus_cover_raw` and return ``(n, sigma,
+    degree)``: the number of labels, the sheet permutations (``[[0]] * n``
+    for ``sigma=None``) and the degree of the cover.
+    """
+    if not isinstance(gp, (tuple, list)) or not isinstance(twin, (tuple, list)):
+        raise ValueError("gp and twin should be lists")
+    if len(gp) % 2 or len(gp) != len(twin):
+        raise ValueError("gp and twin should have the same even length")
+    n = len(gp) // 2
+    if any(gp.count(i) != 2 for i in range(n)):
+        raise ValueError("gp is not a generalized permutation")
+    if set(twin) != set(range(2*n)) or \
+       not all(gp[twin[i]] == gp[i] for i in range(2*n)):
+        raise ValueError("invalid twin")
+    if not 1 <= k <= 2 * n - 1:
+        raise ValueError("k (={}) must be between 1 and 2 * n - 1 = {}".format(k, 2 * n - 1))
+
+    if sigma is None:
+        sigma = [[0]]*n
+        degree = 1
+    elif not isinstance(sigma, (tuple, list)):
+        raise ValueError("sigma should be either a tuple or a list")
+    elif len(sigma) != n:
+        raise ValueError("the length of sigma (={}) should be n={}".format(len(sigma), n))
+    elif not all(isinstance(l, (tuple, list)) for l in sigma):
+        raise ValueError("sigma should be a list of lists")
+    else:
+        degree = len(sigma[0])
+        sd = set(range(degree))
+        if not all(len(l) == degree and set(l) == sd for l in sigma):
+            raise ValueError("sigma should be a list of lists of length d that are permutations of {0, 1, ..., d}")
+    if n * degree > INT_MAX:
+        # LAPACK takes its sizes as int
+        raise ValueError("the dimension n * degree = {} exceeds the largest int {}".format(n * degree, INT_MAX))
+    return n, sigma, degree
+
+
 def _lyapunov_exponents_H_plus_cover_raw(
         gp, k, twin, sigma,
         nb_experiments, nb_iterations,
@@ -804,37 +873,8 @@ def _lyapunov_exponents_H_plus_cover_raw(
     cdef lyapunov_lapack lapack
     _fill_lapack(&lapack)
 
-    if not isinstance(gp, (tuple, list)) or not isinstance(twin, (tuple, list)):
-        raise ValueError("gp and twin should be lists")
-    if len(gp) % 2 or len(gp) != len(twin):
-        raise ValueError("gp and twin should have the same even length")
-    n = len(gp) // 2
-    if any(gp.count(i) != 2 for i in range(n)):
-        raise ValueError("gp is not a generalized permutation")
-    if set(twin) != set(range(2*n)) or \
-       not all(gp[twin[i]] == gp[i] for i in range(2*n)):
-        raise ValueError("invalid twin")
-    if not 1 <= k <= 2 * n - 1:
-        raise ValueError("k (={}) must be between 1 and 2 * n - 1 = {}".format(k, 2 * n - 1))
-
-    if sigma is None:
-        sigma = [[0]]*n
-        degree = 1
-    elif not isinstance(sigma, (tuple, list)):
-        raise ValueError("sigma should be either a tuple or a list")
-    elif len(sigma) != n:
-        raise ValueError("the length of sigma (={}) should be n={}".format(len(sigma), n))
-    elif not all(isinstance(l, (tuple, list)) for l in sigma):
-        raise ValueError("sigma should be a list of lists")
-    else:
-        degree = len(sigma[0])
-        sd = set(range(degree))
-        if not all(len(l) == <int> degree and set(l) == sd for l in sigma):
-            raise ValueError("sigma should be a list of lists of length d that are permutations of {0, 1, ..., d}")
+    n, sigma, degree = _check_cover_arguments(gp, k, twin, sigma)
     size = n * degree
-    if size > <size_t> INT_MAX:
-        # LAPACK takes its sizes as int
-        raise ValueError("the dimension n * degree = {} exceeds the largest int {}".format(size, INT_MAX))
 
     try:
         dims = [index(d) for d in dimensions]
@@ -989,6 +1029,368 @@ def _lyapunov_exponents_H_plus_cover_raw(
         free(p)
 
     return records, nb_failed, nb_capped
+
+
+cdef int _rauzy_steps(quad_cover *qcc, int win_top, size_t j) noexcept:
+    r"""
+    Apply ``j`` single Rauzy steps, each with the winner on the top
+    (``win_top``) or on the bottom; return 0 at the first step whose
+    winner, read from the lengths, is on the other line, 1 otherwise.
+    """
+    cdef size_t i = 0
+    while i < j:
+        if (qcc.top.lab.length > qcc.bot.lab.length) != win_top:
+            return 0
+        rauzy_induction_H_plus_quad_cover(qcc)
+        i += 1
+    return 1
+
+
+def _zorich_steps(gp, k, twin, sigma, lengths, vectors, nb_blocks=1, splits=None, single=False):
+    r"""
+    Run Zorich steps of the cover code, each the maximal run of Rauzy steps
+    with the same winner, on integer lengths and vectors.
+
+    A test hook: the lengths are not renormalized, so that integer lengths
+    and vectors stay exact, and a block may be applied at once, by
+    sub-blocks, or by its single Rauzy steps, to compare the three.
+
+    INPUT:
+
+    - ``gp``, ``k``, ``twin``, ``sigma`` -- the cover, as for
+      :func:`_lyapunov_exponents_H_plus_cover_raw`
+
+    - ``lengths`` -- the lengths of the labels, positive integers below
+      `2^{53}` with equal totals on the top (the first ``k`` positions of
+      ``gp``) and on the bottom
+
+    - ``vectors`` -- for each label, a list of ``degree`` rows of ``m``
+      integers below `2^{53}` in absolute value, the same ``m`` for every
+      label, ``1 <= m <= n * degree``
+
+    - ``nb_blocks`` -- (default: 1) the number of Zorich steps; the run stops
+      earlier after a block that ends on a tie
+
+    - ``splits`` -- (default: ``None``) a list of increasing positive integers:
+      each block is applied by sub-blocks cut after these numbers of steps,
+      those below its number of steps
+
+    - ``single`` -- (default: ``False``) whether to apply each block by its
+      single Rauzy steps instead
+
+    OUTPUT: a pair ``(blocks, state)``:
+
+    - ``blocks`` -- for each block, ``(side, case, n, tie)``: the line of the
+      winner, ``'top'`` or ``'bot'``, the case, ``'A'`` (the twin of the
+      winner on the other line) or ``'B'`` (on the line of the winner), the
+      number of Rauzy steps and whether the run ends on a tie; with
+      ``splits``, followed by the list of the lengths taken from the winner
+      at the splits inside the block (by the block functions, or measured on
+      the single steps)
+
+    - ``state`` -- ``(top, bot, same, sigma, vectors, lengths)``: the lines
+      left to right as pairs ``(label, orientation)``, the flags telling
+      whether the two intervals of each label are on the same line, the
+      sheet permutations, the vectors and the lengths of the labels
+
+    EXAMPLES:
+
+    On `H(2)`, one block of the top winner: its 3 losers lose 3 laps and
+    one more step, as the 10 single steps::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _zorich_steps
+        sage: gp = [0, 1, 2, 3, 3, 2, 1, 0]
+        sage: twin = [7, 6, 5, 4, 3, 2, 1, 0]
+        sage: V = [[[0, -3]], [[1, 5]], [[-5, -4]], [[3, -4]]]
+        sage: blocks, state = _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], V)
+        sage: blocks
+        [('top', 'A', 10, False)]
+        sage: state
+        ([(0, 1), (1, 1), (2, 1), (3, 1)],
+         [(3, -1), (0, -1), (2, -1), (1, -1)],
+         [False, False, False, False],
+         [[0], [0], [0], [0]],
+         [[[0, -3]], [[1, 5]], [[-5, -4]], [[15, 5]]],
+         [2, 4, 6, 2])
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], V, single=True) == (blocks, state)
+        True
+
+    The block cut after 4 and 7 steps, with the lengths taken from the
+    winner at the cuts, as by the single steps::
+
+        sage: b, s = _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], V, splits=[4, 7])
+        sage: b
+        [('top', 'A', 10, False, [14, 26])]
+        sage: s == state
+        True
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], V, splits=[4, 7], single=True) == (b, s)
+        True
+
+    A run that ends on a tie stops the blocks: ``36 = 3 * 12`` leaves a zero
+    remainder, so that the last step of the third lap is a tie::
+
+        sage: V = [[[0, 4]], [[-5, 3]], [[-2, -5]], [[-4, 1]]]
+        sage: blocks, state = _zorich_steps(gp, 4, twin, None, [2, 4, 6, 36], V, nb_blocks=3)
+        sage: blocks, state[-1]
+        ([('top', 'A', 8, True)], [2, 4, 6, 6])
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 36], V, nb_blocks=3, single=True) == (blocks, state)
+        True
+
+    On `Q(1, 1, -1, -1)`, case B with one and two losers, then case A,
+    without a cover and with a cover of degree 3::
+
+        sage: gp = [0, 1, 2, 3, 3, 2, 1, 4, 4, 0]
+        sage: twin = [9, 6, 5, 4, 3, 2, 1, 8, 7, 0]
+        sage: lengths = [12, 18, 2, 8, 8]
+        sage: V = [[[1, -4]], [[-2, -4]], [[3, 1]], [[-5, 4]], [[-4, -2]]]
+        sage: blocks, state = _zorich_steps(gp, 5, twin, None, lengths, V, nb_blocks=4)
+        sage: blocks
+        [('bot', 'A', 1, False),
+         ('top', 'B', 1, False),
+         ('bot', 'B', 2, False),
+         ('top', 'A', 7, False)]
+        sage: state[-1]
+        [4, 2, 2, 4, 2]
+        sage: _zorich_steps(gp, 5, twin, None, lengths, V, nb_blocks=4, single=True) == (blocks, state)
+        True
+        sage: sigma = [[2, 0, 1], [0, 2, 1], [2, 0, 1], [1, 0, 2], [2, 1, 0]]
+        sage: V = [[[-4, 4], [4, 5], [-2, 0]], [[-4, 3], [-4, 4], [-5, 4]],
+        ....:      [[-2, 2], [5, 3], [1, 0]], [[2, 4], [2, 0], [-1, -2]],
+        ....:      [[-3, -2], [-4, 4], [-1, 3]]]
+        sage: blocks, state = _zorich_steps(gp, 5, twin, sigma, lengths, V, nb_blocks=4)
+        sage: blocks == [('bot', 'A', 1, False), ('top', 'B', 1, False),
+        ....:            ('bot', 'B', 2, False), ('top', 'A', 7, False)]
+        True
+        sage: state[3:]
+        ([[0, 2, 1], [0, 2, 1], [1, 0, 2], [0, 2, 1], [2, 1, 0]],
+         [[[-5, 2], [6, 5], [0, 4]],
+          [[-24, -1], [14, 5], [7, 8]],
+          [[1, 0], [5, 3], [-2, 2]],
+          [[4, -4], [-4, -1], [2, -4]],
+          [[-9, -1], [3, 3], [4, -1]]],
+         [4, 2, 2, 4, 2])
+        sage: _zorich_steps(gp, 5, twin, sigma, lengths, V, nb_blocks=4, single=True) == (blocks, state)
+        True
+
+    On the torus cover of an origami of 10 squares, one block of 142 steps
+    with a single loser::
+
+        sage: from surface_dynamics import Origami, iet
+        sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+        sage: c = iet.Permutation('a b', 'b a').cover([o.r(), o.u()])
+        sage: sigma = [list(s) for s in c._permut_cover]
+        sage: sigma
+        [[1, 0, 3, 2, 5, 4, 7, 6, 9, 8], [0, 2, 1, 4, 3, 6, 5, 8, 7, 9]]
+        sage: V = [[[2, 0], [2, -1], [4, -4], [-4, 3], [1, -3], [0, -3], [2, 1], [-5, 5], [-4, 3], [4, 0]],
+        ....:      [[0, 0], [4, 2], [4, 2], [-4, -4], [-1, 2], [5, -4], [-5, -1], [5, 4], [5, 2], [-1, 1]]]
+        sage: blocks, state = _zorich_steps([0, 1, 1, 0], 2, [3, 2, 1, 0], sigma, [1000, 7], V)
+        sage: blocks, state[-1]
+        ([('bot', 'A', 142, False)], [6, 7])
+        sage: state[4][0]
+        [[-282, -142], [-282, -143], [4, 138], [-4, 145], [-283, 139],
+         [-284, 139], [2, -212], [-5, -208], [-288, -210], [-280, -213]]
+        sage: _zorich_steps([0, 1, 1, 0], 2, [3, 2, 1, 0], sigma, [1000, 7], V, single=True) == (blocks, state)
+        True
+        sage: b, s = _zorich_steps([0, 1, 1, 0], 2, [3, 2, 1, 0], sigma, [1000, 7], V, splits=[50, 141])
+        sage: b, s == state
+        ([('bot', 'A', 142, False, [350, 987])], True)
+
+    TESTS::
+
+        sage: gp = [0, 1, 2, 3, 3, 2, 1, 0]
+        sage: twin = [7, 6, 5, 4, 3, 2, 1, 0]
+        sage: V = [[[1]], [[2]], [[3]], [[4]]]
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], V)[1][-1]
+        [2, 4, 6, 2]
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], [[[1]], [[2]], [[3]]])
+        Traceback (most recent call last):
+        ...
+        ValueError: vectors must be a list of n=4 lists of degree=1 rows
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], [[[1]], [[2]], [[3]], [[4, 5]]])
+        Traceback (most recent call last):
+        ...
+        ValueError: the rows of vectors must hold 1 integers below 2^53 in absolute value
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], [[[1, 0, 0, 0, 0]]] * 4)
+        Traceback (most recent call last):
+        ...
+        ValueError: the number of entries (=5) of a row must be between 1 and n * degree = 4
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], [[[1.5]], [[2]], [[3]], [[4]]])
+        Traceback (most recent call last):
+        ...
+        ValueError: the rows of vectors must hold 1 integers below 2^53 in absolute value
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40, 1], V)
+        Traceback (most recent call last):
+        ...
+        ValueError: lengths (=[2, 4, 6, 40, 1]) must be a list of n=4 positive integers below 2^53
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 0, 40], V)
+        Traceback (most recent call last):
+        ...
+        ValueError: lengths (=[2, 4, 0, 40]) must be a list of n=4 positive integers below 2^53
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6.5, 40], V)
+        Traceback (most recent call last):
+        ...
+        ValueError: lengths (=[2, 4, 6.50000000000000, 40]) must be a list of n=4 positive integers below 2^53
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 1/2, 40], V)
+        Traceback (most recent call last):
+        ...
+        ValueError: lengths (=[2, 4, 1/2, 40]) must be a list of n=4 positive integers below 2^53
+        sage: q_gp = [0, 1, 2, 3, 3, 2, 1, 4, 4, 0]
+        sage: q_twin = [9, 6, 5, 4, 3, 2, 1, 8, 7, 0]
+        sage: _zorich_steps(q_gp, 5, q_twin, None, [12, 18, 2, 8, 9], [[[1]]] * 5)
+        Traceback (most recent call last):
+        ...
+        ValueError: the lengths of the top (=48) and of the bottom (=50) differ
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], V, nb_blocks=0)
+        Traceback (most recent call last):
+        ...
+        ValueError: nb_blocks (=0) must be a positive integer
+        sage: _zorich_steps(gp, 4, twin, None, [2, 4, 6, 40], V, splits=[4, 4])
+        Traceback (most recent call last):
+        ...
+        ValueError: splits (=[4, 4]) must be a list of increasing positive integers
+        sage: _zorich_steps(gp, 4, twin, [[0]] * 3, [2, 4, 6, 40], V)
+        Traceback (most recent call last):
+        ...
+        ValueError: the length of sigma (=3) should be n=4
+    """
+    cdef int i
+    cdef int *p = NULL
+    cdef int *t = NULL
+    cdef size_t **s = NULL
+    cdef size_t *s_data = NULL
+    cdef long double *lens_c = NULL
+    cdef generalized_permutation *gp_c = NULL
+    cdef quad_cover *qcc = NULL
+    cdef zorich_block block
+    cdef interval *iv
+    cdef size_t degree, m, x, row, c, done, j
+    cdef long double start_length
+    cdef int code, ok
+    cdef lyapunov_lapack lapack
+    _fill_lapack(&lapack)
+
+    n, sigma, degree_py = _check_cover_arguments(gp, k, twin, sigma)
+    degree = degree_py
+    bound = 1 << 53
+
+    if (not isinstance(lengths, (tuple, list)) or len(lengths) != n or
+            not all(isinstance(l, Integral) and 0 < l < bound for l in lengths)):
+        raise ValueError("lengths (={}) must be a list of n={} positive integers below 2^53".format(lengths, n))
+    lengths = [int(l) for l in lengths]
+    top_total = sum(lengths[gp[i]] for i in range(k))
+    bot_total = sum(lengths[gp[i]] for i in range(k, 2 * n))
+    if top_total != bot_total:
+        raise ValueError("the lengths of the top (={}) and of the bottom (={}) differ".format(top_total, bot_total))
+
+    if (not isinstance(vectors, (tuple, list)) or len(vectors) != n or
+            not all(isinstance(rows, (tuple, list)) and len(rows) == degree_py and
+                    all(isinstance(r, (tuple, list)) for r in rows) for rows in vectors)):
+        raise ValueError("vectors must be a list of n={} lists of degree={} rows".format(n, degree_py))
+    m_py = len(vectors[0][0])
+    if not 1 <= m_py <= n * degree_py:
+        raise ValueError("the number of entries (={}) of a row must be between 1 and n * degree = {}".format(
+            m_py, n * degree_py))
+    if not all(len(r) == m_py and all(isinstance(a, Integral) and -bound < a < bound for a in r)
+               for rows in vectors for r in rows):
+        raise ValueError("the rows of vectors must hold {} integers below 2^53 in absolute value".format(m_py))
+    m = m_py
+
+    if not isinstance(nb_blocks, Integral) or nb_blocks <= 0:
+        raise ValueError("nb_blocks (={}) must be a positive integer".format(nb_blocks))
+    if splits is not None:
+        if (not isinstance(splits, (tuple, list)) or
+                not all(isinstance(a, Integral) and a > 0 for a in splits) or
+                any(splits[i] >= splits[i + 1] for i in range(len(splits) - 1))):
+            raise ValueError("splits (={}) must be a list of increasing positive integers".format(splits))
+        cuts_all = [int(a) for a in splits]
+    else:
+        cuts_all = []
+
+    blocks = []
+    try:
+        p = <int *> check_malloc(2 * n * sizeof(int))
+        t = <int *> check_malloc(2 * n * sizeof(int))
+        for i in range(2 * n):
+            p[i] = gp[i]
+            t[i] = twin[i]
+        s = <size_t **> check_malloc(n * sizeof(size_t *))
+        s_data = <size_t *> check_malloc(degree * n * sizeof(size_t))
+        for i in range(n):
+            s[i] = s_data + i * degree
+            for c in range(degree):
+                s[i][c] = sigma[i][c]
+        lens_c = <long double *> check_malloc(n * sizeof(long double))
+        for i in range(n):
+            lens_c[i] = <long double> lengths[i]
+
+        gp_c = new_generalized_permutation(p, t, k, n)
+        if gp_c == NULL:
+            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+        qcc = new_quad_cover(gp_c, s, degree, m, &lapack, LYAPUNOV_ORTHOGONALIZATION_AUTO)
+        if qcc == NULL:
+            raise MemoryError("allocation failure in the computation of Lyapunov exponents")
+        set_lengths(qcc, lens_c)
+        for x in range(n):
+            for row in range(degree):
+                for c in range(m):
+                    qcc.labels[x].v[c + m * row] = vectors[x][row][c]
+
+        for _ in range(nb_blocks):
+            check_code(zorich_plan(qcc, &block))
+            cuts = [a for a in cuts_all if a < block.n] + [block.n]
+            taken = []
+            done = 0
+            start_length = block.win.lab.length
+            for a in cuts:
+                j = a
+                if single:
+                    sig_on()
+                    ok = _rauzy_steps(qcc, block.win_top, j - done)
+                    sig_off()
+                    if not ok:
+                        raise RuntimeError("a single step of the block has the other winner")
+                    if j < block.n:
+                        taken.append(int(<double> (start_length - block.win.lab.length)))
+                else:
+                    sig_on()
+                    code = zorich_apply(qcc, &block, j - done)
+                    sig_off()
+                    check_code(code)
+                    if j < block.n:
+                        taken.append(int(<double> zorich_taken(&block, j)))
+                done = j
+            if not single:
+                zorich_finish(qcc, &block)
+            entry = ('top' if block.win_top else 'bot', 'B' if block.case_b else 'A', block.n, bool(block.tie))
+            if splits is not None:
+                entry += (taken,)
+            blocks.append(entry)
+            if block.tie:
+                break
+
+        lines = []
+        for side in range(2):
+            line = []
+            iv = qcc.top if side == 0 else qcc.bot
+            while iv != NULL:
+                line.append((<size_t> (iv.lab - qcc.labels), iv.orientation))
+                iv = iv.prev
+            lines.append(line[::-1])
+        same = [bool(qcc.labels[x].same_interval) for x in range(n)]
+        perms = [[qcc.labels[x].sigma[c] for c in range(degree)] for x in range(n)]
+        vecs = [[[int(qcc.labels[x].v[c + m * row]) for c in range(m)] for row in range(degree)]
+                for x in range(n)]
+        lens = [int(<double> qcc.labels[x].length) for x in range(n)]
+    finally:
+        free_quad_cover(&qcc)
+        free_generalized_permutation(&gp_c)
+        sig_free(lens_c)
+        sig_free(s_data)
+        sig_free(s)
+        sig_free(t)
+        sig_free(p)
+
+    return blocks, (lines[0], lines[1], same, perms, vecs, lens)
 
 
 def lyapunov_exponents_H_plus_cover(
