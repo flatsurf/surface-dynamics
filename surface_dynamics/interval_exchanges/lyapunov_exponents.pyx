@@ -16,7 +16,7 @@ from builtins import range
 
 from libc.stdlib cimport malloc, free
 from libc.string cimport memcpy
-from libc.stdint cimport uint64_t
+from libc.stdint cimport uint64_t, SIZE_MAX
 from libc.limits cimport INT_MAX
 from libc.math cimport fabs, sqrt, NAN
 from cysignals.signals cimport sig_on, sig_off
@@ -86,6 +86,7 @@ cdef extern from "lyapunov_exponents.h":
         LYAPUNOV_ERROR_ARGUMENT
         LYAPUNOV_ERROR_RENORMALIZATION
         LYAPUNOV_ERROR_LAPACK
+        LYAPUNOV_TIE
 
     # initialisation/allocation/free
     generalized_permutation * new_generalized_permutation(int *perm, int *twin, int k, int n)
@@ -110,7 +111,7 @@ cdef extern from "lyapunov_exponents.h":
     int zorich_plan(quad_cover *qcc, zorich_block *block)
     int zorich_apply(quad_cover *qcc, zorich_block *block, size_t j)
     long double zorich_taken(const zorich_block *block, size_t j)
-    void zorich_finish(quad_cover *qcc, const zorich_block *block)
+    int zorich_finish(quad_cover *qcc, const zorich_block *block)
 
     # int orthogonalize_vectors(quad_cover * qcc, double * theta)
     void householder_lq_factor(int m, int n, double *a, int lda, double *tau, double *work)
@@ -700,6 +701,10 @@ cdef tuple _check_cover_arguments(gp, k, twin, sigma):
         raise ValueError("invalid twin")
     if not 1 <= k <= 2 * n - 1:
         raise ValueError("k (={}) must be between 1 and 2 * n - 1 = {}".format(k, 2 * n - 1))
+    if gp[k - 1] == gp[2 * n - 1]:
+        # the winner of a Zorich step has no loser on the other line
+        raise ValueError("the two rightmost intervals of gp have the same label: "
+                         "the generalized permutation is reducible")
 
     if sigma is None:
         sigma = [[0]]*n
@@ -715,6 +720,8 @@ cdef tuple _check_cover_arguments(gp, k, twin, sigma):
         sd = set(range(degree))
         if not all(len(l) == degree and set(l) == sd for l in sigma):
             raise ValueError("sigma should be a list of lists of length d that are permutations of {0, 1, ..., d}")
+    if degree == 0:
+        raise ValueError("the degree of the cover must be positive")
     if n * degree > INT_MAX:
         # LAPACK takes its sizes as int
         raise ValueError("the dimension n * degree = {} exceeds the largest int {}".format(n * degree, INT_MAX))
@@ -747,20 +754,23 @@ def _lyapunov_exponents_H_plus_cover_raw(
     OUTPUT: a triple ``(records, nb_failed, nb_capped)``:
 
     - ``records`` -- one record ``(steps, sums, steps_half, sums_half)`` per
-      experiment kept, in the order of the experiments: the number of steps
-      of Rauzy induction and the ``sum(dimensions) + 1`` raw sums (the
+      experiment kept, in the order of the experiments: the number of Zorich
+      steps (each a maximal run of Rauzy steps with the same winner, the one
+      in which the run stops at ``teichmueller_time`` counted as one) and
+      the ``sum(dimensions) + 1`` raw sums (the
       Teichmüller time `T` of the orbit piece, then the sums of the
       logarithms of the growth of the vectors: of their squared norms, or of
       the L1 norm for a single vector without projections), at the end of
       the run and at the end of its half run
 
     - ``nb_failed`` -- the number of experiments left out for a NaN or an
-      infinity in their sums
+      infinity in their sums, or for two equal lengths compared in a Zorich
+      step (an event of probability about `2^{-64}` per Zorich step)
 
     - ``nb_capped`` -- the number of experiments left out for a final `T`
       below ``teichmueller_time``
 
-    The half run is the run with ``nb_iterations // 2`` iterations without
+    The half run is the run with ``nb_iterations // 2`` Zorich steps without
     ``teichmueller_time``, and the run up to ``teichmueller_time / 2``
     with it: the same orbit, stopped earlier. Its sums are the sums of the
     call with these parameters.
@@ -821,7 +831,28 @@ def _lyapunov_exponents_H_plus_cover_raw(
         ....:     gp, 4, twin, None, 2, 2**10, [2], None, seed=1, teichmueller_time=10**6)
         ([], 0, 2)
 
+    Without a cap, a Teichmüller time alone::
+
+        sage: records, nb_failed, nb_capped = _lyapunov_exponents_H_plus_cover_raw(
+        ....:     gp, 4, twin, None, 2, None, [2], None, seed=1, teichmueller_time=100)
+        sage: nb_failed, nb_capped, all(sums[0] >= 100 for _, sums, _, _ in records)
+        (0, 0, True)
+
     TESTS::
+
+        sage: _lyapunov_exponents_H_plus_cover_raw(gp, 4, twin, None, 2, None, [2], None, seed=1)
+        Traceback (most recent call last):
+        ...
+        ValueError: give nb_iterations or teichmueller_time
+        sage: _lyapunov_exponents_H_plus_cover_raw(gp, 4, twin, [[]] * 4, 2, 2**10, [2], None, seed=1)
+        Traceback (most recent call last):
+        ...
+        ValueError: the degree of the cover must be positive
+        sage: _lyapunov_exponents_H_plus_cover_raw(
+        ....:     [0, 1, 1, 0], 1, [3, 2, 1, 0], None, 2, 2**10, [1], None, seed=1)
+        Traceback (most recent call last):
+        ...
+        ValueError: the two rightmost intervals of gp have the same label: the generalized permutation is reducible
 
         sage: _lyapunov_exponents_H_plus_cover_raw(
         ....:     gp, 4, twin, None, 2, 2**10, [2], None, seed=1, orthogonalization_time=-1)
@@ -900,9 +931,14 @@ def _lyapunov_exponents_H_plus_cover_raw(
     nb_experiments = index(nb_experiments)
     if nb_experiments <= 0:
         raise ValueError("the number of experiments (={}) must be positive".format(nb_experiments))
-    if nb_iterations <= 0:
-        raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
-    nb_iterations_c = nb_iterations
+    if nb_iterations is None and teichmueller_time is None:
+        raise ValueError("give nb_iterations or teichmueller_time")
+    if nb_iterations is None:
+        nb_iterations_c = SIZE_MAX
+    else:
+        if nb_iterations <= 0:
+            raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
+        nb_iterations_c = nb_iterations
     time_c = _teichmueller_time_to_double(teichmueller_time)
     try:
         orth_c = float(orthogonalization_time)
@@ -1006,6 +1042,11 @@ def _lyapunov_exponents_H_plus_cover_raw(
                 code = lyapunov_exponents_H_plus(qcc, nb_iterations_c, time_c, orth_c, theta, theta_half, steps)
             sig_off()
             free_quad_cover(&qcc)
+            if code == LYAPUNOV_TIE:
+                # two equal lengths in a Zorich step: the orbit is not
+                # generic, and the experiment is not run again
+                nb_failed += 1
+                continue
             check_code(code)
             if any(isnan(theta[j]) or isinf(theta[j]) or isnan(theta_half[j]) or isinf(theta_half[j])
                    for j in range(nn)):
@@ -1252,6 +1293,14 @@ def _zorich_steps(gp, k, twin, sigma, lengths, vectors, nb_blocks=1, splits=None
         Traceback (most recent call last):
         ...
         ValueError: the length of sigma (=3) should be n=4
+        sage: _zorich_steps(gp, 4, twin, [[]] * 4, [2, 4, 6, 40], V)
+        Traceback (most recent call last):
+        ...
+        ValueError: the degree of the cover must be positive
+        sage: _zorich_steps([0, 1, 1, 0], 1, [3, 2, 1, 0], None, [1, 1], [[[1]], [[2]]])
+        Traceback (most recent call last):
+        ...
+        ValueError: the two rightmost intervals of gp have the same label: the generalized permutation is reducible
     """
     cdef int i
     cdef int *p = NULL
@@ -1360,7 +1409,7 @@ def _zorich_steps(gp, k, twin, sigma, lengths, vectors, nb_blocks=1, splits=None
                         taken.append(int(<double> zorich_taken(&block, j)))
                 done = j
             if not single:
-                zorich_finish(qcc, &block)
+                check_code(zorich_finish(qcc, &block))
             entry = ('top' if block.win_top else 'bot', 'B' if block.case_b else 'A', block.n, bool(block.tie))
             if splits is not None:
                 entry += (taken,)
@@ -1418,9 +1467,10 @@ def lyapunov_exponents_H_plus_cover(
 
     - ``nb_experiments`` -- number of experiments
 
-    - ``nb_iterations`` -- the number of iterations of the Rauzy induction
-      to perform; with ``teichmueller_time``, the maximal number of
-      iterations
+    - ``nb_iterations`` -- the number of Zorich steps to perform, each a
+      maximal run of Rauzy steps with the same winner; with
+      ``teichmueller_time``, the maximal number of Zorich steps, or ``None``
+      for no cap
 
     - ``dimensions`` -- number of vectors we want for each component
 
@@ -1438,19 +1488,21 @@ def lyapunov_exponents_H_plus_cover(
 
     - ``teichmueller_time`` -- a positive real number or ``None``
       (default); the Teichmüller time of each experiment, which stops at
-      the first iteration at which it reaches it. The fluctuations of an
+      the first Rauzy step at which it reaches it, inside a Zorich step
+      then counted as one. The fluctuations of an
       experiment are of order `T^{-1/2}` and the Teichmüller time of a
       Rauzy step depends on the stratum, so that a given time gives a
       comparable precision on every stratum. ``nb_iterations`` is then a
-      cap: an experiment that reaches it first is left out with a warning
+      cap: an experiment that reaches it first is left out with a warning.
+      ``nb_iterations`` and ``teichmueller_time`` can not both be ``None``
 
     - ``orthogonalization_time`` -- a non-negative finite real number
       (default: 1); with several vectors, or with projections, the vectors
       are orthogonalized (and projected) only once the Teichmüller time has
       grown by at least this amount since their last orthogonalization, and
       at the end of the half run and of the run; ``0`` orthogonalizes at
-      every step. The orbit, the Teichmüller time and the number of steps do
-      not depend on it.
+      every Rauzy step. The orbit, the Teichmüller time and the number of
+      steps do not depend on it.
 
       Cost: an orthogonalization of `k` vectors of size `d` (the number of
       intervals times the degree of the cover) costs `O(d k^2)` operations,
@@ -1501,8 +1553,10 @@ def lyapunov_exponents_H_plus_cover(
 
     OUTPUT: a list of ``sum(dimensions) + 1`` lists, each with one value per
     experiment kept: the speed of the geodesic (its Teichmüller time per
-    iteration) first, then the exponents. An experiment with a NaN or an
-    infinity is not run again and is left out, as is an experiment that
+    Zorich step, which converges as the run grows) first, then the
+    exponents. An experiment with a NaN or an infinity, or with two equal
+    lengths compared in a Zorich step, is not run again and is left out, as
+    is an experiment that
     reaches ``nb_iterations`` before ``teichmueller_time``; a
     ``RuntimeWarning`` gives the number of each kind, and a
     ``RuntimeError`` is raised when no experiment is left. Each experiment
@@ -1611,6 +1665,10 @@ def lyapunov_exponents_H_plus_cover(
         Traceback (most recent call last):
         ...
         ValueError: the number of iterations (=0) must be positive
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, None, [2], None)
+        Traceback (most recent call last):
+        ...
+        ValueError: give nb_iterations or teichmueller_time
         sage: lyapunov_exponents_H_plus_cover(gp, 8, twin, None, 2, 2**14, [2], None)
         Traceback (most recent call last):
         ...

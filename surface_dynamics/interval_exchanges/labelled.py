@@ -682,9 +682,10 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
 
         INPUT:
 
-        - ``nb_iterations`` -- the number of iterations of the Rauzy
-          induction of each experiment (default `2^{16}`); with
-          ``teichmueller_time``, the maximal number of iterations
+        - ``nb_iterations`` -- the number of Zorich steps (each a maximal
+          run of Rauzy steps with the same winner) of each experiment
+          (default `2^{16}`); with ``teichmueller_time``, the maximal number
+          of Zorich steps
 
         - ``seed`` -- an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
@@ -697,7 +698,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
 
         - ``teichmueller_time`` -- a positive real number or ``None``
           (default); the Teichmüller time of each experiment, which stops at
-          the first iteration at which it reaches it. The fluctuations of an
+          the first Rauzy step at which it reaches it. The fluctuations of an
           experiment are of order `T^{-1/2}` and the Teichmüller time of a
           Rauzy step depends on the stratum, so that a given time gives a
           comparable precision on every stratum. ``nb_iterations`` is then a
@@ -758,7 +759,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             sage: len(exponents)
             2
             sage: speed, exponents  # random
-            (0.059, [1.002, 0.33])
+            (0.47, [1.002, 0.33])
 
         The covariance gives the error of the sum of the exponents::
 
@@ -775,15 +776,15 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             ....:                             teichmueller_time=200, seed=1)  # random
             doctest:warning
             ...
-            RuntimeWarning: the exponent theta_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 0.95 (standard error 0.07), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
-            ([0.99...], ZeroTest(alpha=0.95..., error=0.067..., reference=0.20...))
+            RuntimeWarning: the exponent theta_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 1.03 (standard error 0.06), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
+            ([0.99...], ZeroTest(alpha=1.02..., error=0.061..., reference=0.20...))
 
         With all four vectors of `H(2)`, the worst case, orthogonalizing
         once per unit of Teichmüller time instead of at every step changes
         the exponents far below their error::
 
-            sage: a = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**16, nb_vectors=4, seed=1, orthogonalization_time=0)
-            sage: b = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**16, nb_vectors=4, seed=1)
+            sage: a = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**13, nb_vectors=4, seed=1, orthogonalization_time=0)
+            sage: b = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**13, nb_vectors=4, seed=1)
             sage: max(abs(x - y) for x, y in zip(a, b)) < 1e-8
             True
 
@@ -1149,8 +1150,9 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
            10). The error needs at least two experiments, and the warning on
            the bias about ten.
 
-         - ``nb_iterations`` -- the number of iteration of the Rauzy induction
-           to perform for each experiments. The default is `2^{16} = 65536`
+         - ``nb_iterations`` -- the number of Zorich steps (each a maximal run
+           of Rauzy steps with the same winner) to perform for each
+           experiment. The default is `2^{16} = 65536`
            which is rather small but provide a good compromise between speed and
            quality of approximation. With ``teichmueller_time``, the maximal
            number of iterations of each experiment.
@@ -1175,7 +1177,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
         - ``teichmueller_time`` -- a positive real number or ``None``
           (default); the Teichmüller time of each experiment, which stops at
-          the first iteration at which it reaches it. The fluctuations of an
+          the first Rauzy step at which it reaches it. The fluctuations of an
           experiment are of order `T^{-1/2}` and the Teichmüller time of a
           Rauzy step depends on the stratum, so that a given time gives a
           comparable precision on every stratum. ``nb_iterations`` is then a
@@ -1214,7 +1216,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: from surface_dynamics import *
             sage: Q = Stratum([1,1,-1,-1], k=2).unique_component()
             sage: p = Q.permutation_representative(reduced=False)
-            sage: p.lyapunov_exponents_H_plus(nb_iterations=2**20)  # abs tol .1
+            sage: p.lyapunov_exponents_H_plus(nb_iterations=2**17)  # abs tol .1
             [0.6666]
             sage: a = p.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=5)
             sage: b = p.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=5)
@@ -1239,7 +1241,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
             sage: p_reg = Q_reg.permutation_representative(reduced=False)
-            sage: lexp = p_reg.lyapunov_exponents_H_plus(nb_iterations=2**20)
+            sage: lexp = p_reg.lyapunov_exponents_H_plus(nb_iterations=2**17)
             sage: lexp  # random
             [0.662, 0.448, 0.230, 0.087]
             sage: len(lexp)
@@ -1249,7 +1251,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: Q_irr = Stratum([12], k=2).irregular_component()
             sage: p_irr = Q_irr.permutation_representative(reduced=False)
-            sage: lexp = p_irr.lyapunov_exponents_H_plus(nb_iterations=2**20)
+            sage: lexp = p_irr.lyapunov_exponents_H_plus(nb_iterations=2**17)
             sage: lexp  # random
             [0.747, 0.491, 0.245, 0.090]
             sage: len(lexp)
@@ -1292,17 +1294,19 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
            10). The error needs at least two experiments, and the warning on
            the bias about ten.
 
-         - ``nb_iterations`` -- the number of iteration of the Rauzy induction
-           to perform for each experiments. The default is `2^16=65536`
+         - ``nb_iterations`` -- the number of Zorich steps (each a maximal run
+           of Rauzy steps with the same winner) to perform for each
+           experiment. The default is `2^16=65536`
            which is rather small but provide a good compromise between speed and
            quality of approximation. With ``teichmueller_time``, the maximal
            number of iterations of each experiment.
 
         - ``return_speed`` -- if ``True`` return the pair ``(speed, exponents)``
-          where ``speed`` is the Teichmüller time per Rauzy step, instead of
-          the list of exponents alone. It depends on the length of the run:
-          the invariant measure of the Rauzy induction is infinite, so the
-          Teichmüller time per step tends to 0 along an orbit.
+          where ``speed`` is the Teichmüller time per Zorich step, instead of
+          the list of exponents alone. It converges as the run grows, the
+          invariant measure of the Zorich induction being finite (the
+          Teichmüller time per Rauzy step would tend to 0, the invariant
+          measure of the Rauzy induction being infinite).
 
         - ``verbose`` -- if ``True`` provide additional information rather than
           returning only the Lyapunov exponents (i.e. elapsed time, confidence
@@ -1328,7 +1332,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
         - ``teichmueller_time`` -- a positive real number or ``None``
           (default); the Teichmüller time of each experiment, which stops at
-          the first iteration at which it reaches it. The fluctuations of an
+          the first Rauzy step at which it reaches it. The fluctuations of an
           experiment are of order `T^{-1/2}` and the Teichmüller time of a
           Rauzy step depends on the stratum, so that a given time gives a
           comparable precision on every stratum. ``nb_iterations`` is then a
@@ -1367,7 +1371,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: from surface_dynamics import *
             sage: Q = Stratum([1,1,-1,-1], k=2).unique_component()
             sage: p = Q.permutation_representative(reduced=False)
-            sage: lexp = p.lyapunov_exponents_H_minus(nb_iterations=2**20)
+            sage: lexp = p.lyapunov_exponents_H_minus(nb_iterations=2**17)
             sage: lexp  # random
             [1.000, 0.333]
             sage: len(lexp)
@@ -1377,7 +1381,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: res = p.lyapunov_exponents_H_minus(return_speed=True, nb_iterations=2**16)
             sage: res  # random
-            (0.050, [1.000, 0.333])
+            (0.334, [1.000, 0.333])
             sage: speed, lexp = res
             sage: type(speed), type(lexp), len(lexp)
             (<class 'float'>, <class 'list'>, 2)
@@ -1411,7 +1415,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
             sage: p_reg = Q_reg.permutation_representative(reduced=False)
-            sage: lexp = p_reg.lyapunov_exponents_H_minus(nb_iterations=2**19)
+            sage: lexp = p_reg.lyapunov_exponents_H_minus(nb_iterations=2**16)
             sage: lexp  # random
             [1.000, 0.309, 0.119]
             sage: len(lexp)
@@ -1421,7 +1425,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: Q_irr = Stratum([12], k=2).irregular_component()
             sage: p_irr = Q_irr.permutation_representative(reduced=False)
-            sage: lexp = p_irr.lyapunov_exponents_H_minus(nb_iterations=2**19)
+            sage: lexp = p_irr.lyapunov_exponents_H_minus(nb_iterations=2**16)
             sage: lexp  # random
             [1.000, 0.444, 0.128]
             sage: len(lexp)

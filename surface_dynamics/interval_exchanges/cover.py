@@ -1122,8 +1122,9 @@ class PermutationCover:
            time), and an error (see ``return_error``) needs at least two
            experiments.
 
-         - ``nb_iterations`` -- the number of iteration of the Rauzy induction
-           to perform for each experiments. The default is `2^{16} = 65536`
+         - ``nb_iterations`` -- the number of Zorich steps (each a maximal run
+           of Rauzy steps with the same winner) to perform for each
+           experiment. The default is `2^{16} = 65536`
            which is rather small but provide a good compromise between speed and
            quality of approximation. With ``teichmueller_time``, the maximal
            number of iterations of each experiment.
@@ -1134,10 +1135,11 @@ class PermutationCover:
 
          - ``return_speed`` -- whether or not return the lyapunov exponents list
            in a pair with the speed of the geodesic: the Teichmüller time per
-           Rauzy step, the total time over the total number of steps. It
-           depends on the length of the run: the invariant measure of the
-           Rauzy induction is infinite, so the Teichmüller time per step
-           tends to 0 along an orbit.
+           Zorich step, the total time over the total number of Zorich steps.
+           It converges as the run grows, the invariant measure of the Zorich
+           induction being finite (the Teichmüller time per Rauzy step would
+           tend to 0, the invariant measure of the Rauzy induction being
+           infinite).
 
          - ``isotypic_decomposition`` -- either ``True`` for all the real
            characters, or one character or a list of characters (as in
@@ -1247,7 +1249,7 @@ class PermutationCover:
 
          - ``teichmueller_time`` -- a positive real number or ``None``
            (default); the Teichmüller time of each experiment, which stops at
-           the first iteration at which it reaches it. The fluctuations of an
+           the first Rauzy step at which it reaches it. The fluctuations of an
            experiment are of order `T^{-1/2}` and the Teichmüller time of a
            Rauzy step depends on the stratum, so that a given time gives a
            comparable precision on every stratum. ``nb_iterations`` is then a
@@ -1307,7 +1309,7 @@ class PermutationCover:
             sage: q.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.1
             [0.666666]
             sage: p = q.permutation_representative(reduced=False).orientation_cover()
-            sage: c = p.lyapunov_exponents_H_plus(isotypic_decomposition=True, nb_iterations=2**19)[0]
+            sage: c = p.lyapunov_exponents_H_plus(isotypic_decomposition=True, nb_iterations=2**16)[0]
             sage: c[0]  # abs tol 0.1
             1.000000
 
@@ -1335,7 +1337,7 @@ class PermutationCover:
             ....:     return p.regular_cover(G, [x**c, x**a, x**b])
 
             sage: c = cyclic_cover(7,1,1,2)
-            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, nb_iterations=2**19)
+            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, nb_iterations=2**16)
             sage: lexp  # abs tol 0.1
             [[],
              [0.2857, 0.2857],
@@ -1343,7 +1345,7 @@ class PermutationCover:
              [0.2857, 0.2857]]
 
             sage: c = cyclic_cover(7, 1, 2, 3)
-            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, return_char=True, nb_iterations=2**19)
+            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, return_char=True, nb_iterations=2**16)
             sage: lexp[0]
             ([], (1, 1, 1, 1, 1, 1, 1))
             sage: lexp[1][0]  # abs tol 0.1
@@ -1366,7 +1368,7 @@ class PermutationCover:
             sage: Q = QuaternionGroup()
             sage: a,b = Q.gens()
             sage: c = q.cover([a, b])
-            sage: c.lyapunov_exponents_H_plus(nb_vectors=1, nb_iterations=2**19)  # abs tol 0.05
+            sage: c.lyapunov_exponents_H_plus(nb_vectors=1, nb_iterations=2**16, seed=1)  # abs tol 0.05
             [1.0]
 
         Its exponents after the first one are zero::
@@ -1837,7 +1839,7 @@ class PermutationCover:
                 output_file.write("Teichmueller time %f per experiment, at most %d iterations\n" % (
                         teichmueller_time, nb_iterations))
             output_file.write("elapsed time %s\n" % time.strftime("%H:%M:%S", time.gmtime(t1-t0)))
-            output_file.write("Teichmueller time per Rauzy step: %f\n" % lexp)
+            output_file.write("Teichmueller time per Zorich step: %f\n" % lexp)
 
         if with_characters:
             nc = len(dimensions)

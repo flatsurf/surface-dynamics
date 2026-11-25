@@ -28,6 +28,9 @@
 #define LYAPUNOV_ERROR_RENORMALIZATION 4
 /* a LAPACK routine of the orthogonalization returned info != 0 */
 #define LYAPUNOV_ERROR_LAPACK         6
+/* a Zorich step of a run compared two equal lengths, an event of          */
+/* probability about 2^-64 per block: the experiment is left out           */
+#define LYAPUNOV_TIE                  7
 
 /* The LAPACK routines of the LQ factorization, with the Fortran calling   */
 /* convention (every argument by pointer). The caller fills them, from     */
@@ -223,8 +226,9 @@ int zorich_apply(quad_cover *qcc, zorich_block *block, size_t j);
 /* the length taken from the winner by its first j steps.                    */
 long double zorich_taken(const zorich_block *block, size_t j);
 /* Move the lengths once for the whole block: the winner and qcc->length     */
-/* lose s_n; no renormalization.                                             */
-void zorich_finish(quad_cover *qcc, const zorich_block *block);
+/* lose s_n; no renormalization. Return LYAPUNOV_ERROR_ARGUMENT, with the    */
+/* lengths untouched, when the n steps of the block were not all applied.    */
+int zorich_finish(quad_cover *qcc, const zorich_block *block);
 
 /*The convention for orientation of path around is given by polygonal representation
 of the suspension surface is always pointing in the clockwise direction.
@@ -259,12 +263,15 @@ int randomize_length_quad_cover(quad_cover * qcc);
 
 /* One experiment from random lengths and random vectors.                    */
 /*                                                                           */
-/* The run does at most nb_iterations steps of Rauzy induction and, when     */
-/* teichmueller_time > 0, stops at the first step at which its Teichmueller  */
-/* time T reaches teichmueller_time (0 for no time). Its half run is the     */
-/* run with the parameters (nb_iterations / 2, 0) without a time, and        */
+/* The run goes by Zorich steps, each the maximal run of Rauzy steps with    */
+/* the same winner (see zorich_plan). It does at most nb_iterations Zorich   */
+/* steps and, when teichmueller_time > 0, stops at the first Rauzy step at   */
+/* which its Teichmueller time T reaches teichmueller_time (0 for no time),  */
+/* inside a Zorich step, which then counts as one. Its half run is the run   */
+/* with the parameters (nb_iterations / 2, 0) without a time, and            */
 /* (nb_iterations, teichmueller_time / 2) with one: the same orbit, stopped  */
-/* earlier.                                                                  */
+/* earlier. A Zorich step that ends on two equal lengths returns             */
+/* LYAPUNOV_TIE.                                                             */
 /*                                                                           */
 /* theta (end of the run) and theta_half (end of the half run) receive the   */
 /* nb_vectors + 1 raw sums: T, the sum of the -log of the renormalizations   */
@@ -275,13 +282,15 @@ int randomize_length_quad_cover(quad_cover * qcc);
 /* theta_half and steps[0] equal theta and steps[1] of the call with the     */
 /* parameters of the half run.                                               */
 /*                                                                           */
-/* With several vectors, the lengths are renormalized at every step, but     */
-/* the vectors are orthogonalized (and, on the isotypic path, projected)     */
-/* only at a step where T has grown by at least orthogonalization_time       */
-/* since their last orthogonalization (0: at every step), and once more at   */
-/* the end of the half run and of the run if the last step did not, so that  */
-/* the raw sums hold the whole growth of the vectors. The orbit, T and the   */
-/* numbers of steps do not depend on orthogonalization_time.                */
+/* With several vectors, the lengths are renormalized at every Zorich step,  */
+/* but the vectors are orthogonalized (and, on the isotypic path,            */
+/* projected) only at the first Rauzy step where T has grown by at least     */
+/* orthogonalization_time since their last orthogonalization (0: at every    */
+/* Rauzy step), and once more at the end of the half run and of the run if   */
+/* the last step did not, so that the raw sums hold the whole growth of the  */
+/* vectors. The orbit, T and the numbers of steps do not depend on           */
+/* orthogonalization_time. With one vector (top_lyapunov_exponents_H_plus)   */
+/* the lengths are renormalized only once they are small.                    */
 int lyapunov_exponents_H_plus(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps);
 int lyapunov_exponents_isotypic(quad_cover *qcc, size_t nb_iterations, double teichmueller_time, double orthogonalization_time, double *theta, double *theta_half, size_t *steps, size_t nb_char, size_t *dimensions, double* projections);
 /* Projections are applied with a left product to vectors.
