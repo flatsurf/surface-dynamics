@@ -330,8 +330,9 @@ give_name(interval * inter)
 
 int
 renormalize_length_quad_cover(quad_cover * qcc)
-/* reset the length in the good subspace if needed */
-/* warning: qcc->length should be 1                */
+/* divide the lengths by the mean of the totals of the two lines, whatever  */
+/* their scale, set qcc->length to 1, and project the lengths when the two  */
+/* lines differ by more than EPSILON_LENGTH_PROJECTION (relative)           */
 {
     long double ltop = 0., lbot = 0., lltop = 0., llbot = 0., length;
     interval *i;
@@ -995,7 +996,8 @@ zorich_plan(quad_cover * qcc, zorich_block * block)
     }
 
     /* case B: the line of the winner holds the winner and its twin, so that */
-    /* with equal totals the line of the losers is longer than W            */
+    /* with totals X >= 2 W and Y that differ by less than a third of X + Y  */
+    /* the line of the losers is longer than W, Y > X / 2                    */
     if (block->case_b)
         return LYAPUNOV_ERROR_RENORMALIZATION;
     if (i == 0)
@@ -1345,69 +1347,87 @@ half_run_parameters(size_t nb_iterations, double teichmueller_time,
     }
 }
 
-/* The loop condition of a run of at most nb_iterations steps stopped at */
-/* the Teichmueller time teichmueller_time when it is positive, after i  */
-/* steps and a Teichmueller time t                                       */
-static inline int
-run_goes_on(size_t i, double t, size_t nb_iterations,
-            double teichmueller_time)
+/* The time of a run is T = T0 - log(length), T0 the sum at the last       */
+/* renormalization of the lengths (in theta[0]) and length the total       */
+/* length qcc->length, which only shrinks between two renormalizations.    */
+/* The tests on T compare it rounded to a double. Each test is first made  */
+/* on the length against a threshold, which changes only with T0 or with   */
+/* the time compared, so that no logarithm is taken while the length stays */
+/* above it.                                                               */
+
+/* The length below which T0 - log(length), rounded to a double, may reach */
+/* the time t: above it, T stays below t by more than log(1 + 2 delta),    */
+/* delta = 2^-30 + |t| 2^-45 as in block_first_reached, which covers the   */
+/* roundings of the exponential and of the logarithm and the rounding of T */
+/* to a double, a relative 2^-53 of t; a time compared after the           */
+/* subtraction of a base, t = base + dt with base and dt nonnegative, also */
+/* covers the rounding of the subtraction.                                 */
+static inline long double
+reach_length(long double T0, long double t)
 {
-    return i < nb_iterations && (teichmueller_time <= 0
-                                 || t < teichmueller_time);
+    long double delta = 0x1p-30L + fabsl(t) * 0x1p-45L;
+
+    return expl(T0 - t) * (1 + 2 * delta);
+}
+
+/* The threshold of the stop of a run at the time t, 0 for no time (t <= 0) */
+static inline long double
+run_stop_length(double theta0, double t)
+{
+    if (t <= 0)
+        return 0;
+    return reach_length(theta0, t);
+}
+
+/* The loop condition of a run after i steps with the total length length,  */
+/* theta0 the sum at the last renormalization: fewer than nb_iterations     */
+/* steps and, with a time t, the time theta0 - log(length), rounded to a    */
+/* double, below t; stop_length is run_stop_length(theta0, t)               */
+static inline int
+run_goes_on(long double length, double theta0, size_t i,
+            size_t nb_iterations, double t, long double stop_length)
+{
+    if (i >= nb_iterations)
+        return 0;
+    if (t <= 0 || length > stop_length)
+        return 1;
+    return (double) (theta0 - logl(length)) < t;
 }
 
 /* The time T_j after the first j steps of a block, from the length s_j     */
 /* that they take from the winner, for the stops of a run inside a block:   */
-/* with top set, T_j = T0 - log(Lambda - s_j), T0 the sum at the last       */
-/* renormalization and Lambda the total length at the start of the block    */
-/* (the one-vector run, whose lengths are not renormalized at each block);  */
-/* otherwise T_j = T0 - log(1 - s_j / Lambda), T0 the time at the start of  */
-/* the block (the runs that renormalize at each block), through log1pl,     */
-/* which keeps its relative accuracy for a small s_j / Lambda.              */
+/* T_j = T0 - log(Lambda - s_j), T0 the sum at the last renormalization and */
+/* Lambda the total length at the start of the block. Lambda - s_n is the   */
+/* length that zorich_finish leaves, so that T_n is the time at the start   */
+/* of the next block.                                                       */
 typedef struct {
     const zorich_block *block;
     long double T0, Lambda;
-    int top;
 } block_clock;
 
 static inline long double
 block_time(const block_clock * c, size_t j)
 {
-    long double s = zorich_taken(c->block, j);
-
-    if (c->top)
-        return c->T0 - logl(c->Lambda - s);
-    return c->T0 - log1pl(-s / c->Lambda);
+    return c->T0 - logl(c->Lambda - zorich_taken(c->block, j));
 }
 
 /* Whether T_j rounded to a double, minus base, reaches dt: with base 0 the */
-/* negation of the time test of run_goes_on and top_goes_on, with base the  */
-/* time of the last orthogonalization the test of an orthogonalization due  */
+/* negation of the time test of run_goes_on, with base the time of the last */
+/* orthogonalization the test of an orthogonalization due                  */
 static inline int
 block_reached(const block_clock * c, size_t j, double base, double dt)
 {
     return (double) block_time(c, j) - base >= dt;
 }
 
-/* T_j rounded to a double, on a clock with top 0, for the two tests of     */
-/* lyapunov_run, T_j >= limit_time (when limit_time > 0) and T_j - base >=  */
-/* dt, or an upper bound of it that fails both, which then gives the same   */
-/* answers. The bound -log(1 - x) <= x / (1 - x), x = s_j / Lambda, needs   */
-/* no logarithm; the relative 2^-40 added to it covers the roundings of     */
-/* both sides, and the rounding to a double and the subtraction of base     */
-/* keep the order.                                                          */
-static inline double
-block_time_below(const block_clock * c, size_t j, double limit_time,
-                 double base, double dt)
+/* block_reached, settled without a logarithm when the length left after j */
+/* steps is above length, reach_length(T0, base + dt)                      */
+static inline int
+block_reached_below(const block_clock * c, size_t j, long double length,
+                    double base, double dt)
 {
-    long double x = zorich_taken(c->block, j) / c->Lambda;
-    long double y = x / (1 - x);
-    double u = (double) (c->T0 + y + (1 + fabsl(c->T0) + y) * 0x1p-40L);
-
-    if (x >= 0 && x < 1 && (limit_time <= 0 || u < limit_time)
-        && u - base < dt)
-        return u;
-    return (double) block_time(c, j);
+    return c->Lambda - zorich_taken(c->block, j) <= length
+        && block_reached(c, j, base, dt);
 }
 
 /* The first j in [from, to] with s_j >= target, to if there is none. s_j   */
@@ -1459,7 +1479,7 @@ block_first_taken(const zorich_block * b, size_t from, size_t to,
 /* The first j in [from, to] at which block_reached(c, j, base, dt) holds,   */
 /* knowing that it holds at to. The candidate is the first j whose length    */
 /* left, Lambda - s_j, is below the one at which T_j reaches base + dt,      */
-/* widened by a relative 2 delta as in top_stop_length. A length left below  */
+/* widened by a relative 2 delta as in reach_length. A length left below     */
 /* the same one narrowed by 2 delta settles the usual case there without a   */
 /* logarithm; otherwise the exact test is made there and at the step before, */
 /* and then by a search doubling its steps from the candidate then a binary  */
@@ -1468,11 +1488,10 @@ static size_t
 block_first_reached(const block_clock * c, size_t from, size_t to,
                     double base, double dt)
 {
-    long double scale = c->top ? 1 : c->Lambda;
     long double t = (long double) base + dt;
     long double E = expl(c->T0 - t);
     long double delta = 0x1p-30L + fabsl(t) * 0x1p-45L;
-    long double target = c->Lambda - scale * E * (1 + 2 * delta);
+    long double target = c->Lambda - E * (1 + 2 * delta);
     size_t lo, hi, mid, step = 1;
 
     mid = block_first_taken(c->block, from, to, target);
@@ -1483,7 +1502,7 @@ block_first_reached(const block_clock * c, size_t from, size_t to,
     /* difference of lengths, when E is not too small and delta stays small */
     /* against 1, settled without a logarithm.                              */
     if (E >= 0x1p-20L && delta <= 0x1p-10L
-        && zorich_taken(c->block, mid) >= c->Lambda - scale * E * (1 - 2 * delta))
+        && zorich_taken(c->block, mid) >= c->Lambda - E * (1 - 2 * delta))
         return mid;
     if (block_reached(c, mid, base, dt))
     {
@@ -1562,33 +1581,6 @@ top_lyapunov_sums(quad_cover * qcc, long double length, double *theta,
     out[1] = theta[1] + log(norm);
 }
 
-/* The length below which the end sum theta0 - log(length) of a run whose  */
-/* sum is theta0 at its last renormalization may reach the time t (0 for   */
-/* no time), widened by a relative 2^-30 so that the rounding of the       */
-/* exponential never hides a stop: the exact test is made below it.        */
-static inline long double
-top_stop_length(double theta0, double t)
-{
-    if (t <= 0)
-        return 0;
-    return expl((long double) theta0 - t) * (1 + 0x1p-30L);
-}
-
-/* The loop condition of top_lyapunov_exponents_H_plus after i steps and   */
-/* with the total length length: fewer than nb_iterations steps and, with  */
-/* a time t, an end sum out[0] of top_lyapunov_sums (rounded to a double   */
-/* as there) below it                                                       */
-static inline int
-top_goes_on(long double length, double theta0, size_t i,
-            size_t nb_iterations, double t, long double stop_length)
-{
-    if (i >= nb_iterations)
-        return 0;
-    if (t <= 0 || length > stop_length)
-        return 1;
-    return (double) (theta0 - logl(length)) < t;
-}
-
 /* The end of a block of top_lyapunov_exponents_H_plus: the lengths move,  */
 /* then the renormalization when they are small. theta holds the two sums, */
 /* and nb_ren the number of renormalizations. A block shrinks the total    */
@@ -1609,7 +1601,7 @@ top_lyapunov_finish(quad_cover * qcc, zorich_block * block, double *theta,
     if (code != LYAPUNOV_SUCCESS)
         return code;
 
-    if (qcc->length < 0.00001)
+    if (qcc->length < LYAPUNOV_RENORMALIZATION_LENGTH)
     {
         theta[0] -= logl(qcc->length);
         code = renormalize_length_quad_cover(qcc);
@@ -1673,12 +1665,11 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
     /* the logarithm is taken only below it, and stop_length changes only  */
     /* with theta[0] or the time.                                          */
     half_run_parameters(nb_iterations, teichmueller_time, &limit, &limit_time);
-    stop_length = top_stop_length(theta[0], limit_time);
+    stop_length = run_stop_length(theta[0], limit_time);
     clock.block = &block;
-    clock.top = 1;
     for (;;)
     {
-        if (!top_goes_on(qcc->length, theta[0], i, limit, limit_time,
+        if (!run_goes_on(qcc->length, theta[0], i, limit, limit_time,
                          stop_length))
         {
             /* the half run or the run ends between two blocks */
@@ -1693,7 +1684,7 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
             half_done = 1;
             limit = nb_iterations;
             limit_time = teichmueller_time;
-            stop_length = top_stop_length(theta[0], limit_time);
+            stop_length = run_stop_length(theta[0], limit_time);
             continue;
         }
 
@@ -1709,8 +1700,8 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
         clock.T0 = theta[0];
         clock.Lambda = qcc->length;
         while (limit_time > 0
-               && qcc->length - zorich_taken(&block, block.n) <= stop_length
-               && block_reached(&clock, block.n, 0., limit_time))
+               && block_reached_below(&clock, block.n, stop_length, 0.,
+                                      limit_time))
         {
             j = block_first_reached(&clock, done, block.n, 0., limit_time);
             code = zorich_apply(qcc, &block, j - done);
@@ -1729,7 +1720,7 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
             half_done = 1;
             limit = nb_iterations;
             limit_time = teichmueller_time;
-            stop_length = top_stop_length(theta[0], limit_time);
+            stop_length = run_stop_length(theta[0], limit_time);
         }
 
         code = zorich_apply(qcc, &block, block.n - done);
@@ -1740,7 +1731,7 @@ top_lyapunov_exponents_H_plus(quad_cover * qcc, size_t nb_iterations,
         if (code != LYAPUNOV_SUCCESS)
             return code;
         if (nb_ren != ren)
-            stop_length = top_stop_length(theta[0], limit_time);
+            stop_length = run_stop_length(theta[0], limit_time);
         ++i;
     }
 }
@@ -1768,11 +1759,13 @@ orthogonalize_run(quad_cover * qcc, double *theta, size_t nb_char,
 /* lyapunov_exponents_isotypic from the random lengths and vectors, theta  */
 /* set to 0, one Zorich step per block.                                    */
 /*                                                                         */
-/* The lengths are renormalized at the end of every block, so that the     */
-/* block starts from the total length Lambda = 1 and the time T_0 in       */
-/* theta[0], and the time after j steps of the block is T_j = T_0 -        */
-/* log(1 - s_j / Lambda). The vectors move by sub-blocks, which chain:     */
-/* a sub-block ends at the first of the end of the block, the first j at   */
+/* The lengths are divided by their total only once it falls below         */
+/* LYAPUNOV_RENORMALIZATION_LENGTH, at the end of a block, its logarithm   */
+/* then added to theta[0]: between two renormalizations theta[0] is T0,    */
+/* the time is T0 - log(qcc->length), and the time after j steps of a      */
+/* block is T_j = T0 - log(Lambda - s_j), Lambda the total length at the   */
+/* start of the block. The vectors move by sub-blocks, which chain: a      */
+/* sub-block ends at the first of the end of the block, the first j at     */
 /* which T_j reaches the time of the half run or of the run, and the first */
 /* j at which T_j has grown by orthogonalization_time since the last       */
 /* orthogonalization (the vectors are then orthogonalized, and projected,  */
@@ -1780,7 +1773,13 @@ orthogonalize_run(quad_cover * qcc, double *theta, size_t nb_char,
 /* that the orbit of the lengths, T and the steps do not depend on these   */
 /* splits. At the stop of the run inside a block the sums are taken with   */
 /* T_j and the run ends without moving the lengths; at the stop of the     */
-/* half run its record is taken with T_j and the block goes on.            */
+/* half run its record is taken with T_j and the block goes on. theta[0]   */
+/* and theta_half[0] hold the time at the two stops.                       */
+/*                                                                         */
+/* The tests of the time are made first on the length left, against        */
+/* stop_length for the stop and orth_length for the orthogonalization      */
+/* (reach_length), which change only with T0, the time of the stop and     */
+/* last_time.                                                              */
 static int
 lyapunov_run(quad_cover * qcc, size_t nb_iterations,
              double teichmueller_time, double orthogonalization_time,
@@ -1788,38 +1787,48 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
              size_t nb_char, size_t * dimensions, double *proj)
 {
     size_t i = 0, limit, done, cut, j;
-    double limit_time, last_time = 0., t_end, t_cut, t;
+    double limit_time, last_time = 0., t;
+    long double stop_length, orth_length;
     int code, half_done = 0, pending = 0, stop, orth;
     zorich_block block;
     block_clock clock;
 
     half_run_parameters(nb_iterations, teichmueller_time, &limit, &limit_time);
+    stop_length = run_stop_length(theta[0], limit_time);
+    orth_length = reach_length(theta[0], (long double) last_time
+                               + orthogonalization_time);
     clock.block = &block;
-    clock.top = 0;
     for (;;)
     {
-        if (!run_goes_on(i, theta[0], limit, limit_time))
+        if (!run_goes_on(qcc->length, theta[0], i, limit, limit_time,
+                         stop_length))
         {
             /* the half run or the run ends between two blocks; the raw */
             /* sums hold the growth of the vectors up to there          */
+            t = (double) (theta[0] - logl(qcc->length));
             if (pending)
             {
                 code = orthogonalize_run(qcc, theta, nb_char, dimensions, proj);
                 if (code != LYAPUNOV_SUCCESS)
                     return code;
-                last_time = theta[0];
+                last_time = t;
+                orth_length = reach_length(theta[0], (long double) last_time
+                                           + orthogonalization_time);
                 pending = 0;
             }
             if (half_done)
             {
+                theta[0] = t;
                 steps[1] = i;
                 return LYAPUNOV_SUCCESS;
             }
             memcpy(theta_half, theta, (qcc->nb_vectors + 1) * sizeof(double));
+            theta_half[0] = t;
             steps[0] = i;
             half_done = 1;
             limit = nb_iterations;
             limit_time = teichmueller_time;
+            stop_length = run_stop_length(theta[0], limit_time);
             continue;
         }
 
@@ -1831,45 +1840,43 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
 
         clock.T0 = theta[0];
         clock.Lambda = qcc->length;
-        /* t_end serves only the two tests below, which an upper bound of   */
-        /* T_n settles in most blocks without the logarithm                 */
-        t_end = block_time_below(&clock, block.n, limit_time, last_time,
-                                 orthogonalization_time);
         done = 0;
         for (;;)
         {
             /* the next split: the stop of the half run or of the run, at  */
             /* done itself when the half run stopped where the run stops   */
             cut = block.n;
-            stop = limit_time > 0 && t_end >= limit_time;
+            stop = limit_time > 0
+                && block_reached_below(&clock, block.n, stop_length, 0.,
+                                       limit_time);
             if (stop)
                 cut = block_first_reached(&clock, done, block.n, 0., limit_time);
             /* then an orthogonalization due up to it, before the stop or  */
             /* at it (the stop orthogonalizes anyway)                       */
             orth = 0;
-            if (cut > done)
+            if (cut > done
+                && block_reached_below(&clock, cut, orth_length, last_time,
+                                       orthogonalization_time))
             {
-                t_cut = cut == block.n ? t_end : (double) block_time(&clock, cut);
-                if (t_cut - last_time >= orthogonalization_time)
+                orth = 1;
+                /* The search starts after done: an orthogonalization just */
+                /* run at done leaves T_done - last_time = 0, below any    */
+                /* positive orthogonalization_time, and with               */
+                /* orthogonalization_time = 0 the one due at done was run  */
+                /* with the vectors as they are (pending is 0). At done =  */
+                /* 0, the T_0 of a block, rounded to a double, is the T_n  */
+                /* of the block before: without a renormalization between  */
+                /* them both are T0 - logl(Lambda - s_n) on the same       */
+                /* operands, and after one theta[0] holds T_n rounded to a */
+                /* double and the length is 1. No orthogonalization is     */
+                /* then due at done that was not due at the end of the     */
+                /* block before.                                           */
+                j = block_first_reached(&clock, done + 1, cut, last_time,
+                                        orthogonalization_time);
+                if (j < cut)
                 {
-                    orth = 1;
-                    /* The search starts after done: an orthogonalization  */
-                    /* just run at done leaves T_done - last_time = 0,     */
-                    /* below any positive orthogonalization_time, and with */
-                    /* orthogonalization_time = 0 the one due at done was  */
-                    /* run with the vectors as they are (pending is 0).    */
-                    /* Only the rounding of the new T_0 of a block, a      */
-                    /* double built from the length after the block,       */
-                    /* against the T_n of its last sub-block can make one  */
-                    /* due at done, by an ulp of T: it then runs one step  */
-                    /* later.                                              */
-                    j = block_first_reached(&clock, done + 1, cut, last_time,
-                                            orthogonalization_time);
-                    if (j < cut)
-                    {
-                        cut = j;
-                        stop = 0;
-                    }
+                    cut = j;
+                    stop = 0;
                 }
             }
 
@@ -1889,6 +1896,8 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
                     if (code != LYAPUNOV_SUCCESS)
                         return code;
                     last_time = t;
+                    orth_length = reach_length(theta[0], (long double) last_time
+                                               + orthogonalization_time);
                     pending = 0;
                 }
                 if (half_done)
@@ -1903,6 +1912,7 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
                 half_done = 1;
                 limit = nb_iterations;
                 limit_time = teichmueller_time;
+                stop_length = run_stop_length(theta[0], limit_time);
                 continue;
             }
             if (orth)
@@ -1911,6 +1921,8 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
                 if (code != LYAPUNOV_SUCCESS)
                     return code;
                 last_time = (double) block_time(&clock, done);
+                orth_length = reach_length(theta[0], (long double) last_time
+                                           + orthogonalization_time);
                 pending = 0;
             }
             if (done == block.n)
@@ -1920,10 +1932,16 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
         code = zorich_finish(qcc, &block);
         if (code != LYAPUNOV_SUCCESS)
             return code;
-        theta[0] -= logl(qcc->length);
-        code = renormalize_length_quad_cover(qcc);
-        if (code != LYAPUNOV_SUCCESS)
-            return code;
+        if (qcc->length < LYAPUNOV_RENORMALIZATION_LENGTH)
+        {
+            theta[0] -= logl(qcc->length);
+            code = renormalize_length_quad_cover(qcc);
+            if (code != LYAPUNOV_SUCCESS)
+                return code;
+            stop_length = run_stop_length(theta[0], limit_time);
+            orth_length = reach_length(theta[0], (long double) last_time
+                                       + orthogonalization_time);
+        }
         ++i;
     }
 }

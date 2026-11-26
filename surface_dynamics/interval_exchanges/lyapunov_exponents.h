@@ -9,6 +9,27 @@
 #define EPSILON_LENGTH_PROJECTION .0000000000000001L
 #define LENGTH_ERROR_TOLERANCE    .000000000001L
 
+/* The total length below which the runs of the cover code divide the      */
+/* lengths by their total (renormalize_length_quad_cover), tested at the   */
+/* end of a Zorich block. Between two renormalizations the total           */
+/* qcc->length is tracked by subtraction and the two lines are not         */
+/* projected: their roundings, absolute errors of the order of             */
+/* LDBL_EPSILON at the scale 1 of the last renormalization, are relative   */
+/* errors of the order of LDBL_EPSILON / LYAPUNOV_RENORMALIZATION_LENGTH   */
+/* at the next one, on the time (the logarithm of the total) and on the    */
+/* difference of the two lines, which case B of zorich_plan needs below a  */
+/* third of the total. A smaller bound saves little, the renormalizations  */
+/* being already rare and their number falling only as the inverse of the  */
+/* logarithm of the bound, while these errors grow as its inverse and lose */
+/* the time and the lengths, the more so as a block that shrinks the total */
+/* by a large factor ends far below the bound. The total stays at most 1   */
+/* and above the bound times the shrink of one block, and a length falls   */
+/* far below the total only on an excursion of the orbit towards the       */
+/* boundary, of probability in proportion to the ratio: the lengths stay   */
+/* far within [2^-8000, 2^8000], where zorich_fma emulates fmal exactly,   */
+/* and a length outside it goes to fmal itself.                            */
+#define LYAPUNOV_RENORMALIZATION_LENGTH 0.00001
+
 /***************************************************************/
 /* return codes of the functions below that return an int code */
 /* (new_generalized_permutation and new_quad_cover return NULL */

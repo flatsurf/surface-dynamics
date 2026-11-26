@@ -180,7 +180,8 @@ cdef int check_code(int code) except -1:
 def _report_failed_experiments(nb_failed, nb_experiments, nb_capped=0):
     r"""
     Report the experiments that gave a NaN or an infinity or met a tie of two
-    lengths, and those that reached ``nb_iterations`` before ``teichmueller_time``.
+    lengths, and those that reached ``nb_iterations`` before
+    ``teichmueller_time``.
 
     These experiments are left out of the averages. A ``RuntimeWarning``
     gives the number of each kind, and a ``RuntimeError`` is raised when no

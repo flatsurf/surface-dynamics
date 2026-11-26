@@ -112,8 +112,8 @@
   experiment with a non-finite value (NaN or infinity): it is now left out of
   the averages with a ``RuntimeWarning``, and a ``RuntimeError`` is raised
   when every experiment fails. An experiment that meets a tie of two lengths
-  in a Zorich step is left out in the same way. ``Origami.lyapunov_exponents_approx`` did not
-  return on a torus origami.
+  in a Zorich step is left out in the same way.
+  ``Origami.lyapunov_exponents_approx`` did not return on a torus origami.
 
 * Fixed ``floating_point=False`` being ignored by
   ``PermutationCover.lyapunov_exponents_H_plus``.
