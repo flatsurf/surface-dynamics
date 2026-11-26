@@ -863,6 +863,97 @@ zorich_power(quad_cover * qcc, size_t t, int inverse, size_t * out)
     }
 }
 
+/* fmal(x, y, z), correctly rounded. On the x87 extended format the fmal of */
+/* the libm spends most of its time switching the rounding mode and the     */
+/* exception flags; this is its algorithm without the switches: Dekker's     */
+/* exact product x y = m1 + m2, Knuth's exact sum z + m1 = a1 + a2, then     */
+/* a1 + v with v = a2 + m2 rounded to odd (Boldo and Melquiond, Emulation of */
+/* FMA and correctly rounded sums: proved algorithms using rounding to odd,  */
+/* IEEE Trans. Comput. 57(4), 2008). The rounding to odd is taken from the   */
+/* sum rounded to nearest and its exact error instead of the rounding mode:  */
+/* an inexact even sum is replaced by its neighbour on the side of the exact */
+/* value, which is odd. The bounds 2^-8000 and 2^8000 on the operands keep   */
+/* every intermediate value, the errors included, a normal number, where the */
+/* algorithm is exact; outside them, and on other formats, fmal itself.     */
+#if (defined(__x86_64__) || defined(__i386__)) && LDBL_MANT_DIG == 64 \
+    && LDBL_MAX_EXP == 16384
+typedef struct {
+    uint64_t mantissa;          /* the explicit integer bit is bit 63 */
+    uint16_t sign_exponent;
+} x87_bits;
+
+static inline int
+fma_in_range(long double x)
+{
+    long double a = fabsl(x);
+
+    return x == 0 || (a >= 0x1p-8000L && a <= 0x1p8000L);
+}
+
+static inline long double
+zorich_fma(long double x, long double y, long double z)
+{
+    const long double split = 0x1p32L + 1;
+    long double x1, y1, x2, y2, m1, m2, a1, a2, t1, t2, u, err;
+    x87_bits bits;
+
+    if (!(fma_in_range(x) && fma_in_range(y) && fma_in_range(z)))
+        return fmal(x, y, z);
+    /* a zero operand leaves one rounding, with the signs of zeros of fmal */
+    if (x == 0 || y == 0 || z == 0)
+        return x * y + z;
+
+    x1 = x * split;
+    y1 = y * split;
+    m1 = x * y;
+    x1 = (x - x1) + x1;
+    y1 = (y - y1) + y1;
+    x2 = x - x1;
+    y2 = y - y1;
+    m2 = (((x1 * y1 - m1) + x1 * y2) + x2 * y1) + x2 * y2;
+
+    a1 = z + m1;
+    t1 = a1 - z;
+    t2 = a1 - t1;
+    t1 = m1 - t1;
+    t2 = z - t2;
+    a2 = t1 + t2;
+    if (a1 == 0 && m2 == 0)
+        return z + m1;
+
+    u = a2 + m2;
+    t1 = u - a2;
+    t2 = u - t1;
+    err = (a2 - t2) + (m2 - t1);
+    if (err != 0)
+    {
+        memcpy(&bits, &u, sizeof(bits));
+        if ((bits.mantissa & 1) == 0)
+        {
+            if ((err > 0) == (u > 0))
+                bits.mantissa |= 1;
+            else if (bits.mantissa == UINT64_C(0x8000000000000000))
+            {
+                /* a power of two: the neighbour towards zero is the */
+                /* largest number of the binade below                */
+                bits.mantissa = UINT64_MAX;
+                bits.sign_exponent -= 1;
+            }
+            else
+                bits.mantissa -= 1;
+            memcpy(&u, &bits, sizeof(bits));
+        }
+    }
+    return a1 + u;
+}
+#else
+static inline long double
+zorich_fma(long double x, long double y, long double z)
+{
+    return fmal(x, y, z);
+}
+#endif
+
 int
 zorich_plan(quad_cover * qcc, zorich_block * block)
 {
@@ -923,16 +1014,16 @@ zorich_plan(quad_cover * qcc, zorich_block * block)
         return LYAPUNOV_ERROR_ARGUMENT;
     if (q < 1)
         q = 1;
-    rest = fmal(-q, L, W);
+    rest = zorich_fma(-q, L, W);
     while (rest < 0 && q > 1)
     {
         q -= 1;
-        rest = fmal(-q, L, W);
+        rest = zorich_fma(-q, L, W);
     }
     while (rest >= L)
     {
         q += 1;
-        rest = fmal(-q, L, W);
+        rest = zorich_fma(-q, L, W);
     }
     if (q >= (long double) (SIZE_MAX / r))
         return LYAPUNOV_ERROR_ARGUMENT;
@@ -964,8 +1055,8 @@ zorich_taken(const zorich_block * block, size_t j)
 {
     if (block->r == 0)
         return block->prefix[j];
-    return fmal((long double) (j / block->r), block->lap_length,
-                block->prefix[j % block->r]);
+    return zorich_fma((long double) (j / block->r), block->lap_length,
+                      block->prefix[j % block->r]);
 }
 
 int
@@ -1050,11 +1141,22 @@ zorich_apply(quad_cover * qcc, zorich_block * block, size_t j)
         }
     }
 
-    if (w->orientation == 1)
-        inverse_permutation(w->lab->sigma, s, degree);
+    if (degree == 1)
+    {
+        /* the identity, its cycle and the positions in it, and the inverse */
+        /* of the sheet permutation of every loser                          */
+        s[0] = s[1] = s[2] = s[4] = 0;
+        s[3] = 1;
+        qcc->perm_buffer[0] = 0;
+    }
     else
-        memcpy(s, w->lab->sigma, degree * sizeof(size_t));
-    zorich_cycles(qcc);
+    {
+        if (w->orientation == 1)
+            inverse_permutation(w->lab->sigma, s, degree);
+        else
+            memcpy(s, w->lab->sigma, degree * sizeof(size_t));
+        zorich_cycles(qcc);
+    }
 
     /* the losses of each interval of the nb losers touched */
     for (i = 0, y = first; i < nb; ++i, y = y->prev)
@@ -1081,7 +1183,7 @@ zorich_apply(quad_cover * qcc, zorich_block * block, size_t j)
         for (i = 0, y = first; i < r; ++i, y = y->prev)
         {
             eps = y->orientation * w->orientation;
-            if (y->orientation == -1)
+            if (y->orientation == -1 && degree > 1)
                 inverse_permutation(y->lab->sigma, qcc->perm_buffer, degree);
             zorich_add_gather(qcc, U, y, eps, qcc->perm_one, qcc->perm_buffer);
         }
@@ -1121,11 +1223,14 @@ zorich_apply(quad_cover * qcc, zorich_block * block, size_t j)
     /* the loss number q of the first e losers: eps U_y[s^(q + d)] */
     if (e > 0)
     {
-        zorich_power(qcc, q + d, 0, qcc->perm_one);
+        if (degree == 1)
+            qcc->perm_one[0] = 0;
+        else
+            zorich_power(qcc, q + d, 0, qcc->perm_one);
         for (i = 0, y = first; i < e; ++i, y = y->prev)
         {
             eps = y->orientation * w->orientation;
-            if (y->orientation == -1)
+            if (y->orientation == -1 && degree > 1)
                 inverse_permutation(y->lab->sigma, qcc->perm_buffer, degree);
             zorich_add_gather(qcc, vw, y, eps, qcc->perm_one, qcc->perm_buffer);
         }
@@ -1143,15 +1248,26 @@ zorich_apply(quad_cover * qcc, zorich_block * block, size_t j)
         count[2 * x] = count[2 * x + 1] = 0;
         if (a > 0)
         {
-            zorich_power(qcc, a, 0, qcc->perm_one);
-            for (k = 0; k < degree; ++k)
-                memcpy(qcc->buffer + m * k, y->lab->v + m * qcc->perm_one[k],
-                       m * sizeof(double));
+            /* at degree 1 the gather is a copy; it still goes through the */
+            /* buffer, since the order of the slices in v_storage is the   */
+            /* order of the columns of the orthogonalization               */
+            if (degree == 1)
+                memcpy(qcc->buffer, y->lab->v, m * sizeof(double));
+            else
+            {
+                zorich_power(qcc, a, 0, qcc->perm_one);
+                for (k = 0; k < degree; ++k)
+                    memcpy(qcc->buffer + m * k, y->lab->v + m * qcc->perm_one[k],
+                           m * sizeof(double));
+            }
             tmp = qcc->buffer;
             qcc->buffer = y->lab->v;
             y->lab->v = tmp;
         }
-        else
+        /* at degree 1 the sheet permutations are the identity */
+        if (degree == 1)
+            continue;
+        if (a == 0)
             for (k = 0; k < degree; ++k)
                 qcc->perm_one[k] = k;
         if (b > 0)
@@ -1273,6 +1389,27 @@ block_reached(const block_clock * c, size_t j, double base, double dt)
     return (double) block_time(c, j) - base >= dt;
 }
 
+/* T_j rounded to a double, on a clock with top 0, for the two tests of     */
+/* lyapunov_run, T_j >= limit_time (when limit_time > 0) and T_j - base >=  */
+/* dt, or an upper bound of it that fails both, which then gives the same   */
+/* answers. The bound -log(1 - x) <= x / (1 - x), x = s_j / Lambda, needs   */
+/* no logarithm; the relative 2^-40 added to it covers the roundings of     */
+/* both sides, and the rounding to a double and the subtraction of base     */
+/* keep the order.                                                          */
+static inline double
+block_time_below(const block_clock * c, size_t j, double limit_time,
+                 double base, double dt)
+{
+    long double x = zorich_taken(c->block, j) / c->Lambda;
+    long double y = x / (1 - x);
+    double u = (double) (c->T0 + y + (1 + fabsl(c->T0) + y) * 0x1p-40L);
+
+    if (x >= 0 && x < 1 && (limit_time <= 0 || u < limit_time)
+        && u - base < dt)
+        return u;
+    return (double) block_time(c, j);
+}
+
 /* The first j in [from, to] with s_j >= target, to if there is none. s_j   */
 /* is monotone in j, so that a binary search finds it; in a block of whole  */
 /* laps, floor(target / L) laps bracket it within three laps first, so that */
@@ -1322,20 +1459,32 @@ block_first_taken(const zorich_block * b, size_t from, size_t to,
 /* The first j in [from, to] at which block_reached(c, j, base, dt) holds,   */
 /* knowing that it holds at to. The candidate is the first j whose length    */
 /* left, Lambda - s_j, is below the one at which T_j reaches base + dt,      */
-/* widened by a relative 2^-30 as in top_stop_length; the exact test is then */
-/* made there and at the step before, which settles the usual case, and      */
-/* otherwise by a search doubling its steps from the candidate then a        */
-/* binary search, in O(log n) tests: the test is monotone in j.              */
+/* widened by a relative 2 delta as in top_stop_length. A length left below  */
+/* the same one narrowed by 2 delta settles the usual case there without a   */
+/* logarithm; otherwise the exact test is made there and at the step before, */
+/* and then by a search doubling its steps from the candidate then a binary  */
+/* search, in O(log n) tests: the test is monotone in j.                     */
 static size_t
 block_first_reached(const block_clock * c, size_t from, size_t to,
                     double base, double dt)
 {
     long double scale = c->top ? 1 : c->Lambda;
-    long double target = c->Lambda - scale
-        * expl(c->T0 - ((long double) base + dt)) * (1 + 0x1p-30L);
+    long double t = (long double) base + dt;
+    long double E = expl(c->T0 - t);
+    long double delta = 0x1p-30L + fabsl(t) * 0x1p-45L;
+    long double target = c->Lambda - scale * E * (1 + 2 * delta);
     size_t lo, hi, mid, step = 1;
 
     mid = block_first_taken(c->block, from, to, target);
+    /* The test fails before mid (s_j below the target, widened by more    */
+    /* than the roundings of T_j). It holds at mid when s_mid reaches the   */
+    /* length at which T_j exceeds t by delta, which covers the roundings   */
+    /* of T_j, of its conversion to a double, of the exponential and of the */
+    /* difference of lengths, when E is not too small and delta stays small */
+    /* against 1, settled without a logarithm.                              */
+    if (E >= 0x1p-20L && delta <= 0x1p-10L
+        && zorich_taken(c->block, mid) >= c->Lambda - scale * E * (1 - 2 * delta))
+        return mid;
     if (block_reached(c, mid, base, dt))
     {
         hi = mid;
@@ -1682,7 +1831,10 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
 
         clock.T0 = theta[0];
         clock.Lambda = qcc->length;
-        t_end = (double) block_time(&clock, block.n);
+        /* t_end serves only the two tests below, which an upper bound of   */
+        /* T_n settles in most blocks without the logarithm                 */
+        t_end = block_time_below(&clock, block.n, limit_time, last_time,
+                                 orthogonalization_time);
         done = 0;
         for (;;)
         {
