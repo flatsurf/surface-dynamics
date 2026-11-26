@@ -1352,7 +1352,9 @@ block_first_reached(const block_clock * c, size_t from, size_t to,
             if (!block_reached(c, lo, base, dt))
                 break;
             hi = lo;
-            step *= 2;
+            /* a block length may exceed 2^63: the step stays there */
+            if (step <= SIZE_MAX / 2)
+                step *= 2;
         }
     }
     else
@@ -1369,7 +1371,8 @@ block_first_reached(const block_clock * c, size_t from, size_t to,
             if (block_reached(c, hi, base, dt))
                 break;
             lo = hi;
-            step *= 2;
+            if (step <= SIZE_MAX / 2)
+                step *= 2;
         }
     }
     /* the test fails at lo and holds at hi */
@@ -1698,6 +1701,16 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
                 if (t_cut - last_time >= orthogonalization_time)
                 {
                     orth = 1;
+                    /* The search starts after done: an orthogonalization  */
+                    /* just run at done leaves T_done - last_time = 0,     */
+                    /* below any positive orthogonalization_time, and with */
+                    /* orthogonalization_time = 0 the one due at done was  */
+                    /* run with the vectors as they are (pending is 0).    */
+                    /* Only the rounding of the new T_0 of a block, a      */
+                    /* double built from the length after the block,       */
+                    /* against the T_n of its last sub-block can make one  */
+                    /* due at done, by an ulp of T: it then runs one step  */
+                    /* later.                                              */
                     j = block_first_reached(&clock, done + 1, cut, last_time,
                                             orthogonalization_time);
                     if (j < cut)

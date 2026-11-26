@@ -170,13 +170,17 @@ cdef int check_code(int code) except -1:
         raise RuntimeError("the lengths of the top and of the bottom intervals cannot be renormalized")
     if code == LYAPUNOV_ERROR_LAPACK:
         raise RuntimeError("a LAPACK routine failed in the orthogonalization of the vectors")
+    if code == LYAPUNOV_TIE:
+        # the runs count a tie as a failed experiment before reaching this
+        # check, so it only guards a direct call
+        raise RuntimeError("two equal lengths compared in a Zorich step")
     raise RuntimeError("unknown error code {} in the computation of Lyapunov exponents".format(code))
 
 
 def _report_failed_experiments(nb_failed, nb_experiments, nb_capped=0):
     r"""
-    Report the experiments that gave a NaN or an infinity, and those that
-    reached ``nb_iterations`` before ``teichmueller_time``.
+    Report the experiments that gave a NaN or an infinity or met a tie of two
+    lengths, and those that reached ``nb_iterations`` before ``teichmueller_time``.
 
     These experiments are left out of the averages. A ``RuntimeWarning``
     gives the number of each kind, and a ``RuntimeError`` is raised when no
@@ -198,11 +202,11 @@ def _report_failed_experiments(nb_failed, nb_experiments, nb_capped=0):
         sage: _report_failed_experiments(1, 3)
         doctest:warning
         ...
-        RuntimeWarning: 1 of 3 experiments gave a non-finite value and are left out of the averages
+        RuntimeWarning: 1 of 3 experiments failed (non-finite value or tie of two lengths) and are left out of the averages
         sage: _report_failed_experiments(3, 3)
         Traceback (most recent call last):
         ...
-        RuntimeError: all 3 experiments gave a non-finite value
+        RuntimeError: all 3 experiments failed (non-finite value or tie of two lengths)
 
     The experiments stopped by ``nb_iterations``::
 
@@ -213,11 +217,11 @@ def _report_failed_experiments(nb_failed, nb_experiments, nb_capped=0):
         sage: _report_failed_experiments(0, 3, 3)
         Traceback (most recent call last):
         ...
-        RuntimeError: all 3 experiments are left out: 0 gave a non-finite value and 3 reached nb_iterations before teichmueller_time; raise nb_iterations
+        RuntimeError: all 3 experiments are left out: 0 failed (non-finite value or tie of two lengths) and 3 reached nb_iterations before teichmueller_time; raise nb_iterations
         sage: _report_failed_experiments(1, 3, 2)
         Traceback (most recent call last):
         ...
-        RuntimeError: all 3 experiments are left out: 1 gave a non-finite value and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
+        RuntimeError: all 3 experiments are left out: 1 failed (non-finite value or tie of two lengths) and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
 
     TESTS::
 
@@ -226,17 +230,17 @@ def _report_failed_experiments(nb_failed, nb_experiments, nb_capped=0):
         ....:     warnings.simplefilter("always")
         ....:     _report_failed_experiments(1, 4, 2)
         sage: [str(x.message) for x in w]
-        ['1 of 4 experiments gave a non-finite value and are left out of the averages',
+        ['1 of 4 experiments failed (non-finite value or tie of two lengths) and are left out of the averages',
          '2 of 4 experiments reached nb_iterations before teichmueller_time and are left out of the averages; raise nb_iterations']
     """
     if nb_failed + nb_capped == nb_experiments:
         if nb_capped == 0:
-            raise RuntimeError("all {} experiments gave a non-finite value".format(nb_experiments))
-        raise RuntimeError("all {} experiments are left out: {} gave a non-finite value and {} reached "
+            raise RuntimeError("all {} experiments failed (non-finite value or tie of two lengths)".format(nb_experiments))
+        raise RuntimeError("all {} experiments are left out: {} failed (non-finite value or tie of two lengths) and {} reached "
                            "nb_iterations before teichmueller_time; raise nb_iterations".format(
                                nb_experiments, nb_failed, nb_capped))
     if nb_failed:
-        warnings.warn("{} of {} experiments gave a non-finite value and are left out of the averages".format(
+        warnings.warn("{} of {} experiments failed (non-finite value or tie of two lengths) and are left out of the averages".format(
             nb_failed, nb_experiments), RuntimeWarning, stacklevel=2)
     if nb_capped:
         warnings.warn("{} of {} experiments reached nb_iterations before teichmueller_time and are left out "
@@ -1622,7 +1626,7 @@ def lyapunov_exponents_H_plus_cover(
         ....:                                 teichmueller_time=10**6)
         Traceback (most recent call last):
         ...
-        RuntimeError: all 2 experiments are left out: 0 gave a non-finite value and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
+        RuntimeError: all 2 experiments are left out: 0 failed (non-finite value or tie of two lengths) and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
 
         sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**10, [2], None, seed=-1)
         Traceback (most recent call last):

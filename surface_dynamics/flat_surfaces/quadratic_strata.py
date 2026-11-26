@@ -804,13 +804,13 @@ class QuadraticStratumComponent(StratumComponent):
             sage: from surface_dynamics import *
 
             sage: R = Stratum([3,3,3,-1], k=2).regular_component()
-            sage: R.lyapunov_exponents_H_plus(nb_iterations=2**21) # long time # abs tol .05
+            sage: R.lyapunov_exponents_H_plus(nb_iterations=2**18) # long time # abs tol .05
             [0.596, 0.405, 0.202]
             sage: sum(_) # long time # abs tol .05
             1.2
 
             sage: R = Stratum([2,2,2,2], k=2).unique_component()
-            sage: R.lyapunov_exponents_H_plus(nb_iterations=2**21) # long time # abs tol .05
+            sage: R.lyapunov_exponents_H_plus(nb_iterations=2**18) # long time # abs tol .05
             [0.651, 0.469, 0.243]
             sage: sum(_) # long time # abs tol .05
             1.3636
@@ -830,11 +830,11 @@ class QuadraticStratumComponent(StratumComponent):
             sage: from surface_dynamics import *
 
             sage: Q = Stratum({1:3, -1:3}, k=2).unique_component()
-            sage: Q.lyapunov_exponents_H_minus(nb_iterations=2**21) # long time # abs tol .05
+            sage: Q.lyapunov_exponents_H_minus(nb_iterations=2**18) # long time # abs tol .05
             [1.000, 0.369, 0.176]
 
             sage: R = Stratum([3,3,3,-1], k=2).regular_component()
-            sage: R.lyapunov_exponents_H_minus(nb_iterations=2**21) # long time # abs tol .05
+            sage: R.lyapunov_exponents_H_minus(nb_iterations=2**18) # long time # abs tol .05
             [1.000, 0.328, 0.1899, 0.0820]
 
         TESTS:

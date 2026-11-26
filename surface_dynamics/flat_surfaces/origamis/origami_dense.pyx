@@ -2087,7 +2087,7 @@ cdef class Origami_dense_pyx:
             sage: o.lyapunov_exponents_approx(nb_iterations=2**4, teichmueller_time=10**6)
             Traceback (most recent call last):
             ...
-            RuntimeError: all 4 experiments are left out: 0 gave a non-finite value and 4 reached nb_iterations before teichmueller_time; raise nb_iterations
+            RuntimeError: all 4 experiments are left out: 0 failed (non-finite value or tie of two lengths) and 4 reached nb_iterations before teichmueller_time; raise nb_iterations
 
         TESTS:
 
@@ -2138,7 +2138,7 @@ cdef class Origami_dense_pyx:
             sage: torus.lyapunov_exponents_approx(nb_vectors=1, nb_iterations=64)
             Traceback (most recent call last):
             ...
-            RuntimeError: all 4 experiments gave a non-finite value
+            RuntimeError: all 4 experiments failed (non-finite value or tie of two lengths)
             sage: torus.lyapunov_exponents_approx(return_error=True)
             ([], [])
 

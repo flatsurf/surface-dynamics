@@ -1303,7 +1303,7 @@ class PermutationCover:
             ....:                             teichmueller_time=10**6)
             Traceback (most recent call last):
             ...
-            RuntimeError: all 2 experiments are left out: 0 gave a non-finite value and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
+            RuntimeError: all 2 experiments are left out: 0 failed (non-finite value or tie of two lengths) and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
 
             sage: q = Stratum([1,1,-1,-1], k=2).one_component()
             sage: q.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.1
@@ -1828,7 +1828,7 @@ class PermutationCover:
             from math import log, floor
             output_file.write("sample of %d experiments\n" % nb_experiments)
             if nb_failed:
-                output_file.write("%d experiments with a non-finite value\n" % nb_failed)
+                output_file.write("%d failed experiments (non-finite value or tie of two lengths)\n" % nb_failed)
             if nb_capped:
                 output_file.write("%d experiments reached nb_iterations before teichmueller_time\n" % nb_capped)
             if teichmueller_time is None:
