@@ -68,6 +68,17 @@
   ``'lapack'`` (that of LAPACK) or ``'auto'`` (``'householder'`` for small
   blocks of vectors, ``'lapack'`` for large ones).
 
+* Added the argument ``isotypic_group`` (default ``'deck'``) to
+  ``PermutationCover.lyapunov_exponents_H_plus`` and
+  ``PermutationCover.isotypic_projectors``: with ``'monodromy'``,
+  ``isotypic_decomposition`` splits the exponents by the real characters of
+  the monodromy group instead of the deck group, each exponent of the part of
+  a character `\chi` coming `\dim \chi^H` times (`H` the stabilizer of a
+  sheet). On a regular cover the parts are those of the deck group; on
+  another one they split them further. The parts are computed from the
+  orbits of the monodromy group on the pairs of sheets, without its elements
+  nor its character table, which only naming a part by its character needs.
+
 * Added the build variable ``SURFACE_DYNAMICS_LAPACK`` that links the Lyapunov
   exponents extension to a LAPACK library of the system (``system``, or the
   name of a pkg-config package) instead of the routines of SciPy, the
