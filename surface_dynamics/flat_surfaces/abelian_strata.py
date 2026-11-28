@@ -1122,18 +1122,36 @@ class AbelianStratumComponent(StratumComponent):
         r"""
         Return the approximate Lyapunov exponents of the KZ-cocycle.
 
+        All keywords are sent to
+        :meth:`~surface_dynamics.interval_exchanges.labelled.LabelledPermutationIET.lyapunov_exponents_approx`
+        of the permutation representative of this component, with its
+        default ``teichmueller_time`` and ``orthogonalization_time``
+        (functions of the input) when they are not given.
+
         EXAMPLES::
 
             sage: from surface_dynamics import Stratum
 
-            sage: Stratum([2], k=1).unique_component().lyapunov_exponents_approx(nb_iterations=2**17)  # abs tol .05
+            sage: Stratum([2], k=1).unique_component().lyapunov_exponents_approx(teichmueller_time=63000)  # abs tol .05
             [1.000, 0.333]
 
             sage: H4hyp, H4odd = Stratum([4], k=1).components()
-            sage: H4hyp.lyapunov_exponents_approx(nb_iterations=2**17) # abs tol .05
+            sage: H4hyp.lyapunov_exponents_approx(teichmueller_time=39000) # abs tol .05
             [1.000, 0.616, 0.184]
-            sage: H4odd.lyapunov_exponents_approx(nb_iterations=2**17) # abs tol .05
+            sage: H4odd.lyapunov_exponents_approx(teichmueller_time=39000) # abs tol .05
             [1.000, 0.418, 0.182]
+
+        TESTS:
+
+        The deprecation warning of ``nb_iterations`` alone names the line of
+        the caller, not a line of the library::
+
+            sage: import warnings
+            sage: with warnings.catch_warnings(record=True) as w:
+            ....:     warnings.simplefilter("always")
+            ....:     _ = H4hyp.lyapunov_exponents_approx(nb_iterations=2**8, nb_experiments=2)
+            sage: [x.filename.startswith('<doctest') for x in w if x.category is DeprecationWarning]
+            [True]
         """
         perm = self.permutation_representative(reduced=False)
         return perm.lyapunov_exponents_approx(**kargs)

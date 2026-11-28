@@ -22,6 +22,7 @@ from libc.math cimport fabs, sqrt, NAN
 from cysignals.signals cimport sig_on, sig_off
 from cysignals.memory cimport check_malloc, sig_free
 from scipy.linalg.cython_lapack cimport dgelqf, dorglq
+import sys
 import warnings
 from math import isnan, isinf
 from operator import index
@@ -446,6 +447,311 @@ def _teichmueller_time_to_double(teichmueller_time):
     return t
 
 
+# The default counts are deterministic functions of the input, so that a
+# seed gives the same output on every machine. The default Teichmüller time
+# is the budget of a call, less its fixed cost, over a model of the cost of
+# a unit of Teichmüller time; the coefficients below are in seconds.
+#
+# the Teichmüller time per Zorich step: _TAU_LETTER / d + _TAU_SQUARE / d^2
+_TAU_LETTER = 1.52
+_TAU_SQUARE = 1.59
+# a Zorich step: a fixed part, the permutations of the sheets (per sheet)
+# and the labels of the vectors (per vector and sheet); the lengths,
+# renormalized only when small, leave no part per letter
+_STEP = 6.45e-08
+_STEP_SHEET = 3.90e-08
+_STEP_VECTOR = 2.36e-09
+# a Zorich step of the one-vector path
+_SINGLE_STEP = 6.39e-08
+_SINGLE_STEP_SHEET = 4.20e-08
+# an orthogonalization: a fixed part, the normalization (per entry of the
+# vectors), the LQ of LAPACK from _LAPACK_FROM vectors (per entry and
+# vector; the hand-written LQ below costs as the normalization does) and
+# the dense projections (per entry of the projectors and vector)
+_ORTH = 4.72e-07
+_ORTH_ENTRY = 1.63e-08
+_ORTH_LAPACK = 1.31e-10
+_ORTH_PROJECTION = 7.69e-10
+_LAPACK_FROM = 23
+# the fixed cost of a call: a constant, the cover (per square of its
+# dimension), the projectors (a constant and, per character, the square of
+# the dimension)
+_CALL = 2.87e-4
+_CALL_SQUARE = 6.39e-8
+_PROJECTORS = 4.23e-3
+_PROJECTORS_SQUARE = 3.20e-6
+_BUDGET = 3.0
+# the first units of time are a transient on the large strata
+_MIN_TIME = 100
+
+
+def _zorich_speed(d):
+    r"""
+    Return the model of the Teichmüller time per Zorich step on a stratum
+    with ``d`` letters, which the default ``teichmueller_time`` uses.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _zorich_speed
+        sage: _zorich_speed(4)  # abs tol 1e-12
+        0.479375
+    """
+    return _TAU_LETTER / d + _TAU_SQUARE / d**2
+
+
+def _cost_per_time(d, N, k, nb_chars, orthogonalization_time):
+    r"""
+    Return the model of the cost, in seconds, of one unit of Teichmüller
+    time of one experiment.
+
+    The cost of the Zorich steps is divided by the Teichmüller time of a
+    step, and that of an orthogonalization by the time between two, the
+    first Zorich step past ``orthogonalization_time`` being half a step
+    later on average. A single vector without projections is never
+    orthogonalized.
+
+    INPUT:
+
+    - ``d`` -- the number of letters
+
+    - ``N`` -- the degree of the cover
+
+    - ``k`` -- the number of vectors
+
+    - ``nb_chars`` -- the number of characters with projections, ``0``
+      without
+
+    - ``orthogonalization_time`` -- the interval between two
+      orthogonalizations
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _cost_per_time
+        sage: _cost_per_time(4, 1, 1, 0, 16)  # abs tol 1e-11
+        2.2091e-07
+        sage: _cost_per_time(4, 1, 2, 0, 16)  # abs tol 1e-11
+        2.6285e-07
+    """
+    tau = _zorich_speed(d)
+    if k == 1 and not nb_chars:
+        return _SINGLE_STEP * (1 / tau) + _SINGLE_STEP_SHEET * (N / tau)
+    n = N * d
+    rate = 1 / (orthogonalization_time + tau / 2)
+    # floating-point addition is not associative: a fixed order of the
+    # terms keeps the default time, rounded from this cost, reproducible
+    c = _STEP * (1 / tau) + _STEP_SHEET * (N / tau) + _STEP_VECTOR * (k * N / tau)
+    c = c + _ORTH * (1 * rate) + _ORTH_ENTRY * (n * k * rate)
+    if k >= _LAPACK_FROM:
+        c = c + _ORTH_LAPACK * (n * k * k * rate)
+    if nb_chars:
+        c = c + _ORTH_PROJECTION * (n * n * k * rate)
+    return c
+
+
+def _fixed_cost(d, N, nb_chars):
+    r"""
+    Return the model of the fixed cost, in seconds, of a call: a constant,
+    the cover, and the projectors of the characters when ``nb_chars`` is
+    positive.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _fixed_cost
+        sage: _fixed_cost(4, 1, 0)  # abs tol 1e-12
+        0.0002880224
+        sage: _fixed_cost(3, 7, 4)  # abs tol 1e-12
+        0.0101899799
+    """
+    n = N * d
+    f = _CALL * 1 + _CALL_SQUARE * (n * n)
+    if nb_chars:
+        f = f + _PROJECTORS + _PROJECTORS_SQUARE * (n * n * nb_chars)
+    return f
+
+
+def _round2(x):
+    r"""
+    Return the positive real number ``x`` rounded to two significant digits.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _round2
+        sage: _round2(1234567.8), _round2(856.2), _round2(0.01234)
+        (1200000, 860, 0.012)
+    """
+    from math import floor, log10
+    x = float(x)
+    e = floor(log10(x)) - 1
+    v = round(x / 10**e) * 10**e
+    return int(v) if v >= 10 else float('%.2g' % v)
+
+
+def _default_orthogonalization_time(d, N, k, p, nb_chars):
+    r"""
+    Return the default ``orthogonalization_time``.
+
+    Over an interval `dT` the vectors separate by a factor `\exp(\mathrm{gap}\,
+    dT)`, `\mathrm{gap}` the difference between the first and the last
+    exponent they carry, and the LQ factorization breaks down as
+    `\mathrm{gap}\, dT` approaches `\log(1/\epsilon)`, about 36. The interval
+    is 16 when the vectors carry the non-negative exponents only (``k <= p``),
+    where the gap is at most 1, and 4 beyond, where the negative exponents
+    bring it up to 2 and lose their accuracy sooner.
+
+    It is 4 too on a cover without projections: such a run may carry two
+    close exponents, an exponent of the base pulled back beside one of the
+    cover, whose split follows any perturbation; a long interval gives it a
+    signed bias, which the dispersion between the experiments does not
+    show. The input does not tell such a pair, hence the short interval on
+    every cover without projections.
+
+    INPUT:
+
+    - ``d`` -- the number of letters
+
+    - ``N`` -- the degree of the cover
+
+    - ``k`` -- the number of vectors of the run, a tested one included
+
+    - ``p`` -- the number of non-negative exponents (the genus, or the sum
+      of the dimensions of the characters), or ``None`` when it is not known,
+      which counts as ``k > p``
+
+    - ``nb_chars`` -- the number of characters with projections, ``0``
+      without
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _default_orthogonalization_time
+        sage: _default_orthogonalization_time(4, 1, 2, 2, 0)
+        16
+        sage: _default_orthogonalization_time(4, 1, 3, 2, 0)
+        4
+        sage: _default_orthogonalization_time(4, 5, 8, 8, 0)
+        4
+        sage: _default_orthogonalization_time(3, 7, 6, 6, 3)
+        16
+        sage: _default_orthogonalization_time(4, 1, 2, None, 0)
+        4
+    """
+    if p is None or k > p or (N > 1 and nb_chars == 0):
+        return 4
+    return 16
+
+
+def _default_teichmueller_time(d, N, k, p, nb_chars, nb_experiments):
+    r"""
+    Return the default ``teichmueller_time``.
+
+    It is a deterministic function of the input, sized for a call of a few
+    seconds, the same on every machine so that a seed gives the same output
+    everywhere: the budget of a call less its fixed cost (see
+    :func:`_fixed_cost`), over the cost of the ``nb_experiments``
+    experiments per unit of Teichmüller time at the default interval (see
+    :func:`_cost_per_time` and :func:`_default_orthogonalization_time`), with
+    two significant digits and at least 100, the first units of time being a
+    transient on the large strata.
+
+    INPUT: those of :func:`_default_orthogonalization_time`, and
+    ``nb_experiments``
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _default_teichmueller_time
+        sage: _default_teichmueller_time(4, 1, 2, 2, 0, 10)
+        1100000
+        sage: _default_teichmueller_time(397, 1, 100, 100, 0, 10)
+        1900
+        sage: _default_teichmueller_time(397, 1, 100, 100, 0, 10**6)
+        100
+    """
+    dT = _default_orthogonalization_time(d, N, k, p, nb_chars)
+    c = _cost_per_time(d, N, k, nb_chars, dT)
+    T = (_BUDGET - _fixed_cost(d, N, nb_chars)) / (nb_experiments * c)
+    return max(_MIN_TIME, _round2(T)) if T > 0 else _MIN_TIME
+
+
+def _warn_nb_iterations_alone(nb_iterations, teichmueller_time):
+    r"""
+    Warn that ``nb_iterations`` without ``teichmueller_time`` is deprecated.
+
+    The public methods call it once, and pass the counts on to private
+    methods that do not warn. The warning names the first frame outside
+    ``surface_dynamics``, the line of the user: a call through a stratum,
+    which goes through a labelled method, is then shown under the default
+    filters, which ignore a ``DeprecationWarning`` attributed to a library
+    module.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _warn_nb_iterations_alone
+        sage: _warn_nb_iterations_alone(None, None)
+        sage: _warn_nb_iterations_alone(2**10, 100)
+        sage: _warn_nb_iterations_alone(2**10, None)
+        doctest:warning
+        ...
+        DeprecationWarning: nb_iterations without teichmueller_time is deprecated: nb_iterations counts Zorich steps, whose Teichmüller time depends on the stratum; give teichmueller_time, of which nb_iterations is then a cap on the Zorich steps
+    """
+    if nb_iterations is not None and teichmueller_time is None:
+        warnings.warn("nb_iterations without teichmueller_time is deprecated: nb_iterations counts Zorich steps, "
+                      "whose Teichmüller time depends on the stratum; give teichmueller_time, of which "
+                      "nb_iterations is then a cap on the Zorich steps", DeprecationWarning,
+                      stacklevel=_user_stacklevel())
+
+
+def _user_stacklevel():
+    r"""
+    Return the ``stacklevel`` of :func:`warnings.warn`, called from this
+    module, that names the first frame outside ``surface_dynamics``.
+
+    A Cython function has no frame: level 1 is the innermost Python frame,
+    the caller of the function of this module that warns.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _user_stacklevel
+        sage: _user_stacklevel()
+        1
+    """
+    frame = sys._getframe(0)
+    level = 1
+    while frame is not None and frame.f_globals.get('__name__', '').startswith('surface_dynamics.'):
+        frame = frame.f_back
+        level += 1
+    return level
+
+
+def _resolve_counts(nb_iterations, teichmueller_time, orthogonalization_time,
+                    d, N, k, p, nb_chars, nb_experiments):
+    r"""
+    Return the triple ``(nb_iterations, teichmueller_time,
+    orthogonalization_time)`` of a run, the defaults filled in.
+
+    Both counts ``None`` give the default time without cap; a time alone, no
+    cap; ``nb_iterations`` alone, a run of that many Zorich steps without a
+    time (deprecated, see :func:`_warn_nb_iterations_alone`, which the caller
+    has called). An interval ``None`` gives the default interval.
+
+    INPUT: the counts of a method, then those of
+    :func:`_default_teichmueller_time`
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _resolve_counts
+        sage: _resolve_counts(None, None, None, 4, 1, 2, 2, 0, 10)
+        (None, 1100000, 16)
+        sage: _resolve_counts(2**10, None, None, 4, 1, 2, 2, 0, 10)
+        (1024, None, 16)
+        sage: _resolve_counts(2**10, 100, 1, 4, 1, 3, 2, 0, 10)
+        (1024, 100, 1)
+    """
+    if nb_iterations is None and teichmueller_time is None:
+        teichmueller_time = _default_teichmueller_time(d, N, k, p, nb_chars, nb_experiments)
+    if orthogonalization_time is None:
+        orthogonalization_time = _default_orthogonalization_time(d, N, k, p, nb_chars)
+    return nb_iterations, teichmueller_time, orthogonalization_time
+
+
 def _seed_to_uint64(seed):
     r"""
     Return the seed as an integer between 0 and `2^{64} - 1`.
@@ -733,6 +1039,21 @@ cdef tuple _check_cover_arguments(gp, k, twin, sigma):
     return n, sigma, degree
 
 
+cdef list _check_dimensions(dimensions):
+    r"""
+    Check the argument ``dimensions`` of
+    :func:`_lyapunov_exponents_H_plus_cover_raw` and return it as a list of
+    Python integers.
+    """
+    try:
+        dims = [index(d) for d in dimensions]
+    except TypeError:
+        dims = None
+    if not dims or any(d < 0 for d in dims):
+        raise ValueError("dimensions (={}) must be a non-empty list of non-negative integers".format(dimensions))
+    return dims
+
+
 def _lyapunov_exponents_H_plus_cover_raw(
         gp, k, twin, sigma,
         nb_experiments, nb_iterations,
@@ -748,7 +1069,8 @@ def _lyapunov_exponents_H_plus_cover_raw(
 
     - ``orthogonalization_time`` -- a non-negative finite real number
       (default: 0); see :func:`lyapunov_exponents_H_plus_cover`, whose
-      default is 1. A single vector without projections ignores it.
+      default is a function of the input. A single vector without
+      projections ignores it.
 
     - ``orthogonalization`` -- (default: ``'auto'``) the method that
       orthonormalizes the vectors: ``'gram-schmidt'``, ``'householder'``,
@@ -912,12 +1234,7 @@ def _lyapunov_exponents_H_plus_cover_raw(
     n, sigma, degree = _check_cover_arguments(gp, k, twin, sigma)
     size = n * degree
 
-    try:
-        dims = [index(d) for d in dimensions]
-    except TypeError:
-        dims = None
-    if not dims or any(d < 0 for d in dims):
-        raise ValueError("dimensions (={}) must be a non-empty list of non-negative integers".format(dimensions))
+    dims = _check_dimensions(dimensions)
     nc = len(dims)
     nb_vectors_py = sum(dims)
     if not 1 <= nb_vectors_py <= size:
@@ -1453,7 +1770,7 @@ def lyapunov_exponents_H_plus_cover(
         dimensions,
         np.ndarray[np.float64_t, ndim=3] projections,
         seed=None, first_experiment=0, teichmueller_time=None,
-        orthogonalization_time=1, orthogonalization='auto'):
+        orthogonalization_time=None, orthogonalization='auto'):
     r"""
     Compute the Lyapunov exponents of the H^+ part of the KZ-cocycle for covering locii.
 
@@ -1499,28 +1816,25 @@ def lyapunov_exponents_H_plus_cover(
       Rauzy step depends on the stratum, so that a given time gives a
       comparable precision on every stratum. ``nb_iterations`` is then a
       cap: an experiment that reaches it first is left out with a warning.
-      ``nb_iterations`` and ``teichmueller_time`` can not both be ``None``
+      ``nb_iterations`` and ``teichmueller_time`` can not both be ``None``:
+      this function has no default time (the methods have one, see
+      :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`)
 
-    - ``orthogonalization_time`` -- a non-negative finite real number
-      (default: 1); with several vectors, or with projections, the vectors
-      are orthogonalized (and projected) only once the Teichmüller time has
-      grown by at least this amount since their last orthogonalization, and
-      at the end of the half run and of the run; ``0`` orthogonalizes at
-      every Rauzy step. The orbit, the Teichmüller time and the number of
-      steps do not depend on it.
+    - ``orthogonalization_time`` -- a non-negative finite real number, or
+      ``None`` (default) for the default interval below; with several
+      vectors, or with projections, the vectors are orthogonalized (and
+      projected) only once the Teichmüller time has grown by at least this
+      amount since their last orthogonalization, and at the end of the half
+      run and of the run; ``0`` orthogonalizes at every Rauzy step. The
+      orbit, the Teichmüller time and the number of steps do not depend on
+      it.
 
       Cost: an orthogonalization of `k` vectors of size `d` (the number of
       intervals times the degree of the cover) costs `O(d k^2)` operations,
       against `O(k)` for a step of Rauzy induction, and the Teichmüller time
       of a step decreases as the number of intervals grows; at every step the
       orthogonalization dominates the run as soon as `d` and `k` are large,
-      and an interval of order 1 removes most of its cost. A longer interval
-      than the default pays off on large strata only: at the default
-      interval the orthogonalizations still weigh only when `d` and `k` are
-      large, since the Teichmüller time of a step falls as the number of
-      intervals grows and so more steps separate two orthogonalizations. On
-      a small stratum the steps dominate already, and a longer interval only
-      brings the loss of accuracy closer (see *Accuracy*).
+      and an interval of a few units of time removes most of its cost.
 
       Accuracy: over an interval `dT` the vectors separate by a factor
       `\exp(\mathrm{gap}\, dT)`, where `\mathrm{gap}` is the difference
@@ -1531,8 +1845,17 @@ def lyapunov_exponents_H_plus_cover(
       ``double`` (about `1.1 \cdot 10^{-16}`): the loss stays far below the
       statistical error while `\mathrm{gap}\, dT` is a few units, and the
       results break down as `\mathrm{gap}\, dT` approaches
-      `\log(1/\epsilon)`, about 36. The default keeps `\mathrm{gap}\, dT` at
-      most 2.
+      `\log(1/\epsilon)`, about 36.
+
+      Default: 16 when the vectors carry the non-negative exponents only,
+      where the gap is at most 1, and 4 beyond, where the negative exponents
+      bring the gap up to 2 and lose their accuracy sooner. It is 4 too on a
+      cover without projections: such a run may carry two close exponents,
+      an exponent of the base pulled back beside one of the cover, whose
+      split follows any perturbation; a long interval gives it a signed bias,
+      which the dispersion between the experiments does not show, and the
+      input does not tell such a pair. This function does not know the
+      number of non-negative exponents and takes 4; the methods know it.
 
     - ``orthogonalization`` -- (default: ``'auto'``) the method that
       orthonormalizes the vectors (each block of the vectors of a character
@@ -1596,12 +1919,13 @@ def lyapunov_exponents_H_plus_cover(
         sage: res  # random
         [[0.0590, 0.0589], [0.98, 1.01], [0.32, 0.34]]
 
-    The values are the ratios of the raw sums of the experiments::
+    The values are the ratios of the raw sums of the experiments, at the
+    default interval 4 of this function::
 
         sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _lyapunov_exponents_H_plus_cover_raw
         sage: records, _, _ = _lyapunov_exponents_H_plus_cover_raw(
         ....:     gp, 4, twin, None, 2, 2**14, [2], None, seed=1, teichmueller_time=100,
-        ....:     orthogonalization_time=1)
+        ....:     orthogonalization_time=4)
         sage: res == [[sums[0] / steps for steps, sums, _, _ in records]] + \
         ....:        [[sums[i] / (2 * sums[0]) for _, sums, _, _ in records] for i in (1, 2)]
         True
@@ -1658,6 +1982,14 @@ def lyapunov_exponents_H_plus_cover(
         Traceback (most recent call last):
         ...
         ValueError: dimensions (=[-1, 2]) must be a non-empty list of non-negative integers
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 2, 2**14, [2.5], None)
+        Traceback (most recent call last):
+        ...
+        ValueError: dimensions (=[2.50000000000000]) must be a non-empty list of non-negative integers
+        sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, [[0]], 2, 2**14, [2], None)
+        Traceback (most recent call last):
+        ...
+        ValueError: the length of sigma (=1) should be n=4
         sage: lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 0, 2**14, [2], None)
         Traceback (most recent call last):
         ...
@@ -1694,6 +2026,13 @@ def lyapunov_exponents_H_plus_cover(
         sage: len(lyapunov_exponents_H_plus_cover(gp, 4, twin, None, 1, 2**10, [2], None))
         3
     """
+    if orthogonalization_time is None:
+        # the default reads the arguments, which are checked first so that an
+        # invalid one raises the error of the raw function
+        n, _, degree = _check_cover_arguments(gp, k, twin, sigma)
+        dims = _check_dimensions(dimensions)
+        orthogonalization_time = _default_orthogonalization_time(
+            n, degree, sum(dims), None, 0 if projections is None else len(dims))
     records, nb_failed, nb_capped = _lyapunov_exponents_H_plus_cover_raw(
         gp, k, twin, sigma, nb_experiments, nb_iterations, dimensions,
         projections, seed, first_experiment, teichmueller_time,

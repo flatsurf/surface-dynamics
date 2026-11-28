@@ -1090,13 +1090,13 @@ class PermutationCover:
         return projections, dimensions
 
     def lyapunov_exponents_H_plus(self, nb_vectors=None, nb_experiments=10,
-                                  nb_iterations=65536, output_file=None,
+                                  nb_iterations=None, output_file=None,
                                   return_speed=False,
                                   isotypic_decomposition=False,
                                   return_char=False, verbose=False,
                                   floating_point=True, seed=None,
                                   return_error=False, teichmueller_time=None,
-                                  orthogonalization_time=1,
+                                  orthogonalization_time=None,
                                   orthogonalization='auto',
                                   return_covariance=False, zero_test=False):
         r"""
@@ -1122,12 +1122,13 @@ class PermutationCover:
            time), and an error (see ``return_error``) needs at least two
            experiments.
 
-         - ``nb_iterations`` -- the number of Zorich steps (each a maximal run
-           of Rauzy steps with the same winner) to perform for each
-           experiment. The default is `2^{16} = 65536`
-           which is rather small but provide a good compromise between speed and
-           quality of approximation. With ``teichmueller_time``, the maximal
-           number of iterations of each experiment.
+         - ``nb_iterations`` -- a positive integer or ``None`` (default);
+           with ``teichmueller_time``, the maximal number of Zorich steps
+           (each a maximal run of Rauzy steps with the same winner) of each
+           experiment, an experiment that reaches it first being left out
+           with a warning. Alone it is deprecated: each experiment then runs
+           ``nb_iterations`` Zorich steps, whose Teichmüller time depends on
+           the stratum, and a ``DeprecationWarning`` is issued.
 
          - ``output_file`` -- if provided (as a file object or a string) output
            the additional information in the given file rather than on the
@@ -1254,11 +1255,23 @@ class PermutationCover:
            Rauzy step depends on the stratum, so that a given time gives a
            comparable precision on every stratum. ``nb_iterations`` is then a
            cap: an experiment that reaches it first is left out with a
-           warning.
+           warning. With both counts ``None``, the default time: a
+           deterministic function of the input (the number of letters, the
+           degree of the cover, the number of vectors and of characters, and
+           ``nb_experiments``) sized for a call of a few seconds, the same on
+           every machine, so that a seed gives the same output everywhere.
 
-         - ``orthogonalization_time`` -- a non-negative finite real number
-           (default: 1); the vectors are orthogonalized only once the
-           Teichmüller time has grown by this amount (0: at every step); see
+         - ``orthogonalization_time`` -- a non-negative finite real number,
+           or ``None`` (default) for the default interval; the vectors are
+           orthogonalized only once the Teichmüller time has grown by this
+           amount (0: at every step). The default is 16 when the vectors
+           carry the non-negative exponents only (at most the genus, or the
+           dimensions of the characters), and 4 beyond, where the negative
+           exponents widen the gap between the exponents carried and lose
+           their accuracy sooner; it is 4 too on a cover of degree at least 2
+           without ``isotypic_decomposition``, which may carry two close exponents
+           (one of the base pulled back beside one of the cover) whose split a
+           long interval biases beyond the error. See
            :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
            for its cost and accuracy.
 
@@ -1280,7 +1293,7 @@ class PermutationCover:
 
             sage: c = iet.Permutation([1,2,3],[3,2,1]).cover([[0]]*3, as_tuple=True)
             sage: exponents, errors = c.lyapunov_exponents_H_plus(nb_experiments=4,
-            ....:      nb_iterations=2**10, seed=1, return_error=True)
+            ....:      teichmueller_time=700, seed=1, return_error=True)
             sage: exponents, errors  # random
             ([1.0185], [0.0227])
             sage: len(errors) == len(exponents)
@@ -1306,10 +1319,10 @@ class PermutationCover:
             RuntimeError: all 2 experiments are left out: 0 failed (non-finite value or tie of two lengths) and 2 reached nb_iterations before teichmueller_time; raise nb_iterations
 
             sage: q = Stratum([1,1,-1,-1], k=2).one_component()
-            sage: q.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.1
+            sage: q.lyapunov_exponents_H_plus(teichmueller_time=190000)  # abs tol 0.1
             [0.666666]
             sage: p = q.permutation_representative(reduced=False).orientation_cover()
-            sage: c = p.lyapunov_exponents_H_plus(isotypic_decomposition=True, nb_iterations=2**16)[0]
+            sage: c = p.lyapunov_exponents_H_plus(isotypic_decomposition=True, teichmueller_time=24000)[0]
             sage: c[0]  # abs tol 0.1
             1.000000
 
@@ -1321,7 +1334,7 @@ class PermutationCover:
             sage: c = p.cover(['()', '(1,2)', '()', '(1,2)', '(1,2)'])
             sage: c.stratum(fake_zeros=True)
             Q_1(1^2, 0^4, -1^2)
-            sage: c.lyapunov_exponents_H_plus(nb_iterations=2**19)  # abs tol 0.1
+            sage: c.lyapunov_exponents_H_plus(teichmueller_time=190000)  # abs tol 0.1
             [0.666666]
 
         Some cyclic covers (see [EskKonZor11]_ for the formulas)::
@@ -1337,15 +1350,15 @@ class PermutationCover:
             ....:     return p.regular_cover(G, [x**c, x**a, x**b])
 
             sage: c = cyclic_cover(7,1,1,2)
-            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, nb_iterations=2**16)
-            sage: lexp  # abs tol 0.1
+            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True)  # long time
+            sage: lexp  # long time  # abs tol 0.1
             [[],
              [0.2857, 0.2857],
              [0.5714, 0.5714],
              [0.2857, 0.2857]]
 
             sage: c = cyclic_cover(7, 1, 2, 3)
-            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, return_char=True, nb_iterations=2**16)
+            sage: lexp = c.lyapunov_exponents_H_plus(isotypic_decomposition=True, return_char=True, teichmueller_time=45000)
             sage: lexp[0]
             ([], (1, 1, 1, 1, 1, 1, 1))
             sage: lexp[1][0]  # abs tol 0.1
@@ -1368,7 +1381,7 @@ class PermutationCover:
             sage: Q = QuaternionGroup()
             sage: a,b = Q.gens()
             sage: c = q.cover([a, b])
-            sage: c.lyapunov_exponents_H_plus(nb_vectors=1, nb_iterations=2**16, seed=1)  # abs tol 0.05
+            sage: c.lyapunov_exponents_H_plus(nb_vectors=1, teichmueller_time=76000, seed=1)  # abs tol 0.05
             [1.0]
 
         Its exponents after the first one are zero::
@@ -1445,20 +1458,24 @@ class PermutationCover:
         The same seed gives the same output::
 
             sage: c = iet.Permutation([1,2,3],[3,2,1]).cover([[0]]*3, as_tuple=True)
-            sage: a = c.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=3)
-            sage: b = c.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=3)
+            sage: a = c.lyapunov_exponents_H_plus(nb_experiments=2, teichmueller_time=700, seed=3)
+            sage: b = c.lyapunov_exponents_H_plus(nb_experiments=2, teichmueller_time=700, seed=3)
             sage: a == b
             True
 
         The errors with a single experiment are not defined, and the speed
-        comes without error::
+        comes without error. ``nb_iterations`` alone, a number of Zorich
+        steps, is deprecated::
 
             sage: import math
             sage: _, errors = c.lyapunov_exponents_H_plus(nb_experiments=1, nb_iterations=2**10,
             ....:                                         seed=1, return_error=True)
+            doctest:warning
+            ...
+            DeprecationWarning: nb_iterations without teichmueller_time is deprecated: nb_iterations counts Zorich steps, whose Teichmüller time depends on the stratum; give teichmueller_time, of which nb_iterations is then a cap on the Zorich steps
             sage: all(math.isnan(e) for e in errors)
             True
-            sage: r = c.lyapunov_exponents_H_plus(nb_experiments=4, nb_iterations=2**10, seed=1,
+            sage: r = c.lyapunov_exponents_H_plus(nb_experiments=4, teichmueller_time=700, seed=1,
             ....:                                 return_speed=True, return_error=True)
             sage: len(r)
             3
@@ -1470,12 +1487,12 @@ class PermutationCover:
             sage: p = iet.Permutation('a b c d', 'd c b a')
             sage: c2 = p.cover([[0]] * 4, as_tuple=True)
             sage: exponents, C = c2.lyapunov_exponents_H_plus(nb_experiments=10,
-            ....:                   nb_iterations=2**14, seed=1, return_covariance=True)
+            ....:                   teichmueller_time=7900, seed=1, return_covariance=True)
             sage: v = vector(RDF, [1, 1])
             sage: sum(exponents), sqrt(v * C * v)  # random
             (1.3239178319255103, 0.0096607003717916...)
             sage: _, errors = c2.lyapunov_exponents_H_plus(nb_experiments=10,
-            ....:                   nb_iterations=2**14, seed=1, return_error=True)
+            ....:                   teichmueller_time=7900, seed=1, return_error=True)
             sage: C.nrows() == len(exponents)
             True
             sage: all(abs(C[i, i] - errors[i]**2) <= 1e-12 * errors[i]**2 for i in range(2))
@@ -1486,7 +1503,7 @@ class PermutationCover:
             sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
             sage: c7 = p.regular_cover(Zmod(7), [2, 1, 1])
             sage: exponents, C = c7.lyapunov_exponents_H_plus(isotypic_decomposition=True,
-            ....:                   nb_experiments=4, nb_iterations=2**12, seed=1,
+            ....:                   nb_experiments=4, teichmueller_time=2800, seed=1,
             ....:                   return_covariance=True)
             sage: [len(x) for x in exponents]
             [0, 2, 2, 2]
@@ -1506,7 +1523,7 @@ class PermutationCover:
             sage: p = q.permutation_representative(reduced=False).orientation_cover()
             sage: p._real_characters()[0]
             [(1, -1), (1, 1)]
-            sage: p.lyapunov_exponents_H_plus(isotypic_decomposition=(1, 1), nb_experiments=2, nb_iterations=2**14, seed=0)  # abs tol 0.1
+            sage: p.lyapunov_exponents_H_plus(isotypic_decomposition=(1, 1), nb_experiments=2, teichmueller_time=6000, seed=0)  # abs tol 0.1
             [[0.667]]
 
         A character of dimension 0 alone and a list of characters::
@@ -1514,27 +1531,27 @@ class PermutationCover:
             sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
             sage: c = p.regular_cover(Zmod(7), [2, 1, 1])
             sage: ch7 = c._real_characters()[0]
-            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition=ch7[0], nb_experiments=1, nb_iterations=2**12)
+            sage: c.lyapunov_exponents_H_plus(isotypic_decomposition=ch7[0], nb_experiments=1, teichmueller_time=2800)
             [[]]
             sage: r = c.lyapunov_exponents_H_plus(isotypic_decomposition=ch7[0], return_speed=True,
-            ....:                                 nb_experiments=1, nb_iterations=2**12)
+            ....:                                 nb_experiments=1, teichmueller_time=2800)
             sage: r[1]
             [[]]
             sage: r = c.lyapunov_exponents_H_plus(isotypic_decomposition=[ch7[3], ch7[1]], return_char=True,
-            ....:                                 nb_experiments=1, nb_iterations=2**12)
+            ....:                                 nb_experiments=1, teichmueller_time=2800)
             sage: [chi for _, chi in r] == [ch7[1], ch7[3]]
             True
 
         The errors keep the shape of the exponents with the characters::
 
             sage: exponents, errors = c.lyapunov_exponents_H_plus(isotypic_decomposition=True,
-            ....:                                                 nb_experiments=2, nb_iterations=2**12,
+            ....:                                                 nb_experiments=2, teichmueller_time=2800,
             ....:                                                 return_error=True)
             sage: [len(x) for x in errors] == [len(x) for x in exponents]
             True
             sage: exponents, errors = c.lyapunov_exponents_H_plus(isotypic_decomposition=True,
             ....:                                                 return_char=True, nb_experiments=2,
-            ....:                                                 nb_iterations=2**12, return_error=True)
+            ....:                                                 teichmueller_time=2800, return_error=True)
             sage: [chi for _, chi in errors] == [chi for _, chi in exponents]
             True
             sage: [len(x) for x, _ in errors] == [len(x) for x, _ in exponents]
@@ -1619,6 +1636,44 @@ class PermutationCover:
             sage: math.isnan(tests[1].error), tests[0]
             (True, None)
         """
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _warn_nb_iterations_alone
+        _warn_nb_iterations_alone(nb_iterations, teichmueller_time)
+        return self._lyapunov_exponents_H_plus(
+            nb_vectors=nb_vectors, nb_experiments=nb_experiments, nb_iterations=nb_iterations,
+            output_file=output_file, return_speed=return_speed,
+            isotypic_decomposition=isotypic_decomposition, return_char=return_char,
+            verbose=verbose, floating_point=floating_point, seed=seed,
+            return_error=return_error, teichmueller_time=teichmueller_time,
+            orthogonalization_time=orthogonalization_time,
+            orthogonalization=orthogonalization,
+            return_covariance=return_covariance, zero_test=zero_test)
+
+    def _lyapunov_exponents_H_plus(self, nb_vectors, nb_experiments, nb_iterations,
+                                   output_file, return_speed, isotypic_decomposition,
+                                   return_char, verbose, floating_point, seed,
+                                   return_error, teichmueller_time,
+                                   orthogonalization_time, orthogonalization,
+                                   return_covariance, zero_test):
+        r"""
+        Return the output of :meth:`lyapunov_exponents_H_plus`, whose
+        arguments it takes, without the deprecation warning of
+        ``nb_iterations`` alone: the public methods that call it have
+        already given it.
+
+        The default ``teichmueller_time`` and ``orthogonalization_time`` are
+        resolved here, once the number of vectors of the run, the number of
+        non-negative exponents and the characters are known.
+
+        EXAMPLES::
+
+            sage: from surface_dynamics import iet
+            sage: c = iet.Permutation('a b c d', 'd c b a').cover([[0]] * 4, as_tuple=True)
+            sage: r = c._lyapunov_exponents_H_plus(
+            ....:     None, 2, 2**10, None, False, False, False, False, True, 1,
+            ....:     False, None, None, 'auto', False, False)
+            sage: len(r)
+            2
+        """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
         import time
         from numbers import Integral
@@ -1649,8 +1704,9 @@ class PermutationCover:
         elif isinstance(zero_test, (tuple, list, set, frozenset)):
             raise ValueError("zero_test with a character needs isotypic_decomposition")
 
+        genus = self.genus()
         if nb_vectors is None:
-            nb_vectors = self.genus()
+            nb_vectors = genus
 
         if output_file is None:
             from sys import stdout
@@ -1660,16 +1716,16 @@ class PermutationCover:
 
         nb_vectors = int(nb_vectors)
         nb_experiments = int(nb_experiments)
-        nb_iterations = int(nb_iterations)
+        if nb_iterations is not None:
+            nb_iterations = int(nb_iterations)
 
         if nb_vectors < 0:
             raise ValueError("the number of vectors must be positive")
         if zero_test:
             if not with_characters:
-                g = self.genus()
-                if nb_vectors >= g:
+                if nb_vectors >= genus:
                     raise ValueError("zero_test needs an exponent after the first nb_vectors (=%d): "
-                                     "the number of vectors must be less than the genus (=%d)" % (nb_vectors, g))
+                                     "the number of vectors must be less than the genus (=%d)" % (nb_vectors, genus))
         elif nb_vectors == 0:
             output = [[]]
             if return_error:
@@ -1679,7 +1735,7 @@ class PermutationCover:
             return tuple(output) if len(output) > 1 else output[0]
         if nb_experiments <= 0:
             raise ValueError("the number of experiments must be positive")
-        if nb_iterations <= 0:
+        if nb_iterations is not None and nb_iterations <= 0:
             raise ValueError("the number of iterations must be positive")
 
         if verbose:
@@ -1737,6 +1793,14 @@ class PermutationCover:
             dimensions = counts = [nb_vectors]
             tested = [bool(zero_test)]
             call_dimensions = [nb_vectors + 1] if zero_test else dimensions
+
+        # the non-negative exponents: the genus, or the dimensions of the
+        # selected characters
+        nb_nonnegative = int(sum(dimensions) if with_characters else genus)
+        nb_iterations, teichmueller_time, orthogonalization_time = lyapunov_exponents._resolve_counts(
+            nb_iterations, teichmueller_time, orthogonalization_time,
+            int(n), int(self.degree()), int(sum(call_dimensions)), nb_nonnegative,
+            0 if projections is None else len(dimensions), nb_experiments)
 
         t0 = time.time()
         records, nb_failed, nb_capped = lyapunov_exponents._lyapunov_exponents_H_plus_cover_raw(
@@ -1835,6 +1899,8 @@ class PermutationCover:
                 output_file.write("%d iterations (~2^%d)\n" % (
                         nb_iterations,
                         floor(log(nb_iterations) / log(2))))
+            elif nb_iterations is None:
+                output_file.write("Teichmueller time %f per experiment\n" % teichmueller_time)
             else:
                 output_file.write("Teichmueller time %f per experiment, at most %d iterations\n" % (
                         teichmueller_time, nb_iterations))

@@ -671,10 +671,10 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
         return LabelledRauzyDiagram(self, **args)
 
     def lyapunov_exponents_approx(self, nb_vectors=None, nb_experiments=10,
-                                  nb_iterations=65536, return_speed=False,
+                                  nb_iterations=None, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
-                                  orthogonalization_time=1,
+                                  orthogonalization_time=None,
                                   orthogonalization='auto',
                                   return_covariance=False, zero_test=False):
         r"""
@@ -682,10 +682,12 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
 
         INPUT:
 
-        - ``nb_iterations`` -- the number of Zorich steps (each a maximal
-          run of Rauzy steps with the same winner) of each experiment
-          (default `2^{16}`); with ``teichmueller_time``, the maximal number
-          of Zorich steps
+        - ``nb_iterations`` -- a positive integer or ``None`` (default);
+          with ``teichmueller_time``, the maximal number of Zorich steps
+          (each a maximal run of Rauzy steps with the same winner) of each
+          experiment. Alone it is deprecated: each experiment then runs
+          ``nb_iterations`` Zorich steps, whose Teichmüller time depends on
+          the stratum, and a ``DeprecationWarning`` is issued
 
         - ``seed`` -- an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
@@ -703,11 +705,19 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           Rauzy step depends on the stratum, so that a given time gives a
           comparable precision on every stratum. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
-          warning.
+          warning. With both counts ``None``, the default time: a
+          deterministic function of the input sized for a call of a few
+          seconds, the same on every machine, so that a seed gives the same
+          output everywhere (see
+          :meth:`PermutationCover.lyapunov_exponents_H_plus`).
 
-        - ``orthogonalization_time`` -- a non-negative finite real number
-          (default: 1); the vectors are orthogonalized only once the
-          Teichmüller time has grown by this amount (0: at every step); see
+        - ``orthogonalization_time`` -- a non-negative finite real number,
+          or ``None`` (default) for the default interval; the vectors are
+          orthogonalized only once the Teichmüller time has grown by this
+          amount (0: at every step). The default is 16 up to the genus
+          vectors, which carry the non-negative exponents only, and 4 beyond,
+          where the negative exponents widen the gap between the exponents
+          carried and lose their accuracy sooner; see
           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
           for its cost and accuracy.
 
@@ -737,16 +747,16 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             sage: from surface_dynamics import *
 
             sage: p = iet.Permutation([1,2,3],[3,2,1])
-            sage: p.lyapunov_exponents_approx()  # abs tol .1
+            sage: p.lyapunov_exponents_approx()  # long time  # abs tol .1
             [1.000]
-            sage: a = p.lyapunov_exponents_approx(nb_experiments=2, nb_iterations=2**10, seed=5)
-            sage: b = p.lyapunov_exponents_approx(nb_experiments=2, nb_iterations=2**10, seed=5)
+            sage: a = p.lyapunov_exponents_approx(nb_experiments=2, teichmueller_time=700, seed=5)
+            sage: b = p.lyapunov_exponents_approx(nb_experiments=2, teichmueller_time=700, seed=5)
             sage: a == b
             True
 
             sage: p = iet.Permutation('a b c d', 'd c b a')
             sage: exponents, errors = p.lyapunov_exponents_approx(nb_experiments=4,
-            ....:                         nb_iterations=2**10, seed=1, return_error=True)
+            ....:                         teichmueller_time=490, seed=1, return_error=True)
             sage: exponents, errors  # random
             ([1.033, 0.324], [0.018, 0.055])
             sage: len(exponents) == len(errors) == 2
@@ -761,10 +771,15 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             sage: speed, exponents  # random
             (0.47, [1.002, 0.33])
 
-        The covariance gives the error of the sum of the exponents::
+        The covariance gives the error of the sum of the exponents (here with
+        ``nb_iterations`` alone, a number of Zorich steps, which is
+        deprecated)::
 
             sage: exponents, C = p.lyapunov_exponents_approx(nb_experiments=4,
             ....:                         nb_iterations=2**10, seed=1, return_covariance=True)
+            doctest:warning
+            ...
+            DeprecationWarning: nb_iterations without teichmueller_time is deprecated: nb_iterations counts Zorich steps, whose Teichmüller time depends on the stratum; give teichmueller_time, of which nb_iterations is then a cap on the Zorich steps
             sage: v = vector(RDF, [1, 1])
             sage: sqrt(v * C * v)  # random
             0.0575
@@ -779,20 +794,20 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             RuntimeWarning: the exponent theta_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 0.98 (standard error 0.07), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
             ([0.99...], ZeroTest(alpha=0.97..., error=0.069..., reference=0.20...))
 
-        With all four vectors of `H(2)`, the worst case, orthogonalizing
-        once per unit of Teichmüller time instead of at every step changes
-        the exponents far below their error::
+        With all four vectors of `H(2)`, the worst case, orthogonalizing at
+        the default interval (4 here, beyond the genus) instead of at every
+        step changes the exponents far below their error::
 
-            sage: a = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**13, nb_vectors=4, seed=1, orthogonalization_time=0)
-            sage: b = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**13, nb_vectors=4, seed=1)
+            sage: a = p.lyapunov_exponents_approx(nb_experiments=4, teichmueller_time=3900, nb_vectors=4, seed=1, orthogonalization_time=0)
+            sage: b = p.lyapunov_exponents_approx(nb_experiments=4, teichmueller_time=3900, nb_vectors=4, seed=1)
             sage: max(abs(x - y) for x, y in zip(a, b)) < 1e-8
             True
 
         The Gram-Schmidt process and the LQ factorization of LAPACK agree on
         the same orbit::
 
-            sage: a = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**12, nb_vectors=4, seed=1, orthogonalization='gram-schmidt')
-            sage: b = p.lyapunov_exponents_approx(nb_experiments=4, nb_iterations=2**12, nb_vectors=4, seed=1, orthogonalization='lapack')
+            sage: a = p.lyapunov_exponents_approx(nb_experiments=4, teichmueller_time=2000, nb_vectors=4, seed=1, orthogonalization='gram-schmidt')
+            sage: b = p.lyapunov_exponents_approx(nb_experiments=4, teichmueller_time=2000, nb_vectors=4, seed=1, orthogonalization='lapack')
             sage: max(abs(x - y) for x, y in zip(a, b)) < 1e-8
             True
 
@@ -807,13 +822,16 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             ...
             ValueError: orthogonalization (='qr') must be 'auto', 'gram-schmidt', 'householder' or 'lapack'
         """
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _warn_nb_iterations_alone
+        _warn_nb_iterations_alone(nb_iterations, teichmueller_time)
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
         c = self.cover([[0]]*len(self), as_tuple=True)
-        return c.lyapunov_exponents_H_plus(
+        return c._lyapunov_exponents_H_plus(
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
-                    nb_iterations=nb_iterations, return_speed=return_speed,
-                    verbose=verbose, output_file=output_file, seed=seed,
+                    nb_iterations=nb_iterations, output_file=output_file,
+                    return_speed=return_speed, isotypic_decomposition=False,
+                    return_char=False, verbose=verbose, floating_point=True, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
                     orthogonalization_time=orthogonalization_time,
                     orthogonalization=orthogonalization,
@@ -1128,10 +1146,10 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
         return LabelledRauzyDiagram(self, **kargs)
 
     def lyapunov_exponents_H_plus(self, nb_vectors=None, nb_experiments=10,
-                                  nb_iterations=65536, return_speed=False,
+                                  nb_iterations=None, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
-                                  orthogonalization_time=1,
+                                  orthogonalization_time=None,
                                   orthogonalization='auto',
                                   return_covariance=False, zero_test=False):
         r"""
@@ -1150,12 +1168,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
            10). The error needs at least two experiments, and the warning on
            the bias about ten.
 
-         - ``nb_iterations`` -- the number of Zorich steps (each a maximal run
-           of Rauzy steps with the same winner) to perform for each
-           experiment. The default is `2^{16} = 65536`
-           which is rather small but provide a good compromise between speed and
-           quality of approximation. With ``teichmueller_time``, the maximal
-           number of iterations of each experiment.
+         - ``nb_iterations`` -- a positive integer or ``None`` (default);
+           with ``teichmueller_time``, the maximal number of Zorich steps
+           (each a maximal run of Rauzy steps with the same winner) of each
+           experiment. Alone it is deprecated: each experiment then runs
+           ``nb_iterations`` Zorich steps, whose Teichmüller time depends on
+           the stratum, and a ``DeprecationWarning`` is issued.
 
         - ``verbose`` -- if ``True`` provide additional information rather than
           returning only the Lyapunov exponents (i.e. elapsed time, confidence
@@ -1182,11 +1200,19 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           Rauzy step depends on the stratum, so that a given time gives a
           comparable precision on every stratum. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
-          warning.
+          warning. With both counts ``None``, the default time: a
+          deterministic function of the input sized for a call of a few
+          seconds, the same on every machine, so that a seed gives the same
+          output everywhere (see
+          :meth:`PermutationCover.lyapunov_exponents_H_plus`).
 
-        - ``orthogonalization_time`` -- a non-negative finite real number
-          (default: 1); the vectors are orthogonalized only once the
-          Teichmüller time has grown by this amount (0: at every step); see
+        - ``orthogonalization_time`` -- a non-negative finite real number,
+          or ``None`` (default) for the default interval; the vectors are
+          orthogonalized only once the Teichmüller time has grown by this
+          amount (0: at every step). The default is 16 up to the genus
+          vectors, which carry the non-negative exponents only, and 4 beyond,
+          where the negative exponents widen the gap between the exponents
+          carried and lose their accuracy sooner; see
           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
           for its cost and accuracy.
 
@@ -1216,15 +1242,21 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: from surface_dynamics import *
             sage: Q = Stratum([1,1,-1,-1], k=2).unique_component()
             sage: p = Q.permutation_representative(reduced=False)
-            sage: p.lyapunov_exponents_H_plus(nb_iterations=2**17)  # abs tol .1
+            sage: p.lyapunov_exponents_H_plus()  # long time  # abs tol .1
             [0.6666]
-            sage: a = p.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=5)
-            sage: b = p.lyapunov_exponents_H_plus(nb_experiments=2, nb_iterations=2**10, seed=5)
+            sage: a = p.lyapunov_exponents_H_plus(nb_experiments=2, teichmueller_time=380, seed=5)
+            sage: b = p.lyapunov_exponents_H_plus(nb_experiments=2, teichmueller_time=380, seed=5)
             sage: a == b
             True
 
+        With ``nb_iterations`` alone, a number of Zorich steps, which is
+        deprecated::
+
             sage: exponents, errors = p.lyapunov_exponents_H_plus(nb_experiments=4,
             ....:                         nb_iterations=2**10, seed=1, return_error=True)
+            doctest:warning
+            ...
+            DeprecationWarning: nb_iterations without teichmueller_time is deprecated: nb_iterations counts Zorich steps, whose Teichmüller time depends on the stratum; give teichmueller_time, of which nb_iterations is then a cap on the Zorich steps
             sage: exponents, errors  # random
             ([0.692], [0.025])
             sage: len(exponents) == len(errors) == 1
@@ -1241,7 +1273,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
             sage: p_reg = Q_reg.permutation_representative(reduced=False)
-            sage: lexp = p_reg.lyapunov_exponents_H_plus(nb_iterations=2**17)
+            sage: lexp = p_reg.lyapunov_exponents_H_plus(teichmueller_time=28000)
             sage: lexp  # random
             [0.662, 0.448, 0.230, 0.087]
             sage: len(lexp)
@@ -1251,7 +1283,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: Q_irr = Stratum([12], k=2).irregular_component()
             sage: p_irr = Q_irr.permutation_representative(reduced=False)
-            sage: lexp = p_irr.lyapunov_exponents_H_plus(nb_iterations=2**17)
+            sage: lexp = p_irr.lyapunov_exponents_H_plus(teichmueller_time=28000)
             sage: lexp  # random
             [0.747, 0.491, 0.245, 0.090]
             sage: len(lexp)
@@ -1259,23 +1291,26 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: sum(lexp)  # abs tol .1
             1.572
         """
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _warn_nb_iterations_alone
+        _warn_nb_iterations_alone(nb_iterations, teichmueller_time)
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
         c = self.cover([[0]]*len(self), as_tuple=True)
-        return c.lyapunov_exponents_H_plus(
+        return c._lyapunov_exponents_H_plus(
                     nb_vectors=nb_vectors, nb_experiments=nb_experiments,
-                    nb_iterations=nb_iterations, return_speed=return_speed,
-                    verbose=verbose, output_file=output_file, seed=seed,
+                    nb_iterations=nb_iterations, output_file=output_file,
+                    return_speed=return_speed, isotypic_decomposition=False,
+                    return_char=False, verbose=verbose, floating_point=True, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
                     orthogonalization_time=orthogonalization_time,
                     orthogonalization=orthogonalization,
                     return_covariance=return_covariance, zero_test=zero_test)
 
     def lyapunov_exponents_H_minus(self, nb_vectors=None, nb_experiments=10,
-                                  nb_iterations=65536, return_speed=False,
+                                  nb_iterations=None, return_speed=False,
                                   verbose=False, output_file=None, seed=None,
                                   return_error=False, teichmueller_time=None,
-                                  orthogonalization_time=1,
+                                  orthogonalization_time=None,
                                   orthogonalization='auto',
                                   return_covariance=False, zero_test=False):
         r"""
@@ -1294,12 +1329,12 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
            10). The error needs at least two experiments, and the warning on
            the bias about ten.
 
-         - ``nb_iterations`` -- the number of Zorich steps (each a maximal run
-           of Rauzy steps with the same winner) to perform for each
-           experiment. The default is `2^16=65536`
-           which is rather small but provide a good compromise between speed and
-           quality of approximation. With ``teichmueller_time``, the maximal
-           number of iterations of each experiment.
+         - ``nb_iterations`` -- a positive integer or ``None`` (default);
+           with ``teichmueller_time``, the maximal number of Zorich steps
+           (each a maximal run of Rauzy steps with the same winner) of each
+           experiment. Alone it is deprecated: each experiment then runs
+           ``nb_iterations`` Zorich steps, whose Teichmüller time depends on
+           the stratum, and a ``DeprecationWarning`` is issued.
 
         - ``return_speed`` -- if ``True`` return the pair ``(speed, exponents)``
           where ``speed`` is the Teichmüller time per Zorich step, instead of
@@ -1337,12 +1372,17 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           Rauzy step depends on the stratum, so that a given time gives a
           comparable precision on every stratum. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
-          warning.
+          warning. With both counts ``None``, the default time: a
+          deterministic function of the input sized for a call of a few
+          seconds, the same on every machine, so that a seed gives the same
+          output everywhere (see
+          :meth:`PermutationCover.lyapunov_exponents_H_plus`).
 
-        - ``orthogonalization_time`` -- a non-negative finite real number
-          (default: 1); the vectors are orthogonalized (and projected) only
-          once the Teichmüller time has grown by this amount (0: at every
-          step); see
+        - ``orthogonalization_time`` -- a non-negative finite real number,
+          or ``None`` (default) for the default interval, 16: the vectors
+          carry the non-negative exponents of the character only; the vectors
+          are orthogonalized (and projected) only once the Teichmüller time
+          has grown by this amount (0: at every step); see
           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
           for its cost and accuracy.
 
@@ -1371,33 +1411,39 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             sage: from surface_dynamics import *
             sage: Q = Stratum([1,1,-1,-1], k=2).unique_component()
             sage: p = Q.permutation_representative(reduced=False)
-            sage: lexp = p.lyapunov_exponents_H_minus(nb_iterations=2**17)
-            sage: lexp  # random
+            sage: lexp = p.lyapunov_exponents_H_minus()  # long time
+            sage: lexp  # long time  # random
             [1.000, 0.333]
-            sage: len(lexp)
+            sage: len(lexp)  # long time
             2
-            sage: sum(lexp)  # abs tol .1
+            sage: sum(lexp)  # long time  # abs tol .1
             1.333
 
-            sage: res = p.lyapunov_exponents_H_minus(return_speed=True, nb_iterations=2**16)
+            sage: res = p.lyapunov_exponents_H_minus(return_speed=True, teichmueller_time=24000)
             sage: res  # random
             (0.334, [1.000, 0.333])
             sage: speed, lexp = res
             sage: type(speed), type(lexp), len(lexp)
             (<class 'float'>, <class 'list'>, 2)
 
+        With ``nb_iterations`` alone, a number of Zorich steps, which is
+        deprecated::
+
             sage: exponents, errors = p.lyapunov_exponents_H_minus(nb_experiments=4,
             ....:                         nb_iterations=2**10, seed=1, return_error=True)
+            doctest:warning
+            ...
+            DeprecationWarning: nb_iterations without teichmueller_time is deprecated: nb_iterations counts Zorich steps, whose Teichmüller time depends on the stratum; give teichmueller_time, of which nb_iterations is then a cap on the Zorich steps
             sage: exponents, errors  # random
             ([1.086, 0.351], [0.042, 0.031])
             sage: len(exponents) == len(errors) == 2
             True
-            sage: res = p.lyapunov_exponents_H_minus(nb_experiments=4, nb_iterations=2**10,
+            sage: res = p.lyapunov_exponents_H_minus(nb_experiments=4, teichmueller_time=380,
             ....:                                    seed=1, return_speed=True, return_error=True)
             sage: speed, exponents, errors = res
             sage: len(exponents) == len(errors) == 2
             True
-            sage: res = p.lyapunov_exponents_H_minus(nb_experiments=4, nb_iterations=2**10,
+            sage: res = p.lyapunov_exponents_H_minus(nb_experiments=4, teichmueller_time=380,
             ....:                                    seed=1, return_speed=True, return_error=True,
             ....:                                    return_covariance=True)
             sage: speed, exponents, errors, C = res
@@ -1415,7 +1461,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: Q_reg = Stratum([12], k=2).regular_component()
             sage: p_reg = Q_reg.permutation_representative(reduced=False)
-            sage: lexp = p_reg.lyapunov_exponents_H_minus(nb_iterations=2**16)
+            sage: lexp = p_reg.lyapunov_exponents_H_minus(teichmueller_time=14000)
             sage: lexp  # random
             [1.000, 0.309, 0.119]
             sage: len(lexp)
@@ -1425,7 +1471,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
             sage: Q_irr = Stratum([12], k=2).irregular_component()
             sage: p_irr = Q_irr.permutation_representative(reduced=False)
-            sage: lexp = p_irr.lyapunov_exponents_H_minus(nb_iterations=2**16)
+            sage: lexp = p_irr.lyapunov_exponents_H_minus(teichmueller_time=14000)
             sage: lexp  # random
             [1.000, 0.444, 0.128]
             sage: len(lexp)
@@ -1435,8 +1481,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
 
         TESTS::
 
-            sage: a = p.lyapunov_exponents_H_minus(nb_experiments=2, nb_iterations=2**10, seed=5)
-            sage: b = p.lyapunov_exponents_H_minus(nb_experiments=2, nb_iterations=2**10, seed=5)
+            sage: a = p.lyapunov_exponents_H_minus(nb_experiments=2, teichmueller_time=380, seed=5)
+            sage: b = p.lyapunov_exponents_H_minus(nb_experiments=2, teichmueller_time=380, seed=5)
             sage: a == b
             True
             sage: p.lyapunov_exponents_H_minus(nb_vectors=1)
@@ -1448,6 +1494,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             ...
             NotImplementedError: zero_test is not implemented for H^-: the exponents are computed through a character
         """
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _warn_nb_iterations_alone
+        _warn_nb_iterations_alone(nb_iterations, teichmueller_time)
         if self._flips:
             raise NotImplementedError("Lyapunov exponents not implemented for permutations with flips")
         if nb_vectors is not None:
@@ -1473,15 +1521,15 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
             raise RuntimeError("trouble with permutation={}".format(self))
 
         # with one character, the exponents come as a list of one list
-        res = c.lyapunov_exponents_H_plus(
-                    nb_experiments=nb_experiments,
-                    nb_iterations=nb_iterations, return_speed=return_speed,
-                    isotypic_decomposition=character,
-                    verbose=verbose, output_file=output_file, seed=seed,
+        res = c._lyapunov_exponents_H_plus(
+                    nb_vectors=None, nb_experiments=nb_experiments,
+                    nb_iterations=nb_iterations, output_file=output_file,
+                    return_speed=return_speed, isotypic_decomposition=character,
+                    return_char=False, verbose=verbose, floating_point=True, seed=seed,
                     return_error=return_error, teichmueller_time=teichmueller_time,
                     orthogonalization_time=orthogonalization_time,
                     orthogonalization=orthogonalization,
-                    return_covariance=return_covariance)
+                    return_covariance=return_covariance, zero_test=False)
         outputs = list(res) if isinstance(res, tuple) else [res]
         # the outputs are the speed, the exponents, the errors and the
         # covariance, each one only when asked; the exponents and the errors

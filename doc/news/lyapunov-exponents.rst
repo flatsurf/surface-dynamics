@@ -45,14 +45,19 @@
   square-tiled surfaces", which tests the regular examples of Matheus,
   Yoccoz and Zmiaikou.
 
-* Added the argument ``orthogonalization_time`` (default 1) to the Lyapunov
-  exponents computations of interval exchanges and of their covers
+* Added the argument ``orthogonalization_time`` to the Lyapunov exponents
+  computations of interval exchanges and of their covers
   (``PermutationCover.lyapunov_exponents_H_plus``,
   ``lyapunov_exponents_approx``, ``lyapunov_exponents_H_plus`` and
   ``lyapunov_exponents_H_minus`` of the permutations, and
   ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``):
   the vectors are orthogonalized only once the Teichmüller time has grown by
-  this amount.
+  this amount. Its default is 16 when the vectors carry the non-negative
+  exponents only, and 4 beyond them and on the covers without
+  ``isotypic_decomposition``, which may carry two close exponents whose
+  split a longer interval biases (always 4 for
+  ``lyapunov_exponents_H_plus_cover``, which does not know the number of
+  non-negative exponents).
 
 * Added the argument ``orthogonalization`` (default ``'auto'``) to the same
   computations: the method that orthonormalizes the vectors,
@@ -70,11 +75,30 @@
 
 **Changed:**
 
+* The counts of the Lyapunov exponents computations of interval exchanges
+  and of their covers (``PermutationCover.lyapunov_exponents_H_plus``,
+  ``lyapunov_exponents_approx``, ``lyapunov_exponents_H_plus`` and
+  ``lyapunov_exponents_H_minus`` of the permutations and of the strata
+  components) default to ``nb_iterations=None`` and
+  ``teichmueller_time=None``: with neither, each experiment runs a default
+  Teichmüller time, a deterministic function of the input (the number of
+  letters, the degree of the cover, the number of vectors and of characters,
+  and ``nb_experiments``) sized for a call of a few seconds, the same on
+  every machine so that a seed gives the same output everywhere. It replaces
+  the default of `2^{16}` iterations, whose Teichmüller time depended on the
+  stratum.
+
 * With several vectors, the Lyapunov exponents computations of interval
-  exchanges and of their covers now orthogonalize the vectors once every unit
-  of Teichmüller time instead of at every step, which makes them much faster
-  on large strata and changes their results at the level of rounding.
+  exchanges and of their covers now orthogonalize the vectors at the default
+  ``orthogonalization_time`` instead of at every step, which makes them much
+  faster on large strata and changes their results at the level of rounding.
   ``orthogonalization_time=0`` gives the former results up to rounding.
+
+* The speed returned with ``return_speed``, and given by the verbose report,
+  is the Teichmüller time per Zorich step (a maximal run of Rauzy steps with
+  the same winner), which converges as the run grows, instead of the
+  Teichmüller time per Rauzy step, which tends to 0. ``nb_iterations`` counts
+  Zorich steps.
 
 * The Lyapunov exponents computations of interval exchanges and of their
   covers orthogonalize the vectors by a Householder LQ factorization,
@@ -96,6 +120,15 @@
 
 * ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
   raises ``TypeError`` when ``nb_experiments`` is not an integer.
+
+**Deprecated:**
+
+* ``nb_iterations`` without ``teichmueller_time`` in the methods of
+  Lyapunov exponents of interval exchanges and of their covers is
+  deprecated: it runs ``nb_iterations`` Zorich steps per experiment, whose
+  Teichmüller time depends on the stratum, and issues a
+  ``DeprecationWarning``. Give ``teichmueller_time``, of which
+  ``nb_iterations`` is then a cap on the Zorich steps.
 
 **Removed:**
 
