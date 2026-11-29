@@ -32,13 +32,6 @@ cdef class Origami_dense_pyx:
 
     cdef _compute_gl2z_edges(self)
 
-    cdef _lyapunov_records(self, nb_iterations, nb_experiments, n, seed,
-                           teichmueller_time)
-
-    cdef _lyapunov_records_with_involution(
-        self, involution, nb_iterations, nb_experiments, n_p, n_m, seed,
-        teichmueller_time)
-
 
 cdef class PillowcaseCover_dense_pyx:
     cdef int *_g

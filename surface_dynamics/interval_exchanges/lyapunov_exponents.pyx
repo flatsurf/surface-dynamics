@@ -2031,6 +2031,11 @@ def lyapunov_exponents_H_plus_cover(
         # invalid one raises the error of the raw function
         n, _, degree = _check_cover_arguments(gp, k, twin, sigma)
         dims = _check_dimensions(dimensions)
+        # TODO: the function does not know p, the number of non-negative
+        # exponents, so the default interval is always the short one, also
+        # on a degree 1 cover with at most p vectors, where the long one
+        # would do; p is the genus of the cover, which gp, twin and sigma
+        # determine.
         orthogonalization_time = _default_orthogonalization_time(
             n, degree, sum(dims), None, 0 if projections is None else len(dims))
     records, nb_failed, nb_capped = _lyapunov_exponents_H_plus_cover_raw(

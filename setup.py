@@ -66,7 +66,6 @@ extensions = [
         sources=[
             "surface_dynamics/flat_surfaces/origamis/origami_dense.pyx",
             "surface_dynamics/flat_surfaces/origamis/normal_form.c",
-            "surface_dynamics/flat_surfaces/origamis/lyapunov_exponents.c",
         ],
         include_dirs=[numpy.get_include(), "surface_dynamics/flat_surfaces/origamis"],
     ),

@@ -6,6 +6,10 @@
 #include "lyapunov_exponents.h"
 
 
+/* TODO: the bounds on the lengths (the tests below and
+   LENGTH_ERROR_TOLERANCE) are absolute, so they hold only right after a
+   renormalization of the lengths, the runs letting the total length fall
+   between two renormalizations; and no run calls this function. */
 int
 check_quad_cover(quad_cover * qcc)
 {

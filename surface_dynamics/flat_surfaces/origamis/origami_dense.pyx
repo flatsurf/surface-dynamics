@@ -19,8 +19,6 @@ is computed by an independent C program in ``normal_form.c``.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-from cysignals.signals cimport sig_on, sig_off
-
 # from sage.ext.memory cimport sage_malloc, sage_free
 
 from cpython.list cimport *
@@ -28,7 +26,7 @@ from cpython.tuple cimport *
 
 from cpython cimport bool
 
-from libc.math cimport isnan, isinf
+from libc.math cimport isnan
 
 # NOTE: This one line seems need to not get Cython confused on compilation...
 # Otherwise we end up with the strange error
@@ -43,7 +41,6 @@ from sage.rings.integer import GCD_list
 
 from libc.stdlib cimport calloc, malloc, free
 from libc.string cimport memset, memcpy
-from libc.stdint cimport uint64_t
 
 from sage.groups.perm_gps.permgroup import PermutationGroupElement
 try:
@@ -65,19 +62,6 @@ cdef extern from "normal_form.h":
     # TODO: inline troubles
     int origami_diff(int *o1, int *o2, int n)
     int pillowcase_cover_diff(int *g1, int *g2, int n)
-
-cdef extern from "lyapunov_exponents.h":
-    ctypedef struct origami_data
-    origami_data * new_origami_data(size_t degree, size_t nb_vectors, int *pa, int *pb)
-    void free_origami_data(origami_data *o)
-    void seed_origami_data(origami_data *o, uint64_t seed, uint64_t experiment)
-    void lyapunov_exponents(origami_data *o, size_t nb_iterations, double teichmueller_time, double *ttheta, double *ttheta_half, size_t *steps)
-
-    ctypedef struct origami_with_involution_data
-    origami_with_involution_data * new_origami_with_involution_data(size_t degree, size_t nb_vectors_p, size_t nb_vectors_m, int *pa, int *pb, int *s)
-    void free_origami_with_involution_data(origami_with_involution_data *o)
-    void seed_origami_with_involution_data(origami_with_involution_data *o, uint64_t seed, uint64_t experiment)
-    void lyapunov_exponents_with_involution(origami_with_involution_data *o, size_t nb_iterations, double teichmueller_time, double *ttheta, double *ttheta_half, size_t *steps)
 
 
 def origami_from_gap_permutations(r, u):
@@ -2755,156 +2739,6 @@ cdef class Origami_dense_pyx:
                                             [nb_vectors_p, nb_vectors_m], involution,
                                             teichmueller_time, orthogonalization_time,
                                             orthogonalization)
-
-    cdef _lyapunov_records(self, nb_iterations, nb_experiments, n, seed,
-                           teichmueller_time):
-        r"""
-        Return ``(records, nb_failed, nb_capped)`` of
-        :meth:`_lyapunov_exponents_raw` for ``n`` vectors.
-        """
-        cdef origami_data * o = NULL
-        cdef double * theta = NULL
-        cdef double * theta_half = NULL
-        cdef size_t steps[2]
-        cdef uint64_t seed_c = seed
-        cdef Py_ssize_t e
-        cdef size_t i
-        cdef size_t n_c = n
-        cdef size_t nb_iterations_c = nb_iterations
-        cdef double time_c = teichmueller_time
-        cdef Py_ssize_t nb_failed = 0
-        cdef Py_ssize_t nb_capped = 0
-        cdef bint failed
-
-        records = []
-        # the C calls between sig_on() and sig_off() allocate nothing: on an
-        # interrupt, sig_on() jumps out of them and the finally clause
-        # releases every buffer
-        try:
-            theta = <double *> malloc((n_c+1)*sizeof(double))
-            theta_half = <double *> malloc((n_c+1)*sizeof(double))
-            if theta == NULL or theta_half == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
-            for e in range(nb_experiments):
-                # the induction permutes the origami: each experiment
-                # starts from a fresh structure, so that it depends on its
-                # stream only
-                o = new_origami_data(
-                        self.nb_squares(),
-                        n_c,
-                        self._r,
-                        self._u)
-                if o == NULL:
-                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-                seed_origami_data(o, seed_c, e)
-                sig_on()
-                lyapunov_exponents(o, nb_iterations_c, time_c, theta, theta_half, steps)
-                sig_off()
-                free_origami_data(o)
-                o = NULL
-                failed = False
-                for i in range(n_c+1):
-                    if isnan(theta[i]) or isinf(theta[i]) or isnan(theta_half[i]) or isinf(theta_half[i]):
-                        failed = True
-                        break
-                if failed:
-                    nb_failed += 1
-                elif time_c > 0 and theta[0] < time_c:
-                    nb_capped += 1
-                else:
-                    records.append((steps[1], [theta[i] for i in range(n_c+1)],
-                                    steps[0], [theta_half[i] for i in range(n_c+1)]))
-        finally:
-            if o != NULL:
-                free_origami_data(o)
-            free(theta_half)
-            free(theta)
-
-        return records, nb_failed, nb_capped
-
-    cdef _lyapunov_records_with_involution(
-            self, involution, nb_iterations, nb_experiments, n_p, n_m, seed,
-            teichmueller_time):
-        r"""
-        Return ``(records, nb_failed, nb_capped)`` of
-        :meth:`_lyapunov_exponents_raw` for ``n_p`` vectors in the
-        invariant part of ``involution`` and ``n_m`` in the anti-invariant
-        part.
-        """
-        cdef origami_with_involution_data * o = NULL
-        cdef double * theta = NULL
-        cdef double * theta_half = NULL
-        cdef size_t steps[2]
-        cdef int * s = NULL
-        cdef int i
-        cdef size_t j
-        cdef size_t n_p_c = n_p
-        cdef size_t n_m_c = n_m
-        cdef size_t n = n_p_c + n_m_c
-        cdef uint64_t seed_c = seed
-        cdef Py_ssize_t e
-        cdef size_t nb_iterations_c = nb_iterations
-        cdef double time_c = teichmueller_time
-        cdef Py_ssize_t nb_failed = 0
-        cdef Py_ssize_t nb_capped = 0
-        cdef bint failed
-
-        records = []
-        # the C calls between sig_on() and sig_off() allocate nothing: on an
-        # interrupt, sig_on() jumps out of them and the finally clause
-        # releases every buffer
-        try:
-            theta = <double *> malloc((n+1)*sizeof(double))
-            theta_half = <double *> malloc((n+1)*sizeof(double))
-            s = <int *> malloc((self.nb_squares()) * sizeof(int))
-            if theta == NULL or theta_half == NULL or s == NULL:
-                raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-
-            for i in range(self.nb_squares()):
-                s[i] = involution[i]
-
-            # TODO: use Gauss measure for the random angles and not simply Lebesgue
-            # would be better to feed the function with the angles
-            for e in range(nb_experiments):
-                # the induction permutes the origami: each experiment
-                # starts from a fresh structure, so that it depends on its
-                # stream only
-                o = new_origami_with_involution_data(
-                    self.nb_squares(),  # degree
-                    n_p_c,              # nb_vectors_p
-                    n_m_c,              # nb_vectors_m
-                    self._r,            # r
-                    self._u,            # u
-                    s)                  # involution
-                if o == NULL:
-                    raise MemoryError("allocation failure in the computation of Lyapunov exponents")
-                seed_origami_with_involution_data(o, seed_c, e)
-                sig_on()
-                lyapunov_exponents_with_involution(o, nb_iterations_c, time_c, theta, theta_half, steps)
-                sig_off()
-                free_origami_with_involution_data(o)
-                o = NULL
-                failed = False
-                for j in range(n+1):
-                    if isnan(theta[j]) or isinf(theta[j]) or isnan(theta_half[j]) or isinf(theta_half[j]):
-                        failed = True
-                        break
-                if failed:
-                    nb_failed += 1
-                elif time_c > 0 and theta[0] < time_c:
-                    nb_capped += 1
-                else:
-                    records.append((steps[1], [theta[j] for j in range(n+1)],
-                                    steps[0], [theta_half[j] for j in range(n+1)]))
-        finally:
-            if o != NULL:
-                free_origami_with_involution_data(o)
-            free(s)
-            free(theta_half)
-            free(theta)
-
-        return records, nb_failed, nb_capped
 
     def _lyapunov_approx_with_involution(self, involution,
                                          nb_iterations,
