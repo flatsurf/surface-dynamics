@@ -62,14 +62,14 @@ nonnegative exponents are zero::
     sage: o.lyapunov_exponents_forced_zeros()
     2
 
-A zero test on the first exponent `\lambda_2`, with no positive exponent
+A zero test on the exponent `\lambda_2`, with only the exponent `\lambda_1 = 1`
 before it, does not tell it from zero (its growth exponent `\alpha` stays close
 to the reference of a zero exponent, within four standard errors)::
 
-    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=0, zero_test=True,
+    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=1, zero_test=True,
     ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
     sage: lexp, t  # random
-    ([], ZeroTest(alpha=0.1364, error=0.0972, reference=0.1523))
+    ([0.9988], ZeroTest(alpha=0.1364, error=0.0972, reference=0.1523))
     sage: t.alpha - t.reference < 4 * t.error
     True
 
@@ -105,10 +105,11 @@ they force 3 zeros among the 9 nonnegative exponents::
     sage: o.lyapunov_exponents_forced_zeros()
     3
 
-The other 6 exponents are far from zero, and the zero test on the next one
-does not tell it from zero::
+The other 6 exponents are far from zero, and the zero test on the exponent
+after them, the 1 being the first of the 7 exponents returned, does not tell
+it from zero::
 
-    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=6, zero_test=True,
+    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=7, zero_test=True,
     ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
     sage: min(lexp) > 0.5
     True
@@ -163,10 +164,11 @@ character of dimension 4 has `l/2 = 2` and forces none::
     sage: o.lyapunov_exponents_forced_zeros()
     10
 
-The other 44 exponents are away from zero, and the zero test on the next one
-does not tell it from zero::
+The other 44 exponents are away from zero, and the zero test on the exponent
+after them, the 1 being the first of the 45 exponents returned, does not
+tell it from zero::
 
-    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=44, zero_test=True,
+    sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=45, zero_test=True,
     ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
     sage: min(lexp) > 0.05
     True

@@ -1572,6 +1572,37 @@ class PermutationCover:
 
         return projections, dimensions
 
+    def _lyapunov_raw_arguments(self):
+        r"""
+        Return the triple ``(gp, k, twin)`` of the arguments of
+        :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents._lyapunov_exponents_H_plus_cover_raw`
+        that describe the base: the labels of the two lines as integers, the
+        length of the top line and the position of the twin of each
+        interval. The sheet permutations are ``self._permut_cover``.
+
+        EXAMPLES::
+
+            sage: from surface_dynamics import iet
+            sage: c = iet.Permutation('a b', 'b a').cover(['(1,2)', '(1,3)'])
+            sage: c._lyapunov_raw_arguments()
+            ([0, 1, 1, 0], 2, [3, 2, 1, 0])
+            sage: p = iet.GeneralizedPermutation('c a a', 'b b c', alphabet='abc')
+            sage: p.cover([[0], [0], [0]], as_tuple=True)._lyapunov_raw_arguments()
+            ([2, 0, 0, 1, 1, 2], 3, [5, 2, 1, 4, 3, 0])
+        """
+        n = len(self)
+        k = int(len(self[0]))
+        gp = list(range(2 * n))
+        twin = list(range(2 * n))
+        base_twin = self._base.twin_list()
+        rank = self._base.alphabet().rank
+        for i in range(2):
+            for j, a in enumerate(self._base[i]):
+                gp[i * k + j] = rank(a)
+                ii, jj = base_twin[i][j]
+                twin[i * k + j] = ii * k + jj
+        return gp, k, twin
+
     def lyapunov_exponents_H_plus(self, nb_vectors=None, nb_experiments=10,
                                   nb_iterations=None, output_file=None,
                                   return_speed=False,
@@ -2344,16 +2375,7 @@ class PermutationCover:
         if verbose:
             output_file.write("Stratum: {}\n".format(self.stratum()))
 
-        k = int(len(self[0]))
-        gp = list(range(2*n))
-        twin = list(range(2*n))
-        base_twin = self._base.twin_list()
-        rank = self._base.alphabet().rank
-        for i in range(2):
-            for j, a in enumerate(self._base[i]):
-                gp[i*k+j] = rank(a)
-                ii, jj = base_twin[i][j]
-                twin[i*k+j] = ii*k+jj
+        gp, k, twin = self._lyapunov_raw_arguments()
 
         flatten = False
         if with_characters:
@@ -2566,8 +2588,8 @@ class PermutationCover:
             for i in range(1, nb_vectors+1):
                 m, e = res[i], res_err[i]
                 if verbose:
-                    output_file.write("theta%d           : %f (std. err. = %f)\n" % (i, m, e))
-                    output_file.write("theta%d gap (full - half): %f (std. err. = %f)\n" % (
+                    output_file.write("theta_%d          : %f (std. err. = %f)\n" % (i, m, e))
+                    output_file.write("theta_%d gap (full - half): %f (std. err. = %f)\n" % (
                             i, res_gap[i], res_gap_err[i]))
                 res_final.append(m)
                 err_final.append(e)

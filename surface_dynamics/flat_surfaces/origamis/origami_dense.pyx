@@ -1852,11 +1852,14 @@ cdef class Origami_dense_pyx:
 
     def lyapunov_exponents_approx(
             self,
-            nb_iterations=0X5000, nb_experiments=4, only_mean=True,
+            nb_iterations=None, nb_experiments=4, only_mean=True,
             return_error=False, seed=None,
             nb_vectors=None, nb_vectors_p=None, nb_vectors_m=None,
             involution=None, teichmueller_time=None,
-            return_covariance=False, zero_test=False):
+            return_covariance=False, zero_test=False,
+            orthogonalization_time=None, orthogonalization='auto',
+            isotypic_decomposition=False, isotypic_group='monodromy',
+            return_char=False):
         r"""
         Approximation of Lyapunov exponents of the Kontsevich-Zorich cocycle.
 
@@ -1869,14 +1872,29 @@ cdef class Origami_dense_pyx:
             1 = \lambda_1, \lambda_2, ... \lambda_g, -\lambda_g, ...,
             -\lambda_2, -\lambda_1 = -1
 
-        This function return the approximations of `\lambda_2, \lambda_3, ...,
-        \lambda_g)` as a list.
+        This function returns the approximations of `\lambda_1, \lambda_2,
+        \ldots, \lambda_g` as a list, the computed `\lambda_1` close to 1
+        included. With an involution `S` of the squares that commutes with
+        `r` and `u`, the cocycle splits into the parts `E^+` and `E^-`
+        invariant and anti-invariant by `S`, and the function returns the
+        pair of their exponents: those of `E^+`, the cohomology of the
+        quotient of genus `g'`, start with the 1; those of `E^-`, the `g -
+        g'` exponents `\lambda_1^-, \lambda_2^-, \ldots`, have no 1.
+
+        The computation runs the code of the interval exchanges on the cover
+        ``iet.Permutation('a b', 'b a').cover([self.r(), self.u()])`` of the
+        once punctured torus (see
+        :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`).
 
         INPUT:
 
-        - ``nb_iterations`` - integer (default: 20480 = 0x5000) - the number of
-          iterations performed in the algorithm; with ``teichmueller_time``,
-          the maximal number of iterations
+        - ``nb_iterations`` - a positive integer or ``None`` (default); with
+          ``teichmueller_time``, the maximal number of Zorich steps (each a
+          maximal run of Rauzy steps with the same winner) of each
+          experiment, an experiment that reaches it first being left out
+          with a warning. Alone it is deprecated: each experiment then runs
+          ``nb_iterations`` Zorich steps, and a ``DeprecationWarning`` is
+          issued.
 
         - ``nb_experiments`` - integer (default: 4) - the number of experiments
           to perform
@@ -1907,7 +1925,7 @@ cdef class Origami_dense_pyx:
         - ``return_covariance`` - boolean (default: ``False``) - if ``True``,
           also return the covariance matrix of the mean exponents, a square
           matrix over ``RDF`` with one row per exponent returned: the
-          exponents `\lambda_2, \lambda_3, \ldots` in order, with an
+          exponents `\lambda_1, \lambda_2, \ldots` in order, with an
           involution the ``+`` exponents then the ``-`` ones. It is the
           covariance of the means also with ``only_mean=False``, given by the
           delta method (see
@@ -1921,87 +1939,136 @@ cdef class Origami_dense_pyx:
 
         - ``zero_test`` - boolean (default: ``False``) - if ``True``, the
           caller states that the ``k = nb_vectors`` exponents returned
-          (`\lambda_2, \ldots, \lambda_{k+1}`) are positive and that all the
+          (`\lambda_1, \ldots, \lambda_k`) are positive and that all the
           next ones are zero. The computation then runs `k + 1` vectors, the
           exponents, errors, covariance and bias warning stay on the first
-          `k`, and `\lambda_{k+2}` is tested: the output is a
+          `k`, and `\lambda_{k+1}` is tested: the output is a
           :class:`~surface_dynamics.misc.statistics.ZeroTest` (see there to
-          read it), and a ``RuntimeWarning`` is issued when `\lambda_{k+2}`
+          read it), and a ``RuntimeWarning`` is issued when `\lambda_{k+1}`
           does not look like zero, independently of the bias warning. The
           test uses the sums, whatever ``only_mean``. It needs an exponent
           after the first ``nb_vectors``, so ``nb_vectors`` must be less than
-          `g - 1`, which is not the default. With an involution, ``nb_vectors_p``
+          `g`, which is not the default. With an involution, ``nb_vectors_p``
           and ``nb_vectors_m`` are the two `k`: a side is tested when it has
           an exponent after its first ones (``nb_vectors_p`` less than the
-          genus of the quotient minus one, ``nb_vectors_m`` less than the
-          difference of the genera), at least one side must be, and the
-          output is the pair of the tests of the ``+`` and ``-`` sides,
-          ``None`` for a side without one. Without ``zero_test``,
-          ``nb_vectors`` may go beyond `g - 1`, up to the extra directions of
-          the computation, whose norm grows like `T`.
+          genus `g'` of the quotient, ``nb_vectors_m`` less than `g - g'`),
+          at least one side must be, and the output is the pair of the tests
+          of the ``+`` and ``-`` sides, ``None`` for a side without one.
+          With ``isotypic_decomposition``, the test applies to the parts as
+          on :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`:
+          ``True``, a part or a collection of parts.
 
         - ``seed`` - an integer between 0 and `2^{64} - 1`, or ``None``
           (default) to draw one from the random state of Sage; the same seed
           gives the same output
 
-        - ``nb_vectors`` - integer (default: genus-1) - the number of vectors to
-          consider; on a regular origami, the
-          :meth:`lyapunov_exponents_forced_zeros` smallest exponents are zero
-          and ``nb_vectors = g - 1 - Z``, where ``Z`` is this number, leaves
-          them out
+        - ``nb_vectors`` - integer (default: the genus `g`) - the number of
+          exponents to compute, between 0 and twice the number of squares;
+          beyond `g`, the vectors carry the negative exponents and the
+          relative directions of the computation, whose exponents are zero.
+          On a regular origami, the :meth:`lyapunov_exponents_forced_zeros`
+          smallest exponents are zero and ``nb_vectors = g - Z``, where ``Z``
+          is this number, leaves them out.
 
-        - ``involution`` - permutation or boolean - if ``True`` or an inan involution for the
-          origami with
-          derivative either 1.
+        - ``involution`` - ``None`` (default), ``True`` or a permutation of
+          the squares - an involution of the squares that commutes with `r`
+          and `u` (a translation automorphism of order 2 of the origami); with
+          ``True``, the non-trivial element of the automorphism group, which
+          must have order 2. The exponents of its parts `E^+` and `E^-` are
+          computed apart, through the projections `(I + S)/2` and `(I -
+          S)/2`.
 
-        - ``nb_vectors_p``, ``nb_vectors_m`` - if involution is not None, then
-          it will be interpreted as the number of + and - vectors to consider.
+        - ``nb_vectors_p``, ``nb_vectors_m`` - integers or ``None`` (default)
+          - with an involution, the number of exponents of `E^+` and of
+          `E^-`, by default the genus `g'` of the quotient and `g - g'`, at
+          most twice the number of orbits of the involution on the squares
+          and twice the number of its 2-cycles
 
         - ``teichmueller_time`` - a positive real number or ``None``
           (default) - the Teichmüller time of each experiment, which stops
-          at the first iteration at which it reaches it. The fluctuations of
-          an experiment are of order `T^{-1/2}` and the Teichmüller time of
-          an iteration depends on the origami, so that a given time gives a
+          at the first Rauzy step at which it reaches it. The fluctuations of
+          an experiment are of order `T^{-1/2}`, so that a given time gives a
           comparable precision on every origami. ``nb_iterations`` is then a
           cap: an experiment that reaches it first is left out with a
-          warning.
+          warning. With both counts ``None``, the default time: a
+          deterministic function of the input (the number of squares, the
+          number of vectors, the projections and ``nb_experiments``) sized
+          for a call of a few seconds, the same on every machine, so that a
+          seed gives the same output everywhere.
+
+        - ``orthogonalization_time`` - a non-negative finite real number, or
+          ``None`` (default) for the default interval; the vectors are
+          orthogonalized only once the Teichmüller time has grown by this
+          amount (0: at every step). The default is 4 without an involution,
+          the run then possibly carrying two close exponents whose split a
+          long interval biases beyond the error; with an involution it is
+          16 when the vectors carry the non-negative exponents only (at most
+          `g'` and `g - g'`), and 4 beyond, where the negative exponents
+          widen the gap between the exponents carried and lose their
+          accuracy sooner. See
+          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+          for its cost and accuracy.
+
+        - ``orthogonalization`` - (default: ``'auto'``) the method that
+          orthonormalizes the vectors: ``'gram-schmidt'``, ``'householder'``,
+          ``'lapack'`` or ``'auto'``; see
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`.
+          A single vector without an involution is never orthogonalized and
+          ignores it.
+
+        - ``isotypic_decomposition`` - (default: ``False``) ``True``, a
+          character, a list of characters or a dict ``{character: k}`` - the
+          exponents split by the parts of the group ``isotypic_group``, as
+          ``isotypic_decomposition`` of
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`
+          on the torus cover, whose output is returned (lists of floats).
+          ``involution``, ``nb_vectors``, ``nb_vectors_p``,
+          ``nb_vectors_m`` and ``only_mean=False`` can not be given with it.
+
+        - ``isotypic_group`` - ``'monodromy'`` (default) or ``'deck'`` - the
+          group whose parts ``isotypic_decomposition`` reads: the monodromy
+          group of the origami acting on the squares, or its centralizer,
+          the automorphism group of the origami. With ``'monodromy'``,
+          ``True`` selects the parts that carry exponents, the mean over the
+          squares (of exponent 1) first. On a regular origami the two groups
+          give the same parts.
+
+        - ``return_char`` - (default: ``False``) with
+          ``isotypic_decomposition``, whether to return the character of each
+          part along its exponents
 
         EXAMPLES::
 
             sage: from surface_dynamics.all import Origami
 
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
-            sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**21)
-            sage: lexp  # random
-            [0.6666, 0.3333]
-            sage: len(lexp)
-            2
+            sage: lexp = o.lyapunov_exponents_approx(seed=1)
+            sage: lexp  # abs tol 0.01
+            [1.0, 0.6667, 0.3333]
 
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
-            sage: lexp = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**21)
-            sage: lexp  # random
-            ([0.6000, 0.2000],
-             [0.8000, 0.4000])
-            sage: print(len(lexp[0]), len(lexp[1]))
-            2 2
+            sage: lexp = o.lyapunov_exponents_approx(involution=s, seed=1)
+            sage: lexp  # abs tol 0.01
+            ([1.0, 0.6, 0.2], [0.8, 0.4])
 
         The standard errors of the ratios of the sums over the experiments::
 
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
-            sage: lexp, errors = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=1,
+            sage: lexp, errors = o.lyapunov_exponents_approx(teichmueller_time=1000, seed=1,
             ....:                                            return_error=True)
             sage: lexp, errors  # random
-            ([0.6650, 0.3324], [0.0033, 0.0042])
+            ([0.9999, 0.6553, 0.3324], [0.0001, 0.0103, 0.0042])
             sage: len(errors) == len(lexp)
             True
 
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
-            sage: lexp, errors = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10,
+            sage: lexp, errors = o.lyapunov_exponents_approx(involution=s, teichmueller_time=1000,
             ....:                                            seed=1, return_error=True)
             sage: lexp, errors  # random
-            (([0.5988, 0.1980], [0.7979, 0.3953]), ([0.0012, 0.0018], [0.0014, 0.0016]))
+            (([0.9998, 0.5988, 0.1980], [0.7979, 0.3953]),
+             ([0.0001, 0.0012, 0.0018], [0.0014, 0.0016]))
             sage: [len(x) for x in errors] == [len(x) for x in lexp]
             True
 
@@ -2011,10 +2078,10 @@ cdef class Origami_dense_pyx:
             sage: from surface_dynamics import origamis
             sage: S = origamis.Stair(6)
             sage: lexp, errors, C = S.lyapunov_exponents_approx(nb_vectors=2, nb_experiments=4,
-            ....:                       nb_iterations=2**12, seed=1, return_error=True,
+            ....:                       teichmueller_time=5000, seed=1, return_error=True,
             ....:                       return_covariance=True)
             sage: lexp  # random
-            [0.6665, 0.3342]
+            [0.9999, 0.6642]
             sage: C.dimensions()
             (2, 2)
             sage: all(abs(C[i, i] - errors[i]**2) <= 1e-12 * errors[i]**2 for i in range(2))
@@ -2022,23 +2089,23 @@ cdef class Origami_dense_pyx:
 
         On a regular origami, the automorphism group forces some exponents to
         be zero (see :meth:`lyapunov_exponents_forced_zeros`); on the
-        Eierlegende Wollmilchsau all of them are, so that nothing is left to
-        compute::
+        Eierlegende Wollmilchsau all of them but the first are, so that only
+        the 1 is left to compute::
 
             sage: o = origamis.EierlegendeWollmilchsau()
             sage: Z = o.lyapunov_exponents_forced_zeros()
             sage: Z == o.genus() - 1
             True
-            sage: o.lyapunov_exponents_approx(nb_vectors=o.genus() - 1 - Z)
-            []
+            sage: o.lyapunov_exponents_approx(nb_vectors=o.genus() - Z, teichmueller_time=10**4)  # abs tol 0.01
+            [1.0]
 
         The zero test checks that the exponents left out are zero: on the
         Eierlegende Wollmilchsau, the exponent `\lambda_2` passes it::
 
-            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=0, zero_test=True,
+            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=1, zero_test=True,
             ....:                                       nb_experiments=10, teichmueller_time=1000, seed=1)
-            sage: lexp
-            []
+            sage: lexp  # abs tol 0.01
+            [1.0]
             sage: t  # random
             ZeroTest(alpha=0.1364, error=0.0972, reference=0.1523)
             sage: t.alpha - t.reference < 4 * t.error
@@ -2047,26 +2114,26 @@ cdef class Origami_dense_pyx:
         A positive exponent is rejected by the test::
 
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
-            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=0, zero_test=True,
+            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=1, zero_test=True,
             ....:                                       nb_experiments=10, teichmueller_time=200, seed=1)
             doctest:warning
             ...
-            RuntimeWarning: the exponent lambda_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 1.01 (standard error 0.04), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
+            RuntimeWarning: the exponent lambda_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = ... against ... for a zero exponent; it may be positive: raise nb_vectors
             sage: t  # random
             ZeroTest(alpha=1.0126, error=0.0358, reference=0.2003)
 
         The same seed gives the same output::
 
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
-            sage: a = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=3)
-            sage: b = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=3)
+            sage: a = o.lyapunov_exponents_approx(teichmueller_time=1000, seed=3)
+            sage: b = o.lyapunov_exponents_approx(teichmueller_time=1000, seed=3)
             sage: a == b
             True
 
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
-            sage: a = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10, seed=3)
-            sage: b = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10, seed=3)
+            sage: a = o.lyapunov_exponents_approx(involution=s, teichmueller_time=1000, seed=3)
+            sage: b = o.lyapunov_exponents_approx(involution=s, teichmueller_time=1000, seed=3)
             sage: a == b
             True
 
@@ -2076,18 +2143,51 @@ cdef class Origami_dense_pyx:
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
             sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**14, teichmueller_time=10**4)
             sage: len(lexp)
-            2
+            3
             sage: lexp  # random
-            [0.665, 0.334]
+            [0.9999, 0.665, 0.334]
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: lexp = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**14,
             ....:                                    teichmueller_time=10**4)
             sage: print(len(lexp[0]), len(lexp[1]))
-            2 2
+            3 2
             sage: o.lyapunov_exponents_approx(nb_iterations=2**4, teichmueller_time=10**6)
             Traceback (most recent call last):
             ...
             RuntimeError: all 4 experiments are left out: 0 failed (non-finite value or tie of two lengths) and 4 reached nb_iterations before teichmueller_time; raise nb_iterations
+
+        ``nb_iterations`` alone, a number of Zorich steps, is deprecated::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=1)
+            doctest:warning
+            ...
+            DeprecationWarning: nb_iterations without teichmueller_time is deprecated: nb_iterations counts Zorich steps, whose Teichmüller time depends on the stratum; give teichmueller_time, of which nb_iterations is then a cap on the Zorich steps
+            sage: len(lexp)
+            3
+
+        The exponents split by the parts of the monodromy group: on this
+        origami of genus 5, the mean over the squares, of exponent 1, and four
+        parts of one exponent each; the automorphism group, of order 2, gives
+        two parts::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: lexp = o.lyapunov_exponents_approx(isotypic_decomposition=True,
+            ....:          teichmueller_time=200, nb_experiments=2, seed=42)
+            sage: lexp  # abs tol 0.1
+            [[1.0], [0.2], [0.4], [0.6], [0.8]]
+            sage: lexp = o.lyapunov_exponents_approx(isotypic_decomposition=True,
+            ....:          isotypic_group='deck', teichmueller_time=200, nb_experiments=2, seed=42)
+            sage: lexp  # abs tol 0.1
+            [[1.0, 0.6, 0.2], [0.8, 0.4]]
+
+        The characters of the parts, on the conjugacy classes of the
+        monodromy group::
+
+            sage: lexp = o.lyapunov_exponents_approx(isotypic_decomposition=True, return_char=True,
+            ....:          teichmueller_time=200, nb_experiments=2, seed=42)
+            sage: [chi[0] for _, chi in lexp]
+            [1, 2, 2, 2, 2]
 
         TESTS:
 
@@ -2110,60 +2210,64 @@ cdef class Origami_dense_pyx:
 
             sage: from cysignals.alarm import alarm
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
-            sage: alarm(0.5); o.lyapunov_exponents_approx(nb_iterations=2**28)
+            sage: alarm(0.5); o.lyapunov_exponents_approx(teichmueller_time=10**12)
             Traceback (most recent call last):
             ...
             AlarmInterrupt
-            sage: len(o.lyapunov_exponents_approx(nb_iterations=2**10))
-            2
+            sage: len(o.lyapunov_exponents_approx(teichmueller_time=1000))
+            3
 
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
-            sage: alarm(0.5); o.lyapunov_exponents_approx(involution=s, nb_iterations=2**26)
+            sage: alarm(0.5); o.lyapunov_exponents_approx(involution=s, teichmueller_time=10**12)
             Traceback (most recent call last):
             ...
             AlarmInterrupt
-            sage: lexp = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10)
+            sage: lexp = o.lyapunov_exponents_approx(involution=s, teichmueller_time=1000)
             sage: print(len(lexp[0]), len(lexp[1]))
-            2 2
+            3 2
 
-        TESTS:
-
-        A torus origami has no nonzero exponent, and the computation of a
-        single vector on it fails::
+        A torus origami has the exponent 1 alone, computed by a single
+        vector::
 
             sage: torus = Origami('(1)', '(1)')
-            sage: torus.lyapunov_exponents_approx()
-            []
-            sage: torus.lyapunov_exponents_approx(nb_vectors=1, nb_iterations=64)
-            Traceback (most recent call last):
-            ...
-            RuntimeError: all 4 experiments failed (non-finite value or tie of two lengths)
-            sage: torus.lyapunov_exponents_approx(return_error=True)
-            ([], [])
+            sage: torus.lyapunov_exponents_approx(teichmueller_time=10**5)  # abs tol 0.01
+            [1.0]
+            sage: lexp, errors = torus.lyapunov_exponents_approx(teichmueller_time=10**5, return_error=True)
+            sage: len(lexp), len(errors)
+            (1, 1)
+
+        A single vector follows the logarithm of its L1 norm::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: values = o.lyapunov_exponents_approx(nb_vectors=1, teichmueller_time=1000, seed=1,
+            ....:                                      only_mean=False)
+            sage: records, _, _ = o._lyapunov_exponents_raw(nb_vectors=1, teichmueller_time=1000, seed=1)
+            sage: values == [[sums[1] / sums[0] for _, sums, _, _ in records]]
+            True
 
         The errors are those of the ratios of the sums of the raw records::
 
             sage: from surface_dynamics.misc.statistics import ratio_and_standard_error
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
-            sage: values, errors = o.lyapunov_exponents_approx(nb_iterations=2**10, seed=1,
+            sage: values, errors = o.lyapunov_exponents_approx(teichmueller_time=1000, seed=1,
             ....:                                              only_mean=False, return_error=True)
-            sage: records, _, _ = o._lyapunov_exponents_raw(nb_iterations=2**10, nb_experiments=4, seed=1)
+            sage: records, _, _ = o._lyapunov_exponents_raw(teichmueller_time=1000, nb_experiments=4, seed=1)
             sage: times = [sums[0] for _, sums, _, _ in records]
-            sage: errors == [ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (1, 2)]
+            sage: errors == [ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (1, 2, 3)]
             True
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
-            sage: values, errors = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10,
+            sage: values, errors = o.lyapunov_exponents_approx(involution=s, teichmueller_time=1000,
             ....:                                              seed=1, only_mean=False,
             ....:                                              return_error=True)
-            sage: records, _, _ = o._lyapunov_exponents_raw(nb_iterations=2**10, nb_experiments=4, seed=1,
+            sage: records, _, _ = o._lyapunov_exponents_raw(teichmueller_time=1000, nb_experiments=4, seed=1,
             ....:                                           involution=s)
             sage: times = [sums[0] for _, sums, _, _ in records]
-            sage: errors == ([ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (1, 2)],
-            ....:            [ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (3, 4)])
+            sage: errors == ([ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (1, 2, 3)],
+            ....:            [ratio_and_standard_error([sums[i] / 2 for _, sums, _, _ in records], times)[1] for i in (4, 5)])
             True
-            sage: _, errors = o.lyapunov_exponents_approx(nb_experiments=1, nb_iterations=2**10,
+            sage: _, errors = o.lyapunov_exponents_approx(nb_experiments=1, teichmueller_time=1000,
             ....:                                         seed=1, return_error=True)
             sage: all(e.is_NaN() for e in errors)
             True
@@ -2172,30 +2276,41 @@ cdef class Origami_dense_pyx:
         records, with the exponents of the involution as ``+`` then ``-``::
 
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
-            sage: values, C = o.lyapunov_exponents_approx(involution=s, nb_iterations=2**10,
+            sage: values, C = o.lyapunov_exponents_approx(involution=s, teichmueller_time=1000,
             ....:                                         seed=1, only_mean=False,
             ....:                                         return_covariance=True)
             sage: C.dimensions() == (len(values[0]) + len(values[1]),) * 2
             True
             sage: o.lyapunov_exponents_approx(nb_vectors=0, return_error=True, return_covariance=True)
             ([], [], [])
+            sage: o.lyapunov_exponents_approx(involution=s, nb_vectors_p=0, nb_vectors_m=0, return_error=True)
+            (([], []), ([], []))
 
         The zero test needs an exponent after the first ``nb_vectors``::
 
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
-            sage: o.lyapunov_exponents_approx(nb_vectors=2, zero_test=True)
+            sage: o.lyapunov_exponents_approx(nb_vectors=3, zero_test=True)
             Traceback (most recent call last):
             ...
-            ValueError: zero_test needs an exponent after the first nb_vectors (=2): the number of vectors must be less than the genus minus one (=2)
-            sage: torus.lyapunov_exponents_approx(nb_vectors=0, zero_test=True)
+            ValueError: zero_test needs an exponent after the first nb_vectors (=3): the number of vectors must be less than the genus (=3)
+            sage: torus.lyapunov_exponents_approx(nb_vectors=1, zero_test=True)
             Traceback (most recent call last):
             ...
-            ValueError: zero_test needs an exponent after the first nb_vectors (=0): the number of vectors must be less than the genus minus one (=0)
+            ValueError: zero_test needs an exponent after the first nb_vectors (=1): the number of vectors must be less than the genus (=1)
+
+        Any value that is not a character is read as a boolean::
+
+            sage: o.lyapunov_exponents_approx(nb_vectors=3, zero_test=1)
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test needs an exponent after the first nb_vectors (=3): the number of vectors must be less than the genus (=3)
+            sage: o.lyapunov_exponents_approx(nb_vectors=1, zero_test=0, teichmueller_time=200, seed=1)  # abs tol 0.1
+            [1.0]
 
         A single experiment has no error and gives no warning::
 
             sage: o = origamis.EierlegendeWollmilchsau()
-            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=0, zero_test=True, nb_experiments=1,
+            sage: lexp, t = o.lyapunov_exponents_approx(nb_vectors=1, zero_test=True, nb_experiments=1,
             ....:                                       teichmueller_time=1000, seed=1)
             sage: t.error != t.error
             True
@@ -2204,76 +2319,156 @@ cdef class Origami_dense_pyx:
 
         With an involution, each side has its own test, ``None`` for a side
         with no exponent left to test. The quotient of the Eierlegende
-        Wollmilchsau by the involution below has genus 1, so that all the
-        exponents `\lambda_2, \lambda_3` of the ``-`` side are zero::
+        Wollmilchsau by the involution below has genus 1, so that the ``+``
+        side has the exponent 1 alone and the exponents `\lambda_1^-,
+        \lambda_2^-` of the ``-`` side are zero::
 
             sage: s = SymmetricGroup(8)('(1,3)(2,4)(5,7)(6,8)')
             sage: lexp, (plus, minus) = o.lyapunov_exponents_approx(
-            ....:     involution=s, nb_vectors_p=0, nb_vectors_m=0, zero_test=True,
+            ....:     involution=s, nb_vectors_p=1, nb_vectors_m=0, zero_test=True,
             ....:     nb_experiments=10, teichmueller_time=1000, seed=1)
-            sage: lexp
-            ([], [])
+            sage: lexp  # abs tol 0.01
+            ([1.0], [])
             sage: plus is None
             True
             sage: minus  # random
             ZeroTest(alpha=0.1877, error=0.2347, reference=0.1523)
             sage: minus.alpha - minus.reference < 4 * minus.error
             True
-            sage: o.lyapunov_exponents_approx(involution=s, nb_vectors_p=0, nb_vectors_m=2, zero_test=True)
+            sage: o.lyapunov_exponents_approx(involution=s, nb_vectors_p=1, nb_vectors_m=2, zero_test=True)
             Traceback (most recent call last):
             ...
-            ValueError: zero_test needs an exponent after the first nb_vectors_p (=0) or nb_vectors_m (=2): the bounds are 0 and 2
+            ValueError: zero_test needs an exponent after the first nb_vectors_p (=1) or nb_vectors_m (=2): the bounds are 1 and 2
 
         Both sides can be tested::
 
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
             sage: lexp, (plus, minus) = o.lyapunov_exponents_approx(
-            ....:     involution=s, nb_vectors_p=1, nb_vectors_m=1, zero_test=True,
+            ....:     involution=s, nb_vectors_p=2, nb_vectors_m=1, zero_test=True,
             ....:     nb_experiments=10, teichmueller_time=200, seed=1)
             doctest:warning
             ...
             RuntimeWarning: the exponent lambda_3^+ does not look like zero: ...
             doctest:warning
             ...
-            RuntimeWarning: the exponent lambda_3^- does not look like zero: ...
+            RuntimeWarning: the exponent lambda_2^- does not look like zero: ...
+
+        The arguments of the isotypic decomposition::
+
+            sage: o.lyapunov_exponents_approx(isotypic_decomposition=True, involution=s)
+            Traceback (most recent call last):
+            ...
+            ValueError: involution can not be given with isotypic_decomposition: give the number of exponents of each part as the values of a dict
+            sage: o.lyapunov_exponents_approx(isotypic_decomposition=True, nb_vectors=2)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors can not be given with isotypic_decomposition: give the number of exponents of each part as the values of a dict
+            sage: o.lyapunov_exponents_approx(isotypic_decomposition=True, only_mean=False)
+            Traceback (most recent call last):
+            ...
+            ValueError: only_mean=False can not be given with isotypic_decomposition
+            sage: o.lyapunov_exponents_approx(return_char=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: return_char needs isotypic_decomposition
+            sage: o.lyapunov_exponents_approx(zero_test=[(1, 1)])
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test with a character needs isotypic_decomposition
+            sage: o.lyapunov_exponents_approx(zero_test=(1, 1))
+            Traceback (most recent call last):
+            ...
+            ValueError: zero_test with a character needs isotypic_decomposition
+            sage: o.lyapunov_exponents_approx(isotypic_decomposition=True, isotypic_group='other')
+            Traceback (most recent call last):
+            ...
+            ValueError: isotypic_group must be 'deck' or 'monodromy', not 'other'
+
+        The numbers of vectors and the involution::
+
+            sage: o.lyapunov_exponents_approx(nb_vectors=21)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors (=21) must be between 0 and twice the number of squares (=20)
+            sage: Origami('(1,2)', '(1,3)').lyapunov_exponents_approx(involution=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: involution=True needs an automorphism group of order 2, not 1
+            sage: o.lyapunov_exponents_approx(involution='(1,2)')
+            Traceback (most recent call last):
+            ...
+            ValueError: the involution does not commute with r and u
         """
-        from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64, _teichmueller_time_to_double
-        seed = _seed_to_uint64(seed)
-        teichmueller_time = _teichmueller_time_to_double(teichmueller_time)
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import _warn_nb_iterations_alone
+        _warn_nb_iterations_alone(nb_iterations, teichmueller_time)
+
+        if isotypic_decomposition is not False and isotypic_decomposition is not None:
+            given = [name for name, value in (("involution", involution), ("nb_vectors", nb_vectors),
+                                              ("nb_vectors_p", nb_vectors_p),
+                                              ("nb_vectors_m", nb_vectors_m))
+                     if value is not None]
+            if given:
+                raise ValueError("%s can not be given with isotypic_decomposition: give the number of "
+                                 "exponents of each part as the values of a dict" % ", ".join(given))
+            if not only_mean:
+                raise ValueError("only_mean=False can not be given with isotypic_decomposition")
+            return self._torus_cover()._lyapunov_exponents_H_plus(
+                None, nb_experiments, nb_iterations, None, False, isotypic_decomposition,
+                return_char, False, True, seed, return_error, teichmueller_time,
+                orthogonalization_time, orthogonalization, return_covariance, zero_test,
+                isotypic_group)
+        if return_char:
+            raise ValueError("return_char needs isotypic_decomposition")
+        if isinstance(zero_test, (tuple, list, set, frozenset)):
+            raise ValueError("zero_test with a character needs isotypic_decomposition")
 
         args = self._lyapunov_arguments(nb_vectors, nb_vectors_p, nb_vectors_m, involution,
                                         zero_test)
         if involution is None:
             nb_vectors, = args
-            if nb_vectors == 0 and not zero_test:
-                output = [[]]
-                if return_error:
-                    output.append([])
-                if return_covariance:
-                    from sage.matrix.constructor import matrix
-                    from sage.rings.real_double import RDF
-                    output.append(matrix(RDF, 0, 0))
-                return tuple(output) if len(output) > 1 else output[0]
-
             return self._lyapunov_approx(nb_iterations, nb_experiments,
                                          nb_vectors, only_mean,
                                          return_error, seed,
                                          teichmueller_time,
-                                         return_covariance, zero_test)
+                                         return_covariance, zero_test,
+                                         orthogonalization_time, orthogonalization)
 
+        if zero_test:
+            involution, nb_vectors_p, nb_vectors_m, test_p, test_m = args
         else:
-            if zero_test:
-                involution, nb_vectors_p, nb_vectors_m, test_p, test_m = args
-            else:
-                involution, nb_vectors_p, nb_vectors_m = args
-                test_p = test_m = False
-            return self._lyapunov_approx_with_involution(
-                    involution,
-                    nb_iterations, nb_experiments,
-                    nb_vectors_p, nb_vectors_m,
-                    only_mean, return_error, seed, teichmueller_time,
-                    return_covariance, zero_test, test_p, test_m)
+            involution, nb_vectors_p, nb_vectors_m = args
+            test_p = test_m = False
+        return self._lyapunov_approx_with_involution(
+                involution,
+                nb_iterations, nb_experiments,
+                nb_vectors_p, nb_vectors_m,
+                only_mean, return_error, seed, teichmueller_time,
+                return_covariance, zero_test, test_p, test_m,
+                orthogonalization_time, orthogonalization)
+
+    def _torus_cover(self):
+        r"""
+        Return the cover of the once punctured torus given by ``self``.
+
+        The cover ``iet.Permutation('a b', 'b a').cover([self.r(),
+        self.u()])``: its sheet ``i`` is the square ``i + 1`` of ``self``,
+        and its Kontsevich-Zorich cocycle is that of ``self``.
+
+        EXAMPLES::
+
+            sage: from surface_dynamics.all import Origami
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: c = o._torus_cover()
+            sage: c
+            Covering of degree 6 of the permutation:
+            a b
+            b a
+            sage: c.genus() == o.genus()
+            True
+        """
+        from surface_dynamics.interval_exchanges.constructors import Permutation
+        return Permutation('a b', 'b a').cover([self.r(), self.u()])
 
     def _lyapunov_arguments(self, nb_vectors, nb_vectors_p, nb_vectors_m, involution,
                             zero_test=False):
@@ -2294,95 +2489,217 @@ cdef class Origami_dense_pyx:
             sage: from surface_dynamics.all import Origami
             sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
             sage: o._lyapunov_arguments(None, None, None, None)
-            (2,)
+            (3,)
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
             sage: o._lyapunov_arguments(None, None, None, s)
-            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 2, 2)
+            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 3, 2)
+            sage: o._lyapunov_arguments(None, 1, None, s, zero_test=True)
+            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 1, 2, True, False)
+
+        TESTS::
+
+            sage: o._lyapunov_arguments(-1, None, None, None)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors (=-1) must be between 0 and twice the number of squares (=20)
+            sage: o._lyapunov_arguments(21, None, None, None)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors (=21) must be between 0 and twice the number of squares (=20)
+            sage: o._lyapunov_arguments(None, -1, None, s)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors_p (=-1) must be between 0 and the dimension of the invariant part (=10)
+            sage: o._lyapunov_arguments(None, None, 11, s)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors_m (=11) must be between 0 and the dimension of the anti-invariant part (=10)
+            sage: o._lyapunov_arguments(None, None, None, '(1,2)')
+            Traceback (most recent call last):
+            ...
+            ValueError: the involution does not commute with r and u
+            sage: o._lyapunov_arguments(None, None, None, '(1,2,3)')
+            Traceback (most recent call last):
+            ...
+            ValueError: (1,2,3) is not an involution
+            sage: o._lyapunov_arguments(None, None, None, SymmetricGroup(11)('(1,11)'))
+            Traceback (most recent call last):
+            ...
+            ValueError: the involution (1,11) moves a point beyond the 10 squares
+            sage: o._lyapunov_arguments(None, None, None, True)
+            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 3, 2)
+            sage: Origami('(1,2)', '(1,3)')._lyapunov_arguments(None, None, None, True)
+            Traceback (most recent call last):
+            ...
+            ValueError: involution=True needs an automorphism group of order 2, not 1
         """
+        g = self.genus()
+        N = self.nb_squares()
         if involution is None:
             if nb_vectors is None:
-                nb_vectors = self.genus()-1
+                nb_vectors = g
             nb_vectors = int(nb_vectors)
-            assert nb_vectors >= 0, "nb_vectors should be >= 0"
-            if zero_test and nb_vectors >= self.genus() - 1:
+            if not 0 <= nb_vectors <= 2 * N:
+                raise ValueError("nb_vectors (=%d) must be between 0 and twice the number of squares (=%d)"
+                                 % (nb_vectors, 2 * N))
+            if zero_test and nb_vectors >= g:
                 raise ValueError("zero_test needs an exponent after the first nb_vectors (=%d): "
-                                 "the number of vectors must be less than the genus minus one (=%d)"
-                                 % (nb_vectors, self.genus() - 1))
+                                 "the number of vectors must be less than the genus (=%d)"
+                                 % (nb_vectors, g))
             return (nb_vectors,)
 
         if involution is True:
             A = self.automorphism_group()
-            assert A.order() == 2, "The automorphism group is not of order 2"
+            if A.order() != 2:
+                raise ValueError("involution=True needs an automorphism group of order 2, not %d" % A.order())
             involution = A.list()[1]
-        else:
-            if not isinstance(involution, PermutationGroupElement):
-                involution = PermutationConstructor(involution)
+        elif not isinstance(involution, PermutationGroupElement):
+            involution = PermutationConstructor(involution)
 
-        assert involution * self.r() * involution == self.r(), "srs is different from s"
-        assert involution * self.u() * involution == self.u(), "sus is different from u"
+        if not (involution * involution).is_one():
+            raise ValueError("%s is not an involution" % involution)
+        s = [x - 1 for x in involution.tuple()]
+        if any(s[i] != i for i in range(N, len(s))):
+            raise ValueError("the involution %s moves a point beyond the %d squares" % (involution, N))
+        s = s[:N]
+        s.extend(range(len(s), N))
+        r = self.r_tuple()
+        u = self.u_tuple()
+        if any(s[r[i]] != r[s[i]] or s[u[i]] != u[s[i]] for i in range(N)):
+            raise ValueError("the involution does not commute with r and u")
+
+        # the invariant part (I + S)/2 has rank twice the number of orbits of
+        # S on the squares, the anti-invariant one twice that of its 2-cycles
+        nb_cycles = sum(1 for i in range(N) if s[i] > i)
+        dim_p = 2 * (N - nb_cycles)
+        dim_m = 2 * nb_cycles
 
         if zero_test or nb_vectors_p is None or nb_vectors_m is None:
             from sage.groups.perm_gps.permgroup import PermutationGroup
-            oo = self.quotient(PermutationGroup([involution]))
+            gq = self.quotient(PermutationGroup([involution])).genus()
             if nb_vectors_p is None:
-                nb_vectors_p = oo.genus()-1
+                nb_vectors_p = gq
             if nb_vectors_m is None:
-                nb_vectors_m = self.genus()-oo.genus()
+                nb_vectors_m = g - gq
 
         nb_vectors_p = int(nb_vectors_p)
-        assert nb_vectors_p >= 0
+        if not 0 <= nb_vectors_p <= dim_p:
+            raise ValueError("nb_vectors_p (=%d) must be between 0 and the dimension of the invariant part (=%d)"
+                             % (nb_vectors_p, dim_p))
         nb_vectors_m = int(nb_vectors_m)
-        assert nb_vectors_m >= 0
+        if not 0 <= nb_vectors_m <= dim_m:
+            raise ValueError("nb_vectors_m (=%d) must be between 0 and the dimension of the anti-invariant "
+                             "part (=%d)" % (nb_vectors_m, dim_m))
 
-        involution = [x-1 for x in involution.tuple()]
-        involution.extend(range(len(involution), self.nb_squares()))
         if not zero_test:
-            return involution, nb_vectors_p, nb_vectors_m
+            return s, nb_vectors_p, nb_vectors_m
 
-        bound_p = oo.genus() - 1
-        bound_m = self.genus() - oo.genus()
+        bound_p = gq
+        bound_m = g - gq
         test_p = nb_vectors_p < bound_p
         test_m = nb_vectors_m < bound_m
         if not (test_p or test_m):
             raise ValueError("zero_test needs an exponent after the first nb_vectors_p (=%d) "
                              "or nb_vectors_m (=%d): the bounds are %d and %d"
                              % (nb_vectors_p, nb_vectors_m, bound_p, bound_m))
-        return involution, nb_vectors_p, nb_vectors_m, test_p, test_m
+        return s, nb_vectors_p, nb_vectors_m, test_p, test_m
+
+    def _lyapunov_cover_records(self, nb_iterations, nb_experiments, seed, dimensions,
+                                involution, teichmueller_time, orthogonalization_time,
+                                orthogonalization):
+        r"""
+        Return ``(records, nb_failed, nb_capped)`` of the cover code on
+        :meth:`_torus_cover`, the default counts resolved.
+
+        INPUT:
+
+        - ``dimensions`` -- the list ``[k]`` of the number of vectors of the
+          run, or ``[k_p, k_m]`` with an involution
+
+        - ``involution`` -- ``None``, or the list of the images of ``0, 1,
+          ...`` under the involution, whose invariant and anti-invariant
+          parts carry the ``k_p`` and ``k_m`` vectors
+
+        - the other arguments are those of :meth:`_lyapunov_exponents_raw`
+
+        EXAMPLES::
+
+            sage: from surface_dynamics.all import Origami
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: records, _, _ = o._lyapunov_cover_records(
+            ....:     None, 2, 1, [2], None, 100, None, 'auto')
+            sage: [len(r[1]) for r in records]
+            [3, 3]
+        """
+        import numpy as np
+        from surface_dynamics.interval_exchanges.lyapunov_exponents import (
+            _lyapunov_exponents_H_plus_cover_raw, _resolve_counts)
+        c = self._torus_cover()
+        gp, k, twin = c._lyapunov_raw_arguments()
+        N = self.nb_squares()
+        if involution is None:
+            projections = None
+        else:
+            # (I + S)/2 and (I - S)/2 on the sheets, the label j of the sheet
+            # i at the coordinate 2 i + j as in the cover code
+            S = np.zeros((N, N))
+            for i in range(N):
+                S[i, involution[i]] = 1.
+            I = np.identity(N)
+            projections = np.array([np.kron((I + S) / 2, np.identity(2)),
+                                    np.kron((I - S) / 2, np.identity(2))])
+        nb_iterations, teichmueller_time, orthogonalization_time = _resolve_counts(
+            nb_iterations, teichmueller_time, orthogonalization_time,
+            2, int(N), int(sum(dimensions)), int(self.genus()),
+            0 if projections is None else 2, int(nb_experiments))
+        return _lyapunov_exponents_H_plus_cover_raw(
+            gp, k, twin, c._permut_cover, nb_experiments, nb_iterations,
+            dimensions, projections, seed=seed, teichmueller_time=teichmueller_time,
+            orthogonalization_time=orthogonalization_time,
+            orthogonalization=orthogonalization)
 
     def _lyapunov_exponents_raw(
             self,
-            nb_iterations=0X5000, nb_experiments=4, seed=None,
+            nb_iterations=None, nb_experiments=4, seed=None,
             nb_vectors=None, nb_vectors_p=None, nb_vectors_m=None,
-            involution=None, teichmueller_time=None):
+            involution=None, teichmueller_time=None,
+            orthogonalization_time=None, orthogonalization='auto'):
         r"""
         Return the raw sums of the experiments of :meth:`lyapunov_exponents_approx`.
 
         INPUT: the arguments of :meth:`lyapunov_exponents_approx` but
-        ``only_mean`` and ``return_error``.
+        ``only_mean``, ``return_error``, ``return_covariance``,
+        ``zero_test`` and the isotypic decomposition. No deprecation warning
+        is issued for ``nb_iterations`` alone.
 
         OUTPUT: a triple ``(records, nb_failed, nb_capped)``:
 
         - ``records`` -- one record ``(steps, sums, steps_half, sums_half)``
           per experiment kept, in the order of the experiments: the number
-          of iterations and the raw sums (the Teichmüller time `T` of the
-          orbit piece, then the sums of the logarithms of the squared norms
-          of the vectors; with an involution, those of the ``+`` vectors
-          then those of the ``-`` vectors), at the end of the run and at the
-          end of its half run. The computation runs at least two vectors
-          (on each side of an involution that has vectors), and the sums
-          include them.
+          of Zorich steps and the raw sums (the Teichmüller time `T` of the
+          orbit piece, then the sums of the logarithms of the growth of the
+          vectors, the leading one, of exponent 1, included; with an
+          involution, those of the ``+`` vectors then those of the ``-``
+          vectors), at the end of the run and at the end of its half run.
+          The growth is that of the squared norms, or of the L1 norm for a
+          single vector without an involution.
 
         - ``nb_failed`` -- the number of experiments left out for a NaN or
-          an infinity in their sums
+          an infinity in their sums, or for two equal lengths compared in a
+          Zorich step
 
         - ``nb_capped`` -- the number of experiments left out for a final
           `T` below ``teichmueller_time``
 
-        The half run is the run with ``nb_iterations // 2`` iterations
+        The half run is the run with ``nb_iterations // 2`` Zorich steps
         without ``teichmueller_time``, and the run up to
         ``teichmueller_time / 2`` with it: the same orbit, stopped earlier.
         Its sums are the sums of the call with these parameters.
+
+        The computation runs the cover code of the interval exchanges on
+        :meth:`_torus_cover`, with the projections `(I + S)/2` and `(I -
+        S)/2` of an involution `S` of the squares.
 
         EXAMPLES::
 
@@ -2394,7 +2711,7 @@ cdef class Origami_dense_pyx:
             (2, 0, 0)
             sage: steps, sums, steps_half, sums_half = records[0]
             sage: steps, steps_half, len(sums), len(sums_half)
-            (1024, 512, 3, 3)
+            (1024, 512, 4, 4)
             sage: half, _, _ = o._lyapunov_exponents_raw(nb_iterations=2**9, nb_experiments=2, seed=1)
             sage: [r[2:] for r in records] == [h[:2] for h in half]
             True
@@ -2403,25 +2720,41 @@ cdef class Origami_dense_pyx:
 
             sage: lexp = o.lyapunov_exponents_approx(nb_iterations=2**10, nb_experiments=2, seed=1,
             ....:                                    only_mean=False)
-            sage: lexp == [[sums[i] / (2 * sums[0]) for _, sums, _, _ in records] for i in (1, 2)]
+            doctest:warning
+            ...
+            DeprecationWarning: nb_iterations without teichmueller_time is deprecated: ...
+            sage: lexp == [[sums[i] / (2 * sums[0]) for _, sums, _, _ in records] for i in (1, 2, 3)]
+            True
+
+        With an involution, the sums of the ``+`` vectors then those of the
+        ``-`` vectors::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: records, _, _ = o._lyapunov_exponents_raw(involution=s, nb_experiments=2,
+            ....:                                           teichmueller_time=100, seed=1)
+            sage: [len(r[1]) for r in records]
+            [6, 6]
+
+        A single vector without an involution follows the L1 norm::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)', '(2,3)(4,5)')
+            sage: records, _, _ = o._lyapunov_exponents_raw(nb_vectors=1, nb_experiments=2,
+            ....:                                           teichmueller_time=1000, seed=1)
+            sage: all(abs(sums[1] / sums[0] - 1) < 0.1 for _, sums, _, _ in records)
             True
         """
-        from surface_dynamics.interval_exchanges.lyapunov_exponents import _seed_to_uint64, _teichmueller_time_to_double
-        seed = _seed_to_uint64(seed)
-        teichmueller_time = _teichmueller_time_to_double(teichmueller_time)
-
         args = self._lyapunov_arguments(nb_vectors, nb_vectors_p, nb_vectors_m, involution)
         if involution is None:
             nb_vectors, = args
-            return self._lyapunov_records(nb_iterations, nb_experiments,
-                                          max(2, nb_vectors), seed,
-                                          teichmueller_time)
+            return self._lyapunov_cover_records(nb_iterations, nb_experiments, seed, [nb_vectors],
+                                                None, teichmueller_time, orthogonalization_time,
+                                                orthogonalization)
         involution, nb_vectors_p, nb_vectors_m = args
-        return self._lyapunov_records_with_involution(
-            involution, nb_iterations, nb_experiments,
-            2 if nb_vectors_p == 1 else nb_vectors_p,
-            2 if nb_vectors_m == 1 else nb_vectors_m,
-            seed, teichmueller_time)
+        return self._lyapunov_cover_records(nb_iterations, nb_experiments, seed,
+                                            [nb_vectors_p, nb_vectors_m], involution,
+                                            teichmueller_time, orthogonalization_time,
+                                            orthogonalization)
 
     cdef _lyapunov_records(self, nb_iterations, nb_experiments, n, seed,
                            teichmueller_time):
@@ -2583,17 +2916,25 @@ cdef class Origami_dense_pyx:
                                          seed,
                                          teichmueller_time,
                                          return_covariance,
-                                         zero_test, test_p, test_m):
+                                         zero_test, test_p, test_m,
+                                         orthogonalization_time, orthogonalization):
         # a side with a tested exponent runs one vector more
         n_p = nb_vectors_p + 1 if test_p else nb_vectors_p
         n_m = nb_vectors_m + 1 if test_m else nb_vectors_m
-        n_p = 2 if n_p == 1 else n_p
-        n_m = 2 if n_m == 1 else n_m
         n = n_p + n_m
+        if n == 0:
+            output = [([], [])]
+            if return_error:
+                output.append(([], []))
+            if return_covariance:
+                from sage.matrix.constructor import matrix
+                from sage.rings.real_double import RDF
+                output.append(matrix(RDF, 0, 0))
+            return tuple(output) if len(output) > 1 else output[0]
 
-        records, nb_failed, nb_capped = self._lyapunov_records_with_involution(
-            involution, nb_iterations, nb_experiments, n_p, n_m, seed,
-            teichmueller_time)
+        records, nb_failed, nb_capped = self._lyapunov_cover_records(
+            nb_iterations, nb_experiments, seed, [n_p, n_m], involution,
+            teichmueller_time, orthogonalization_time, orthogonalization)
 
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
         _report_failed_experiments(nb_failed, nb_experiments, nb_capped)
@@ -2627,7 +2968,7 @@ cdef class Origami_dense_pyx:
                 g, ge = ratio_gap_and_standard_error(
                     [r[1][start + i + 1] / 2 for r in records], times,
                     [r[3][start + i + 1] / 2 for r in records], times_half)
-                labels.append("lambda_%d^%s" % (i + 2, sign))
+                labels.append("lambda_%d^%s" % (i + 1, sign))
                 gaps.append(g)
                 gap_errors.append(ge)
         _report_bias(labels, gaps, gap_errors, len(records))
@@ -2640,7 +2981,7 @@ cdef class Origami_dense_pyx:
                 if tested:
                     j = start + count + 1
                     tests.append(_zero_test(
-                        "lambda_%d^%s" % (count + 2, sign),
+                        "lambda_%d^%s" % (count + 1, sign),
                         [r[1][j] / 2 for r in records], times,
                         [r[3][j] / 2 for r in records], times_half))
                 else:
@@ -2666,15 +3007,33 @@ cdef class Origami_dense_pyx:
                          nb_iterations, nb_experiments,
                          nb_vectors, only_mean, return_error,
                          seed, teichmueller_time,
-                         return_covariance, zero_test):
+                         return_covariance, zero_test,
+                         orthogonalization_time, orthogonalization):
         # the tested exponent comes after the nb_vectors returned
-        n = max(2, nb_vectors + 1 if zero_test else nb_vectors)
+        n = nb_vectors + 1 if zero_test else nb_vectors
+        if n == 0:
+            output = [[]]
+            if return_error:
+                output.append([])
+            if return_covariance:
+                from sage.matrix.constructor import matrix
+                from sage.rings.real_double import RDF
+                output.append(matrix(RDF, 0, 0))
+            return tuple(output) if len(output) > 1 else output[0]
 
-        records, nb_failed, nb_capped = self._lyapunov_records(
-            nb_iterations, nb_experiments, n, seed, teichmueller_time)
+        records, nb_failed, nb_capped = self._lyapunov_cover_records(
+            nb_iterations, nb_experiments, seed, [n], None, teichmueller_time,
+            orthogonalization_time, orthogonalization)
 
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
         _report_failed_experiments(nb_failed, nb_experiments, nb_capped)
+
+        if n == 1:
+            # a single vector follows the logarithm of its L1 norm, not of
+            # its squared norm: doubling its sums, exactly, lets the
+            # statistics below divide every sum by 2
+            records = [(steps, [sums[0], 2 * sums[1]], steps_half, [sums_half[0], 2 * sums_half[1]])
+                       for steps, sums, steps_half, sums_half in records]
 
         from sage.rings.real_mpfr import RealField
         R = RealField()
@@ -2705,7 +3064,7 @@ cdef class Origami_dense_pyx:
                 [r[3][i + 1] / 2 for r in records], times_half)
             gaps.append(g)
             gap_errors.append(ge)
-        _report_bias(["lambda_%d" % (i + 2) for i in range(nb_vectors)],
+        _report_bias(["lambda_%d" % (i + 1) for i in range(nb_vectors)],
                      gaps, gap_errors, len(records))
 
         values = means[:nb_vectors] if only_mean else res[:nb_vectors]
@@ -2720,7 +3079,7 @@ cdef class Origami_dense_pyx:
             from surface_dynamics.interval_exchanges.lyapunov_exponents import _zero_test
             j = nb_vectors + 1
             output.append(_zero_test(
-                "lambda_%d" % (nb_vectors + 2),
+                "lambda_%d" % (nb_vectors + 1),
                 [r[1][j] / 2 for r in records], times,
                 [r[3][j] / 2 for r in records], times_half))
         return tuple(output) if len(output) > 1 else values

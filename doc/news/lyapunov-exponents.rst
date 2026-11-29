@@ -79,6 +79,14 @@
   orbits of the monodromy group on the pairs of sheets, without its elements
   nor its character table, which only naming a part by its character needs.
 
+* Added the arguments ``orthogonalization_time``, ``orthogonalization``,
+  ``isotypic_decomposition``, ``isotypic_group`` (default ``'monodromy'``)
+  and ``return_char`` to ``Origami.lyapunov_exponents_approx``, with the
+  meaning they have on ``PermutationCover.lyapunov_exponents_H_plus``:
+  ``isotypic_decomposition`` splits the exponents by the parts of the
+  monodromy group of the origami, or by the characters of its automorphism
+  group with ``isotypic_group='deck'``.
+
 * Added the build variable ``SURFACE_DYNAMICS_LAPACK`` that links the Lyapunov
   exponents extension to a LAPACK library of the system (``system``, or the
   name of a pkg-config package) instead of the routines of SciPy, the
@@ -127,10 +135,37 @@
 
 * The verbose report of ``PermutationCover.lyapunov_exponents_H_plus`` (and
   of the permutation methods) gives the standard error of each mean instead
-  of the standard deviation and a confidence radius.
+  of the standard deviation and a confidence radius, and names the exponents
+  ``theta_1``, ``theta_2``, ... as the warnings do.
 
 * ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
   raises ``TypeError`` when ``nb_experiments`` is not an integer.
+
+* ``Origami.lyapunov_exponents_approx`` computes on the cover
+  ``iet.Permutation('a b', 'b a').cover([o.r(), o.u()])`` of the once
+  punctured torus, with the code of the interval exchanges, instead of a code
+  of its own. Its output starts with the computed top exponent
+  `\lambda_1 = 1`, ``[1.0..., lambda_2, ..., lambda_g]``, and with an
+  involution the exponents of `E^+` start with it; ``nb_vectors`` defaults
+  to the genus `g` (instead of `g - 1`), ``nb_vectors_p`` to the genus of the
+  quotient (instead of that genus minus one) and counts the 1, and
+  ``zero_test`` needs ``nb_vectors`` below `g` (instead of `g - 1`), the
+  tested exponent being the one after the ``nb_vectors`` returned. Its
+  counts are those of the interval exchanges: ``nb_iterations=None`` and
+  ``teichmueller_time=None`` give the default Teichmüller time,
+  ``nb_iterations`` counts Zorich steps (about 1.2 units of Teichmüller
+  time each, against about 12 for an iteration of the former code), and the
+  default ``orthogonalization_time`` applies. The steps of the records of
+  ``Origami._lyapunov_exponents_raw`` are Zorich steps, and the database
+  builder ``build_lyapunov_exponents`` takes ``teichmueller_time`` instead of
+  ``nb_iterations`` and keeps storing `\lambda_2, \ldots, \lambda_g`.
+
+* The checks of the arguments of ``Origami.lyapunov_exponents_approx`` raise
+  ``ValueError`` instead of ``AssertionError``: a negative number of
+  vectors, more vectors than twice the number of squares, more vectors
+  than the dimension of a part of an involution, ``involution=True`` on an
+  origami whose automorphism group does not have order 2, and an involution
+  that is not one or does not commute with `r` and `u`.
 
 **Deprecated:**
 
@@ -139,7 +174,8 @@
   deprecated: it runs ``nb_iterations`` Zorich steps per experiment, whose
   Teichmüller time depends on the stratum, and issues a
   ``DeprecationWarning``. Give ``teichmueller_time``, of which
-  ``nb_iterations`` is then a cap on the Zorich steps.
+  ``nb_iterations`` is then a cap on the Zorich steps. The same holds for
+  ``Origami.lyapunov_exponents_approx``.
 
 **Removed:**
 
