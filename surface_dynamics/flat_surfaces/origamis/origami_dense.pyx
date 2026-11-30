@@ -1976,9 +1976,9 @@ cdef class Origami_dense_pyx:
           cap: an experiment that reaches it first is left out with a
           warning. With both counts ``None``, the default time: a
           deterministic function of the input (the number of squares, the
-          number of vectors, the projections and ``nb_experiments``) sized
-          for a call of a few seconds, the same on every machine, so that a
-          seed gives the same output everywhere.
+          number of vectors, the projections and ``nb_experiments``), the
+          same on every machine, so that a seed gives the same output
+          everywhere.
 
         - ``orthogonalization_time`` - a non-negative finite real number, or
           ``None`` (default) for the default interval; the vectors are
@@ -2368,6 +2368,10 @@ cdef class Origami_dense_pyx:
             Traceback (most recent call last):
             ...
             ValueError: isotypic_group must be 'deck' or 'monodromy', not 'other'
+            sage: o.lyapunov_exponents_approx(isotypic_group='other')
+            Traceback (most recent call last):
+            ...
+            ValueError: isotypic_group must be 'deck' or 'monodromy', not 'other'
 
         The numbers of vectors and the involution::
 
@@ -2383,9 +2387,46 @@ cdef class Origami_dense_pyx:
             Traceback (most recent call last):
             ...
             ValueError: the involution does not commute with r and u
+
+        Without a vector there is no run, and the arguments of a run are
+        still checked::
+
+            sage: o.lyapunov_exponents_approx(nb_vectors=0, teichmueller_time=100, seed=1)
+            []
+            sage: o.lyapunov_exponents_approx(nb_vectors=0, teichmueller_time=-1)
+            Traceback (most recent call last):
+            ...
+            ValueError: teichmueller_time (=-1) must be a positive finite real number
+            sage: o.lyapunov_exponents_approx(nb_vectors=0, nb_experiments=0)
+            Traceback (most recent call last):
+            ...
+            ValueError: the number of experiments (=0) must be positive
+            sage: o.lyapunov_exponents_approx(nb_vectors=0, seed=-1)
+            Traceback (most recent call last):
+            ...
+            ValueError: seed (=-1) must be an integer between 0 and 2^64 - 1
+            sage: o.lyapunov_exponents_approx(nb_vectors=0, orthogonalization_time=-1)
+            Traceback (most recent call last):
+            ...
+            ValueError: orthogonalization_time (=-1) must be a non-negative finite real number
+            sage: o.lyapunov_exponents_approx(nb_vectors=0, orthogonalization='x')
+            Traceback (most recent call last):
+            ...
+            ValueError: orthogonalization (='x') must be 'auto', 'gram-schmidt', 'householder' or 'lapack'
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: o.lyapunov_exponents_approx(involution=s, nb_vectors_p=0, nb_vectors_m=0,
+            ....:                             teichmueller_time=100, seed=1)
+            ([], [])
+            sage: o.lyapunov_exponents_approx(involution=s, nb_vectors_p=0, nb_vectors_m=0,
+            ....:                             teichmueller_time=-1)
+            Traceback (most recent call last):
+            ...
+            ValueError: teichmueller_time (=-1) must be a positive finite real number
         """
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _warn_nb_iterations_alone
+        from surface_dynamics.interval_exchanges.cover import _check_isotypic_group
         _warn_nb_iterations_alone(nb_iterations, teichmueller_time)
+        _check_isotypic_group(isotypic_group)
 
         if isotypic_decomposition is not False and isotypic_decomposition is not None:
             given = [name for name, value in (("involution", involution), ("nb_vectors", nb_vectors),
@@ -2419,9 +2460,9 @@ cdef class Origami_dense_pyx:
                                          orthogonalization_time, orthogonalization)
 
         if zero_test:
-            involution, nb_vectors_p, nb_vectors_m, test_p, test_m = args
+            involution, nb_vectors_p, nb_vectors_m, genus_quotient, test_p, test_m = args
         else:
-            involution, nb_vectors_p, nb_vectors_m = args
+            involution, nb_vectors_p, nb_vectors_m, genus_quotient = args
             test_p = test_m = False
         return self._lyapunov_approx_with_involution(
                 involution,
@@ -2429,7 +2470,7 @@ cdef class Origami_dense_pyx:
                 nb_vectors_p, nb_vectors_m,
                 only_mean, return_error, seed, teichmueller_time,
                 return_covariance, zero_test, test_p, test_m,
-                orthogonalization_time, orthogonalization)
+                orthogonalization_time, orthogonalization, genus_quotient)
 
     def _torus_cover(self):
         r"""
@@ -2461,12 +2502,14 @@ cdef class Origami_dense_pyx:
         and its involution as a list.
 
         OUTPUT: the tuple ``(nb_vectors,)`` without an involution, the
-        triple ``(involution, nb_vectors_p, nb_vectors_m)`` with one, the
-        involution being the list of the images of ``0, 1, ...``. With
-        ``zero_test``, the counts are checked to leave an exponent to test,
-        and with an involution the tuple ends with two booleans, whether
-        the ``+`` and the ``-`` side have an exponent after their first
-        vectors.
+        tuple ``(involution, nb_vectors_p, nb_vectors_m, genus_quotient)``
+        with one, the involution being the list of the images of ``0, 1,
+        ...`` and ``genus_quotient`` the genus `g'` of the quotient by the
+        involution, the number of non-negative exponents of the ``+`` side
+        (`g - g'` for the ``-`` side). With ``zero_test``, the counts are
+        checked to leave an exponent to test, and with an involution the
+        tuple ends with two booleans, whether the ``+`` and the ``-`` side
+        have an exponent after their first vectors.
 
         EXAMPLES::
 
@@ -2477,9 +2520,9 @@ cdef class Origami_dense_pyx:
             sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
             sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
             sage: o._lyapunov_arguments(None, None, None, s)
-            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 3, 2)
+            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 3, 2, 3)
             sage: o._lyapunov_arguments(None, 1, None, s, zero_test=True)
-            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 1, 2, True, False)
+            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 1, 2, 3, True, False)
 
         TESTS::
 
@@ -2512,7 +2555,7 @@ cdef class Origami_dense_pyx:
             ...
             ValueError: the involution (1,11) moves a point beyond the 10 squares
             sage: o._lyapunov_arguments(None, None, None, True)
-            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 3, 2)
+            ([9, 8, 7, 6, 5, 4, 3, 2, 1, 0], 3, 2, 3)
             sage: Origami('(1,2)', '(1,3)')._lyapunov_arguments(None, None, None, True)
             Traceback (most recent call last):
             ...
@@ -2559,13 +2602,12 @@ cdef class Origami_dense_pyx:
         dim_p = 2 * (N - nb_cycles)
         dim_m = 2 * nb_cycles
 
-        if zero_test or nb_vectors_p is None or nb_vectors_m is None:
-            from sage.groups.perm_gps.permgroup import PermutationGroup
-            gq = self.quotient(PermutationGroup([involution])).genus()
-            if nb_vectors_p is None:
-                nb_vectors_p = gq
-            if nb_vectors_m is None:
-                nb_vectors_m = g - gq
+        from sage.groups.perm_gps.permgroup import PermutationGroup
+        gq = int(self.quotient(PermutationGroup([involution])).genus())
+        if nb_vectors_p is None:
+            nb_vectors_p = gq
+        if nb_vectors_m is None:
+            nb_vectors_m = g - gq
 
         nb_vectors_p = int(nb_vectors_p)
         if not 0 <= nb_vectors_p <= dim_p:
@@ -2577,7 +2619,7 @@ cdef class Origami_dense_pyx:
                              "part (=%d)" % (nb_vectors_m, dim_m))
 
         if not zero_test:
-            return s, nb_vectors_p, nb_vectors_m
+            return s, nb_vectors_p, nb_vectors_m, gq
 
         bound_p = gq
         bound_m = g - gq
@@ -2587,11 +2629,11 @@ cdef class Origami_dense_pyx:
             raise ValueError("zero_test needs an exponent after the first nb_vectors_p (=%d) "
                              "or nb_vectors_m (=%d): the bounds are %d and %d"
                              % (nb_vectors_p, nb_vectors_m, bound_p, bound_m))
-        return s, nb_vectors_p, nb_vectors_m, test_p, test_m
+        return s, nb_vectors_p, nb_vectors_m, gq, test_p, test_m
 
     def _lyapunov_cover_records(self, nb_iterations, nb_experiments, seed, dimensions,
                                 involution, teichmueller_time, orthogonalization_time,
-                                orthogonalization):
+                                orthogonalization, genus_quotient=None):
         r"""
         Return ``(records, nb_failed, nb_capped)`` of the cover code on
         :meth:`_torus_cover`, the default counts resolved.
@@ -2605,7 +2647,17 @@ cdef class Origami_dense_pyx:
           ...`` under the involution, whose invariant and anti-invariant
           parts carry the ``k_p`` and ``k_m`` vectors
 
+        - ``genus_quotient`` -- with an involution, the genus `g'` of the
+          quotient: the ``+`` side has `g'` non-negative exponents and the
+          ``-`` side `g - g'`
+
         - the other arguments are those of :meth:`_lyapunov_exponents_raw`
+
+        The default interval is taken per side with an involution: each side
+        is projected and orthogonalized on its own, so that one side
+        carrying more vectors than its non-negative exponents takes the
+        short interval (see
+        :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents._default_orthogonalization_time`).
 
         EXAMPLES::
 
@@ -2615,12 +2667,35 @@ cdef class Origami_dense_pyx:
             ....:     None, 2, 1, [2], None, 100, None, 'auto')
             sage: [len(r[1]) for r in records]
             [3, 3]
+
+        With an involution of quotient of genus 3 on an origami of genus 5,
+        4 vectors on the ``+`` side exceed its 3 non-negative exponents and
+        take the interval 4, although the 4 vectors are fewer than the
+        genus::
+
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = list(range(9, -1, -1))
+            sage: def run(dimensions, dT):
+            ....:     return o._lyapunov_cover_records(None, 1, 1, dimensions, s, 100, dT, 'auto', 3)[0]
+            sage: run([4, 0], None) == run([4, 0], 4), run([4, 0], None) == run([4, 0], 16)
+            (True, False)
+            sage: run([3, 2], None) == run([3, 2], 16), run([3, 2], None) == run([3, 2], 4)
+            (True, False)
+
+        TESTS::
+
+            sage: o._lyapunov_cover_records(None, 1, 1, [3, 2], s, 100, None, 'auto')
+            Traceback (most recent call last):
+            ...
+            ValueError: an involution needs the genus of its quotient
         """
+        if involution is not None and genus_quotient is None:
+            raise ValueError("an involution needs the genus of its quotient")
         import numpy as np
         from surface_dynamics.interval_exchanges.lyapunov_exponents import (
             _lyapunov_exponents_H_plus_cover_raw, _resolve_counts)
         c = self._torus_cover()
-        gp, k, twin = c._lyapunov_raw_arguments()
+        gp, nb_labels, twin = c._lyapunov_raw_arguments()
         N = self.nb_squares()
         if involution is None:
             projections = None
@@ -2633,12 +2708,19 @@ cdef class Origami_dense_pyx:
             I = np.identity(N)
             projections = np.array([np.kron((I + S) / 2, np.identity(2)),
                                     np.kron((I - S) / 2, np.identity(2))])
+        g = int(self.genus())
+        if involution is None:
+            k = int(sum(dimensions))
+            p = g
+        else:
+            # each side is orthogonalized as a block of its own
+            k = [int(x) for x in dimensions]
+            p = [int(genus_quotient), g - int(genus_quotient)]
         nb_iterations, teichmueller_time, orthogonalization_time = _resolve_counts(
             nb_iterations, teichmueller_time, orthogonalization_time,
-            2, int(N), int(sum(dimensions)), int(self.genus()),
-            0 if projections is None else 2, int(nb_experiments))
+            2, int(N), k, p, 0 if projections is None else 2, int(nb_experiments))
         return _lyapunov_exponents_H_plus_cover_raw(
-            gp, k, twin, c._permut_cover, nb_experiments, nb_iterations,
+            gp, nb_labels, twin, c._permut_cover, nb_experiments, nb_iterations,
             dimensions, projections, seed=seed, teichmueller_time=teichmueller_time,
             orthogonalization_time=orthogonalization_time,
             orthogonalization=orthogonalization)
@@ -2727,18 +2809,40 @@ cdef class Origami_dense_pyx:
             ....:                                           teichmueller_time=1000, seed=1)
             sage: all(abs(sums[1] / sums[0] - 1) < 0.1 for _, sums, _, _ in records)
             True
+
+        TESTS:
+
+        A record holds the Teichmüller time of a run, so that a run needs a
+        vector::
+
+            sage: o._lyapunov_exponents_raw(nb_vectors=0, teichmueller_time=100, seed=1)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors (=0) leaves no vector: a run needs at least one
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: s = SymmetricGroup(10)('(1,10)(2,9)(3,8)(4,7)(5,6)')
+            sage: o._lyapunov_exponents_raw(involution=s, nb_vectors_p=0, nb_vectors_m=0,
+            ....:                           teichmueller_time=100, seed=1)
+            Traceback (most recent call last):
+            ...
+            ValueError: nb_vectors_p (=0) and nb_vectors_m (=0) leave no vector: a run needs at least one
         """
         args = self._lyapunov_arguments(nb_vectors, nb_vectors_p, nb_vectors_m, involution)
         if involution is None:
             nb_vectors, = args
+            if nb_vectors == 0:
+                raise ValueError("nb_vectors (=0) leaves no vector: a run needs at least one")
             return self._lyapunov_cover_records(nb_iterations, nb_experiments, seed, [nb_vectors],
                                                 None, teichmueller_time, orthogonalization_time,
                                                 orthogonalization)
-        involution, nb_vectors_p, nb_vectors_m = args
+        involution, nb_vectors_p, nb_vectors_m, genus_quotient = args
+        if nb_vectors_p + nb_vectors_m == 0:
+            raise ValueError("nb_vectors_p (=0) and nb_vectors_m (=0) leave no vector: a run needs "
+                             "at least one")
         return self._lyapunov_cover_records(nb_iterations, nb_experiments, seed,
                                             [nb_vectors_p, nb_vectors_m], involution,
                                             teichmueller_time, orthogonalization_time,
-                                            orthogonalization)
+                                            orthogonalization, genus_quotient)
 
     def _lyapunov_approx_with_involution(self, involution,
                                          nb_iterations,
@@ -2751,12 +2855,19 @@ cdef class Origami_dense_pyx:
                                          teichmueller_time,
                                          return_covariance,
                                          zero_test, test_p, test_m,
-                                         orthogonalization_time, orthogonalization):
+                                         orthogonalization_time, orthogonalization,
+                                         genus_quotient):
         # a side with a tested exponent runs one vector more
         n_p = nb_vectors_p + 1 if test_p else nb_vectors_p
         n_m = nb_vectors_m + 1 if test_m else nb_vectors_m
         n = n_p + n_m
         if n == 0:
+            # no run checks the arguments: refuse here what a run refuses,
+            # None for the interval being the default one
+            from surface_dynamics.interval_exchanges.lyapunov_exponents import _check_run_arguments
+            _check_run_arguments(nb_experiments, nb_iterations, teichmueller_time,
+                                 0 if orthogonalization_time is None else orthogonalization_time,
+                                 orthogonalization, seed)
             output = [([], [])]
             if return_error:
                 output.append(([], []))
@@ -2768,7 +2879,7 @@ cdef class Origami_dense_pyx:
 
         records, nb_failed, nb_capped = self._lyapunov_cover_records(
             nb_iterations, nb_experiments, seed, [n_p, n_m], involution,
-            teichmueller_time, orthogonalization_time, orthogonalization)
+            teichmueller_time, orthogonalization_time, orthogonalization, genus_quotient)
 
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _report_failed_experiments
         _report_failed_experiments(nb_failed, nb_experiments, nb_capped)
@@ -2846,6 +2957,12 @@ cdef class Origami_dense_pyx:
         # the tested exponent comes after the nb_vectors returned
         n = nb_vectors + 1 if zero_test else nb_vectors
         if n == 0:
+            # no run checks the arguments: refuse here what a run refuses,
+            # None for the interval being the default one
+            from surface_dynamics.interval_exchanges.lyapunov_exponents import _check_run_arguments
+            _check_run_arguments(nb_experiments, nb_iterations, teichmueller_time,
+                                 0 if orthogonalization_time is None else orthogonalization_time,
+                                 orthogonalization, seed)
             output = [[]]
             if return_error:
                 output.append([])

@@ -605,17 +605,26 @@ def _default_orthogonalization_time(d, N, k, p, nb_chars):
     show. The input does not tell such a pair, hence the short interval on
     every cover without projections.
 
+    The vectors may come in blocks, each projected and orthogonalized on its
+    own (the parts of an involution): ``k`` and ``p`` are then given per
+    block, and the interval is 4 as soon as one block carries more vectors
+    than its non-negative exponents, since the gap carried by a block
+    decides the accuracy of its LQ factorization, whatever the other blocks
+    carry.
+
     INPUT:
 
     - ``d`` -- the number of letters
 
     - ``N`` -- the degree of the cover
 
-    - ``k`` -- the number of vectors of the run, a tested one included
+    - ``k`` -- the number of vectors of the run, a tested one included, or
+      a list or a tuple of the numbers of vectors of its blocks
 
     - ``p`` -- the number of non-negative exponents (the genus, or the sum
-      of the dimensions of the characters), or ``None`` when it is not known,
-      which counts as ``k > p``
+      of the dimensions of the characters), a list or a tuple of those of
+      the blocks when ``k`` is one, of the same length, or ``None`` when it
+      is not known, which counts as ``k > p``
 
     - ``nb_chars`` -- the number of characters with projections, ``0``
       without
@@ -633,24 +642,85 @@ def _default_orthogonalization_time(d, N, k, p, nb_chars):
         16
         sage: _default_orthogonalization_time(4, 1, 2, None, 0)
         4
+
+    Per block, one block beyond its bound is enough for the short interval,
+    even if the total stays within the total bound::
+
+        sage: _default_orthogonalization_time(2, 10, [3, 2], [3, 2], 2)
+        16
+        sage: _default_orthogonalization_time(2, 10, [4, 0], [3, 2], 2)
+        4
+        sage: _default_orthogonalization_time(2, 10, [0, 3], [3, 2], 2)
+        4
+        sage: _default_orthogonalization_time(2, 10, [2, 1], [3, 2], 2)
+        16
+        sage: _default_orthogonalization_time(2, 10, [2, 1], None, 2)
+        4
+
+    TESTS::
+
+        sage: _default_orthogonalization_time(2, 10, [2, 1], [3], 2)
+        Traceback (most recent call last):
+        ...
+        ValueError: k (=[2, 1]) and p (=[3]) must be two integers or two sequences of the same length
+        sage: _default_orthogonalization_time(2, 10, [2, 1], 5, 2)
+        Traceback (most recent call last):
+        ...
+        ValueError: k (=[2, 1]) and p (=5) must be two integers or two sequences of the same length
     """
-    if p is None or k > p or (N > 1 and nb_chars == 0):
+    if p is None or _beyond_bound(k, p) or (N > 1 and nb_chars == 0):
         return 4
     return 16
+
+
+def _beyond_bound(k, p):
+    r"""
+    Return whether the vectors ``k`` exceed the non-negative exponents
+    ``p``, in some block when both are given per block.
+
+    INPUT:
+
+    - ``k``, ``p`` -- two integers, or two lists or tuples of integers of
+      the same length, as in :func:`_default_orthogonalization_time`
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _beyond_bound
+        sage: _beyond_bound(5, 5), _beyond_bound(6, 5)
+        (False, True)
+        sage: _beyond_bound([4, 0], [3, 2]), _beyond_bound((3, 2), (3, 2))
+        (True, False)
+
+    TESTS::
+
+        sage: _beyond_bound(4, [3, 2])
+        Traceback (most recent call last):
+        ...
+        ValueError: k (=4) and p (=[3, 2]) must be two integers or two sequences of the same length
+    """
+    blocks_k = isinstance(k, (list, tuple))
+    blocks_p = isinstance(p, (list, tuple))
+    if blocks_k != blocks_p or (blocks_k and len(k) != len(p)):
+        raise ValueError("k (={}) and p (={}) must be two integers or two sequences of the same "
+                         "length".format(k, p))
+    if blocks_k:
+        return any(ki > pi for ki, pi in zip(k, p))
+    return k > p
 
 
 def _default_teichmueller_time(d, N, k, p, nb_chars, nb_experiments):
     r"""
     Return the default ``teichmueller_time``.
 
-    It is a deterministic function of the input, sized for a call of a few
-    seconds, the same on every machine so that a seed gives the same output
-    everywhere: the budget of a call less its fixed cost (see
-    :func:`_fixed_cost`), over the cost of the ``nb_experiments``
-    experiments per unit of Teichmüller time at the default interval (see
-    :func:`_cost_per_time` and :func:`_default_orthogonalization_time`), with
-    two significant digits and at least 100, the first units of time being a
-    transient on the large strata.
+    It is a deterministic function of the input, the same on every machine
+    so that a seed gives the same output everywhere: the budget of a call
+    less its fixed cost (see :func:`_fixed_cost`), over the cost of the
+    ``nb_experiments`` experiments per unit of Teichmüller time at the
+    default interval (see :func:`_cost_per_time` and
+    :func:`_default_orthogonalization_time`), with two significant digits
+    and at least 100, the first units of time being a transient on the large
+    strata. With ``k`` given per block, the cost is that of all the vectors,
+    the interval that of the blocks.
 
     INPUT: those of :func:`_default_orthogonalization_time`, and
     ``nb_experiments``
@@ -664,8 +734,21 @@ def _default_teichmueller_time(d, N, k, p, nb_chars, nb_experiments):
         1900
         sage: _default_teichmueller_time(397, 1, 100, 100, 0, 10**6)
         100
+
+    Per block, the same time as the total when the interval is the same, a
+    shorter one when a block takes the short interval, which orthogonalizes
+    more often::
+
+        sage: _default_teichmueller_time(2, 10, [3, 2], [3, 2], 2, 4)
+        1000000
+        sage: _default_teichmueller_time(2, 10, 5, 5, 2, 4)
+        1000000
+        sage: _default_teichmueller_time(2, 10, [4, 0], [3, 2], 2, 4) < _default_teichmueller_time(2, 10, 4, 5, 2, 4)
+        True
     """
     dT = _default_orthogonalization_time(d, N, k, p, nb_chars)
+    if isinstance(k, (list, tuple)):
+        k = sum(k)
     c = _cost_per_time(d, N, k, nb_chars, dT)
     T = (_BUDGET - _fixed_cost(d, N, nb_chars)) / (nb_experiments * c)
     return max(_MIN_TIME, _round2(T)) if T > 0 else _MIN_TIME
@@ -733,7 +816,8 @@ def _resolve_counts(nb_iterations, teichmueller_time, orthogonalization_time,
     has called). An interval ``None`` gives the default interval.
 
     INPUT: the counts of a method, then those of
-    :func:`_default_teichmueller_time`
+    :func:`_default_teichmueller_time`, ``k`` and ``p`` possibly given per
+    block of vectors orthogonalized on its own
 
     EXAMPLES::
 
@@ -744,6 +828,13 @@ def _resolve_counts(nb_iterations, teichmueller_time, orthogonalization_time,
         (1024, None, 16)
         sage: _resolve_counts(2**10, 100, 1, 4, 1, 3, 2, 0, 10)
         (1024, 100, 1)
+
+    Per block::
+
+        sage: _resolve_counts(None, None, None, 2, 10, [3, 2], [3, 2], 2, 4)
+        (None, 1000000, 16)
+        sage: _resolve_counts(2**10, 100, None, 2, 10, [0, 3], [3, 2], 2, 4)
+        (1024, 100, 4)
     """
     if nb_iterations is None and teichmueller_time is None:
         teichmueller_time = _default_teichmueller_time(d, N, k, p, nb_chars, nb_experiments)
@@ -1054,6 +1145,89 @@ cdef list _check_dimensions(dimensions):
     return dims
 
 
+def _check_run_arguments(nb_experiments, nb_iterations, teichmueller_time,
+                         orthogonalization_time, orthogonalization, seed):
+    r"""
+    Check the counts, the orthogonalization and the seed of a run of
+    :func:`_lyapunov_exponents_H_plus_cover_raw` and return them converted.
+
+    A method that returns without a run, for want of a vector, calls it to
+    refuse the same arguments as a run does. Both counts ``None`` pass: the
+    caller decides whether they mean the default time.
+
+    INPUT: the arguments of the same names of
+    :func:`_lyapunov_exponents_H_plus_cover_raw`
+
+    OUTPUT: the tuple ``(nb_experiments, nb_iterations, teichmueller_time,
+    orthogonalization_time, orthogonalization, seed)``: the number of
+    experiments as an integer, ``nb_iterations`` as given, the two times as
+    floats (``teichmueller_time`` 0 for ``None``), the method as the integer
+    value of its C enumeration, and the seed as an integer between 0 and
+    `2^{64} - 1`, or ``None``, which is kept so that a check draws nothing
+    from the random state of Sage.
+
+    EXAMPLES::
+
+        sage: from surface_dynamics.interval_exchanges.lyapunov_exponents import _check_run_arguments
+        sage: _check_run_arguments(4, None, 100, 16, 'auto', 1)
+        (4, None, 100.0, 16.0, 0, 1)
+        sage: _check_run_arguments(2, 2**10, None, 0, 'lapack', None)
+        (2, 1024, 0.0, 0.0, 3, None)
+
+    TESTS::
+
+        sage: _check_run_arguments(0, None, 100, 16, 'auto', 1)
+        Traceback (most recent call last):
+        ...
+        ValueError: the number of experiments (=0) must be positive
+        sage: _check_run_arguments(4, 0, 100, 16, 'auto', 1)
+        Traceback (most recent call last):
+        ...
+        ValueError: the number of iterations (=0) must be positive
+        sage: _check_run_arguments(4, None, -1, 16, 'auto', 1)
+        Traceback (most recent call last):
+        ...
+        ValueError: teichmueller_time (=-1) must be a positive finite real number
+        sage: _check_run_arguments(4, None, 100, -1, 'auto', 1)
+        Traceback (most recent call last):
+        ...
+        ValueError: orthogonalization_time (=-1) must be a non-negative finite real number
+        sage: _check_run_arguments(4, None, 100, 16, 'x', 1)
+        Traceback (most recent call last):
+        ...
+        ValueError: orthogonalization (='x') must be 'auto', 'gram-schmidt', 'householder' or 'lapack'
+        sage: _check_run_arguments(4, None, 100, 16, 'auto', -1)
+        Traceback (most recent call last):
+        ...
+        ValueError: seed (=-1) must be an integer between 0 and 2^64 - 1
+    """
+    nb_experiments = index(nb_experiments)
+    if nb_experiments <= 0:
+        raise ValueError("the number of experiments (={}) must be positive".format(nb_experiments))
+    if nb_iterations is not None and nb_iterations <= 0:
+        raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
+    time = _teichmueller_time_to_double(teichmueller_time)
+    try:
+        orth = float(orthogonalization_time)
+    except (TypeError, ValueError):
+        orth = float('nan')
+    if not (orth >= 0 and not isinf(orth)):
+        raise ValueError("orthogonalization_time (={}) must be a non-negative finite real number".format(
+            orthogonalization_time))
+    methods = {'auto': LYAPUNOV_ORTHOGONALIZATION_AUTO,
+               'gram-schmidt': LYAPUNOV_ORTHOGONALIZATION_GRAM_SCHMIDT,
+               'householder': LYAPUNOV_ORTHOGONALIZATION_HOUSEHOLDER,
+               'lapack': LYAPUNOV_ORTHOGONALIZATION_LAPACK}
+    try:
+        method = methods[orthogonalization]
+    except (KeyError, TypeError):
+        raise ValueError("orthogonalization (={!r}) must be 'auto', 'gram-schmidt', "
+                         "'householder' or 'lapack'".format(orthogonalization))
+    if seed is not None:
+        seed = _seed_to_uint64(seed)
+    return nb_experiments, nb_iterations, time, orth, method, seed
+
+
 def _lyapunov_exponents_H_plus_cover_raw(
         gp, k, twin, sigma,
         nb_experiments, nb_iterations,
@@ -1250,34 +1424,16 @@ def _lyapunov_exponents_H_plus_cover_raw(
         raise ValueError("projections of shape {} instead of {}".format(
             (<object> projections).shape, (nc, size, size)))
 
-    nb_experiments = index(nb_experiments)
-    if nb_experiments <= 0:
-        raise ValueError("the number of experiments (={}) must be positive".format(nb_experiments))
+    nb_experiments, nb_iterations, time_c, orth_c, method, seed = _check_run_arguments(
+        nb_experiments, nb_iterations, teichmueller_time, orthogonalization_time,
+        orthogonalization, seed)
+    method_c = <lyapunov_orthogonalization> <int> method
     if nb_iterations is None and teichmueller_time is None:
         raise ValueError("give nb_iterations or teichmueller_time")
     if nb_iterations is None:
         nb_iterations_c = SIZE_MAX
     else:
-        if nb_iterations <= 0:
-            raise ValueError("the number of iterations (={}) must be positive".format(nb_iterations))
         nb_iterations_c = nb_iterations
-    time_c = _teichmueller_time_to_double(teichmueller_time)
-    try:
-        orth_c = float(orthogonalization_time)
-    except (TypeError, ValueError):
-        orth_c = float('nan')
-    if not (orth_c >= 0 and not isinf(orth_c)):
-        raise ValueError("orthogonalization_time (={}) must be a non-negative finite real number".format(
-            orthogonalization_time))
-    methods = {'auto': LYAPUNOV_ORTHOGONALIZATION_AUTO,
-               'gram-schmidt': LYAPUNOV_ORTHOGONALIZATION_GRAM_SCHMIDT,
-               'householder': LYAPUNOV_ORTHOGONALIZATION_HOUSEHOLDER,
-               'lapack': LYAPUNOV_ORTHOGONALIZATION_LAPACK}
-    try:
-        method_c = methods[orthogonalization]
-    except (KeyError, TypeError):
-        raise ValueError("orthogonalization (={!r}) must be 'auto', 'gram-schmidt', "
-                         "'householder' or 'lapack'".format(orthogonalization))
 
     try:
         first_py = index(first_experiment)

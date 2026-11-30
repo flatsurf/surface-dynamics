@@ -1773,8 +1773,8 @@ class PermutationCover:
            warning. With both counts ``None``, the default time: a
            deterministic function of the input (the number of letters, the
            degree of the cover, the number of vectors and of characters, and
-           ``nb_experiments``) sized for a call of a few seconds, the same on
-           every machine, so that a seed gives the same output everywhere.
+           ``nb_experiments``), the same on every machine, so that a seed
+           gives the same output everywhere.
 
          - ``orthogonalization_time`` -- a non-negative finite real number,
            or ``None`` (default) for the default interval; the vectors are
