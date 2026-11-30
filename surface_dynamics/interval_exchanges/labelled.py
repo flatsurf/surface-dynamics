@@ -709,7 +709,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           deterministic function of the input sized for a call of a few
           seconds, the same on every machine, so that a seed gives the same
           output everywhere (see
-          :meth:`PermutationCover.lyapunov_exponents_H_plus`).
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`).
 
         - ``orthogonalization_time`` -- a non-negative finite real number,
           or ``None`` (default) for the default interval; the vectors are
@@ -718,7 +718,7 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           vectors, which carry the non-negative exponents only, and 4 beyond,
           where the negative exponents widen the gap between the exponents
           carried and lose their accuracy sooner; see
-          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+          ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
           for its cost and accuracy.
 
         - ``orthogonalization`` -- (default: ``'auto'``) the method that
@@ -728,19 +728,19 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
           Householder LQ factorization written in C; ``'lapack'``, that of
           LAPACK; or ``'auto'``, ``'householder'`` for at most 22 vectors and
           ``'lapack'`` above; see
-          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`.
+          ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``.
           A single vector is never orthogonalized and ignores it.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
-          :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`.
 
         - ``zero_test`` -- whether to test that the exponent after the first
           ``nb_vectors`` is zero, the test being returned last (default
-          ``False``). See :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+          ``False``). See :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`.
 
         The other arguments are those of
-        :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+        :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`.
 
         EXAMPLES::
 
@@ -1191,7 +1191,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           errors)``, where ``errors`` are the standard errors of the ratios
           of the sums over the experiments (default ``False``); they do not
           account for the bias of a finite orbit piece. See
-          :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`.
 
         - ``teichmueller_time`` -- a positive real number or ``None``
           (default); the Teichmüller time of each experiment, which stops at
@@ -1204,7 +1204,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           deterministic function of the input sized for a call of a few
           seconds, the same on every machine, so that a seed gives the same
           output everywhere (see
-          :meth:`PermutationCover.lyapunov_exponents_H_plus`).
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`).
 
         - ``orthogonalization_time`` -- a non-negative finite real number,
           or ``None`` (default) for the default interval; the vectors are
@@ -1213,7 +1213,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           vectors, which carry the non-negative exponents only, and 4 beyond,
           where the negative exponents widen the gap between the exponents
           carried and lose their accuracy sooner; see
-          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+          ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
           for its cost and accuracy.
 
         - ``orthogonalization`` -- (default: ``'auto'``) the method that
@@ -1223,19 +1223,19 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           Householder LQ factorization written in C; ``'lapack'``, that of
           LAPACK; or ``'auto'``, ``'householder'`` for at most 22 vectors and
           ``'lapack'`` above; see
-          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`.
+          ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``.
           A single vector is never orthogonalized and ignores it.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
-          :meth:`PermutationCover.lyapunov_exponents_H_plus`. The experiments
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`. The experiments
           of this method are independent of those of
           :meth:`lyapunov_exponents_H_minus`, so there is no covariance
           between the two spectra.
 
         - ``zero_test`` -- whether to test that the exponent after the first
           ``nb_vectors`` is zero, the test being returned last (default
-          ``False``). See :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+          ``False``). See :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`.
 
         EXAMPLES::
 
@@ -1364,7 +1364,7 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           from the full run and from its half differ beyond their
           statistical error; the exponent equal to 1 by the normalization
           is not tested. See
-          :meth:`PermutationCover.lyapunov_exponents_H_plus`.
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`.
 
         - ``teichmueller_time`` -- a positive real number or ``None``
           (default); the Teichmüller time of each experiment, which stops at
@@ -1377,14 +1377,14 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           deterministic function of the input sized for a call of a few
           seconds, the same on every machine, so that a seed gives the same
           output everywhere (see
-          :meth:`PermutationCover.lyapunov_exponents_H_plus`).
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`).
 
         - ``orthogonalization_time`` -- a non-negative finite real number,
           or ``None`` (default) for the default interval, 16: the vectors
           carry the non-negative exponents of the character only; the vectors
           are orthogonalized (and projected) only once the Teichmüller time
           has grown by this amount (0: at every step); see
-          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+          ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
           for its cost and accuracy.
 
         - ``orthogonalization`` -- (default: ``'auto'``) the method that
@@ -1394,11 +1394,11 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           Householder LQ factorization written in C; ``'lapack'``, that of
           LAPACK; or ``'auto'``, ``'householder'`` for at most 22 vectors and
           ``'lapack'`` above; see
-          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`.
+          ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``.
 
         - ``return_covariance`` -- whether to return the covariance matrix of
           the exponents, last among the outputs (default ``False``). See
-          :meth:`PermutationCover.lyapunov_exponents_H_plus`. The experiments
+          :meth:`~surface_dynamics.interval_exchanges.cover.PermutationCover.lyapunov_exponents_H_plus`. The experiments
           of this method are independent of those of
           :meth:`lyapunov_exponents_H_plus`, so there is no covariance between
           the two spectra.

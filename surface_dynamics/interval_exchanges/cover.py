@@ -1088,7 +1088,7 @@ class PermutationCover:
     @cached_method
     def _monodromy_traces(self):
         r"""
-        Return the character of each part of :meth:`_monodromy_parts`, from
+        Return the character of each part of ``_monodromy_parts``, from
         the traces of its projector.
 
         For a representative `g` of a conjugacy class of the monodromy group
@@ -1135,7 +1135,7 @@ class PermutationCover:
     @cached_method
     def _monodromy_part_characters(self):
         r"""
-        Return the character of each part of :meth:`_monodromy_parts`, as the
+        Return the character of each part of ``_monodromy_parts``, as the
         real type of ``self._real_characters('monodromy')[0]`` whose values
         are its traces (see :meth:`_monodromy_traces`).
 
@@ -1168,7 +1168,7 @@ class PermutationCover:
 
     def _monodromy_key(self, character):
         r"""
-        Return the index of the part of :meth:`_monodromy_parts` of the real
+        Return the index of the part of ``_monodromy_parts`` of the real
         type ``character`` of the monodromy group, matched by its traces, or
         the character of the table when its part is zero (`\chi^H = 0`).
 
@@ -1259,7 +1259,7 @@ class PermutationCover:
         - ``group`` -- ``'deck'`` (default) or ``'monodromy'``; with
           ``'monodromy'`` the characters are those of the monodromy group,
           the output is the list of the indices of their parts in
-          :meth:`_monodromy_parts`, a character with a zero part standing for
+          ``_monodromy_parts``, a character with a zero part standing for
           itself, in the order of :meth:`_monodromy_selection`, and ``None``
           or ``True`` select the parts with a nonzero part in `H^1`
 
@@ -1422,10 +1422,10 @@ class PermutationCover:
           idempotents of the commutant of `G` on the sheets, computed in
           floating point from the orbits of `G` on the pairs of sheets,
           never from the elements of `G` nor from its character table (see
-          :meth:`_monodromy_parts`); ``floating_point=False`` is refused.
+          ``_monodromy_parts``); ``floating_point=False`` is refused.
           ``None`` gives the parts with a nonzero part in `H^1`, the mean
           over the sheets first, then in the order of
-          :meth:`_monodromy_parts`; a character of `G` (a tuple of its values
+          ``_monodromy_parts``; a character of `G` (a tuple of its values
           on the conjugacy classes of `G` in GAP's order, a complex pair
           given as `\chi + \bar{\chi}`, as in
           ``self._real_characters('monodromy')[0]``) is matched against the
@@ -1790,7 +1790,7 @@ class PermutationCover:
            without ``isotypic_decomposition``, which may carry two close exponents
            (one of the base pulled back beside one of the cover) whose split a
            long interval biases beyond the error. See
-           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+           ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
            for its cost and accuracy.
 
          - ``orthogonalization`` -- (default: ``'auto'``) the method that
@@ -1801,7 +1801,7 @@ class PermutationCover:
            Householder LQ factorization written in C; ``'lapack'``, that of
            LAPACK; or ``'auto'``, ``'householder'`` for at most 22 vectors
            and ``'lapack'`` above; see
-           :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`.
+           ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``.
            A single vector without ``isotypic_decomposition`` is never
            orthogonalized and ignores it.
 
@@ -1825,7 +1825,7 @@ class PermutationCover:
            carries no exponent being possible. ``True`` selects the parts
            with exponents, the mean over the sheets (whose first exponent is
            1) first, then in the order of the parts (see
-           :meth:`_monodromy_parts`), without a character table. The
+           ``_monodromy_parts``), without a character table. The
            characters, in ``isotypic_decomposition``, in ``zero_test`` and
            returned by ``return_char``, are tuples of values on the
            conjugacy classes of `G` in GAP's order, a complex pair given as

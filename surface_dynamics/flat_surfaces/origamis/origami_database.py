@@ -1220,7 +1220,7 @@ def build_lyapunov_exponents(o, teichmueller_time=2**20, nb_experiments=10):
 
     The entry ``L_exp_approx`` holds the approximations of `\lambda_2,
     \ldots, \lambda_g`, without the top exponent 1, computed by
-    :meth:`~surface_dynamics.flat_surfaces.origamis.origami_dense.Origami_dense_pyx.lyapunov_exponents_approx`
+    ``Origami_dense_pyx.lyapunov_exponents_approx``
     with ``nb_experiments`` experiments of Teichmüller time
     ``teichmueller_time`` each.
 

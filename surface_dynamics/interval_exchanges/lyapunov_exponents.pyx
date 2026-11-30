@@ -920,9 +920,8 @@ def _random_stream(seed, experiment, n):
     cdef lyapunov_rng r
     cdef uint64_t seed_c = seed
     cdef uint64_t experiment_c = experiment
-    cdef Py_ssize_t i
     lyapunov_rng_seed(&r, seed_c, experiment_c)
-    return [lyapunov_rng_next(&r) for i in range(n)]
+    return [lyapunov_rng_next(&r) for _ in range(n)]
 
 
 def _lq_factorization(rows, algorithm='householder', lda=None):

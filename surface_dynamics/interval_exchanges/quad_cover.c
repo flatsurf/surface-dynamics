@@ -631,7 +631,6 @@ rauzy_induction_H_plus_quad_cover(quad_cover * qcc)
     size_t jlos, jwin;          /* index of los and win in the matrix */
     size_t i, k;
     double *tmp;
-    int debug = 0, debug_ = 0;
 
     if (qcc->top->lab->length > qcc->bot->lab->length)
     {
@@ -672,20 +671,6 @@ rauzy_induction_H_plus_quad_cover(quad_cover * qcc)
         perm_product(win->lab->sigma, qcc->perm_buffer, qcc->perm_one,
                      qcc->degree);
         permutation(0, qcc->perm_two, qcc->degree);
-    }
-
-    if (debug_)
-    {
-        printf("win :%zu, %Lf      los :%zu, %Lf\ndiff : %Lf\n",
-               win->lab - qcc->labels, win->lab->length,
-               los->lab - qcc->labels, los->lab->length,
-               win->lab->length - los->lab->length);
-    }
-    if (debug)
-    {
-        printf("perm:\n");
-        print_permutation(qcc->perm_one, qcc->degree);
-        print_permutation(qcc->perm_two, qcc->degree);
     }
 
     /* modify the length */
