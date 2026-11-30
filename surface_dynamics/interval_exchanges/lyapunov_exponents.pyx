@@ -269,6 +269,11 @@ def _report_bias(labels, gaps, errors, nb_kept):
     random for small ``nb_kept``. Nothing is reported for a single
     experiment, which has no error.
 
+    The callers leave out an exponent whose exact value is known (the 1 of
+    the output convention): a bias on it tells nothing, and its statistical
+    error is small against its bias of order `1/T`, so that the test would
+    flag it.
+
     INPUT:
 
     - ``labels`` -- a list of strings naming the exponents

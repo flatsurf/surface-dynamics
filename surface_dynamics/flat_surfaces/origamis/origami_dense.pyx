@@ -1904,7 +1904,8 @@ cdef class Origami_dense_pyx:
           piece. The error does not account for the bias of a finite orbit
           piece: a ``RuntimeWarning`` names the exponents whose estimates
           from the full run and from its half differ beyond their
-          statistical error.
+          statistical error. The exponent equal to 1 by the normalization
+          is not tested.
 
         - ``return_covariance`` - boolean (default: ``False``) - if ``True``,
           also return the covariance matrix of the mean exponents, a square
@@ -2422,6 +2423,28 @@ cdef class Origami_dense_pyx:
             Traceback (most recent call last):
             ...
             ValueError: teichmueller_time (=-1) must be a positive finite real number
+
+        With vectors, the number of experiments is checked before the default
+        counts are resolved from it::
+
+            sage: o.lyapunov_exponents_approx(nb_experiments=0)
+            Traceback (most recent call last):
+            ...
+            ValueError: the number of experiments (=0) must be positive
+
+        The exponent 1 is not tested for its bias, which at these seeds the
+        full run and its half would flag on it alone, with the first
+        exponent, the first exponent of the invariant part, or the first
+        exponent of the trivial character of the deck group::
+
+            sage: len(o.lyapunov_exponents_approx(nb_experiments=10, teichmueller_time=1000, seed=4))
+            5
+            sage: len(o.lyapunov_exponents_approx(involution=True, nb_experiments=10,
+            ....:                                 teichmueller_time=500, seed=131))
+            2
+            sage: len(o.lyapunov_exponents_approx(nb_experiments=10, isotypic_decomposition=True,
+            ....:                                 isotypic_group='deck', teichmueller_time=1000, seed=17))
+            2
         """
         from surface_dynamics.interval_exchanges.lyapunov_exponents import _warn_nb_iterations_alone
         from surface_dynamics.interval_exchanges.cover import _check_isotypic_group
@@ -2693,7 +2716,13 @@ cdef class Origami_dense_pyx:
             raise ValueError("an involution needs the genus of its quotient")
         import numpy as np
         from surface_dynamics.interval_exchanges.lyapunov_exponents import (
-            _lyapunov_exponents_H_plus_cover_raw, _resolve_counts)
+            _check_run_arguments, _lyapunov_exponents_H_plus_cover_raw, _resolve_counts)
+        # the default counts are resolved from the number of experiments:
+        # refuse what a run refuses first, None for the interval being the
+        # default one
+        _check_run_arguments(nb_experiments, nb_iterations, teichmueller_time,
+                             0 if orthogonalization_time is None else orthogonalization_time,
+                             orthogonalization, seed)
         c = self._torus_cover()
         gp, nb_labels, twin = c._lyapunov_raw_arguments()
         N = self.nb_squares()
@@ -2826,6 +2855,10 @@ cdef class Origami_dense_pyx:
             Traceback (most recent call last):
             ...
             ValueError: nb_vectors_p (=0) and nb_vectors_m (=0) leave no vector: a run needs at least one
+            sage: o._lyapunov_exponents_raw(nb_experiments=0)
+            Traceback (most recent call last):
+            ...
+            ValueError: the number of experiments (=0) must be positive
         """
         args = self._lyapunov_arguments(nb_vectors, nb_vectors_p, nb_vectors_m, involution)
         if involution is None:
@@ -2910,6 +2943,11 @@ cdef class Origami_dense_pyx:
         gap_errors = []
         for sign, start, count in (("+", 0, nb_vectors_p), ("-", n_p, nb_vectors_m)):
             for i in range(count):
+                if sign == "+" and i == 0:
+                    # the invariant part holds the tautological plane, whose
+                    # exponent is 1 by the normalization: its value is known
+                    # and its statistical error is small against its bias
+                    continue
                 g, ge = ratio_gap_and_standard_error(
                     [r[1][start + i + 1] / 2 for r in records], times,
                     [r[3][start + i + 1] / 2 for r in records], times_half)
@@ -3009,13 +3047,16 @@ cdef class Origami_dense_pyx:
         times_half = [r[3][0] for r in records]
         gaps = []
         gap_errors = []
-        for i in range(nb_vectors):
+        # the first exponent is 1 by the normalization: its value is known
+        # and its statistical error is small against its bias, so it is
+        # left out of the test
+        for i in range(1, nb_vectors):
             g, ge = ratio_gap_and_standard_error(
                 [r[1][i + 1] / 2 for r in records], times,
                 [r[3][i + 1] / 2 for r in records], times_half)
             gaps.append(g)
             gap_errors.append(ge)
-        _report_bias(["lambda_%d" % (i + 1) for i in range(nb_vectors)],
+        _report_bias(["lambda_%d" % (i + 1) for i in range(1, nb_vectors)],
                      gaps, gap_errors, len(records))
 
         values = means[:nb_vectors] if only_mean else res[:nb_vectors]

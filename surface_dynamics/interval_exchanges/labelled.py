@@ -1362,7 +1362,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
           experiments and do not account for the bias of a finite orbit
           piece: a ``RuntimeWarning`` names the exponents whose estimates
           from the full run and from its half differ beyond their
-          statistical error. See
+          statistical error; the exponent equal to 1 by the normalization
+          is not tested. See
           :meth:`PermutationCover.lyapunov_exponents_H_plus`.
 
         - ``teichmueller_time`` -- a positive real number or ``None``
@@ -1529,7 +1530,8 @@ class LabelledPermutationLI(LabelledPermutation, OrientablePermutationLI):
                     return_error=return_error, teichmueller_time=teichmueller_time,
                     orthogonalization_time=orthogonalization_time,
                     orthogonalization=orthogonalization,
-                    return_covariance=return_covariance, zero_test=False)
+                    return_covariance=return_covariance, zero_test=False,
+                    unit_character=character)
         outputs = list(res) if isinstance(res, tuple) else [res]
         # the outputs are the speed, the exponents, the errors and the
         # covariance, each one only when asked; the exponents and the errors

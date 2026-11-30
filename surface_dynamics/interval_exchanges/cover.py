@@ -1696,7 +1696,10 @@ class PermutationCover:
            piece. The error does not account for the bias of a finite orbit
            piece: a ``RuntimeWarning`` names the exponents whose estimates
            from the full run and from its half differ beyond their
-           statistical error. With
+           statistical error. The exponent equal to 1 by the normalization
+           is not tested: on an Abelian base it is the first exponent, or
+           the first one of the trivial character or of the mean part of
+           the monodromy group. With
            ``True`` the output is the pair ``(exponents, errors)``, where
            ``errors`` has the shape of ``exponents`` (a list of lists with
            ``isotypic_decomposition``, the same pairs with the characters
@@ -2276,7 +2279,8 @@ class PermutationCover:
                                    return_char, verbose, floating_point, seed,
                                    return_error, teichmueller_time,
                                    orthogonalization_time, orthogonalization,
-                                   return_covariance, zero_test, isotypic_group='deck'):
+                                   return_covariance, zero_test, isotypic_group='deck',
+                                   unit_character=None):
         r"""
         Return the output of :meth:`lyapunov_exponents_H_plus`, whose
         arguments it takes, without the deprecation warning of
@@ -2287,6 +2291,15 @@ class PermutationCover:
         resolved here, once the number of vectors of the run, the number of
         non-negative exponents and the characters are known.
 
+        The first exponent of the block that holds the 1 of the output
+        convention is left out of the test of the bias. With
+        ``unit_character``, a selected character whose first exponent is
+        that 1, for a caller that knows it, this is the block of that
+        character. With ``None`` the method finds the block on an Abelian
+        base: the first exponent without characters, the first exponent of
+        the trivial character of the deck group, or of the mean part of the
+        monodromy group.
+
         EXAMPLES::
 
             sage: from surface_dynamics import iet
@@ -2295,6 +2308,21 @@ class PermutationCover:
             ....:     None, 2, 2**10, None, False, False, False, False, True, 1,
             ....:     False, None, None, 'auto', False, False)
             sage: len(r)
+            2
+
+        TESTS:
+
+        The exponent 1 is not tested for its bias, which at these seeds the
+        full run and its half would flag on it alone, without characters or
+        with the trivial character of the deck group::
+
+            sage: from surface_dynamics import Origami
+            sage: o = Origami('(1,2)(3,4)(5,6)(7,8)(9,10)', '(2,3)(4,5)(6,7)(8,9)')
+            sage: c = o._torus_cover()
+            sage: len(c.lyapunov_exponents_H_plus(nb_experiments=10, teichmueller_time=500, seed=131))
+            5
+            sage: len(c.lyapunov_exponents_H_plus(nb_experiments=10, isotypic_decomposition=True,
+            ....:                                 teichmueller_time=500, seed=131))
             2
         """
         import surface_dynamics.interval_exchanges.lyapunov_exponents as lyapunov_exponents
@@ -2506,9 +2534,30 @@ class PermutationCover:
                 out_chars = [chi if isinstance(chi, tuple) else part_characters[chi] for chi in chars]
             else:
                 out_chars = chars
+        # the block whose first exponent is the 1 of the output convention
+        unit = None
+        if unit_character is not None:
+            unit = chars.index(unit_character)
+        elif isinstance(self._base, PermutationIET):
+            if not with_characters:
+                unit = 0
+            elif monodromy:
+                if 0 in chars:
+                    unit = chars.index(0)
+            else:
+                for i, chi in enumerate(chars):
+                    if all(v.is_one() for v in chi):
+                        unit = i
+                        break
         for i in range(len(counts)):
             for j in range(starts[i], starts[i] + counts[i]):
                 nums.append(all_nums[j])
+                if i == unit and j == starts[i]:
+                    # its value is known and its statistical error is small
+                    # against the bias of order 1/T, so the comparison of
+                    # the full and the half runs would flag it for nothing;
+                    # its estimate still enters the covariance
+                    continue
                 if with_characters:
                     labels.append("theta_%d of %s" % (j - starts[i] + 1, names[i]))
                 else:
