@@ -1991,7 +1991,7 @@ cdef class Origami_dense_pyx:
           `g'` and `g - g'`), and 4 beyond, where the negative exponents
           widen the gap between the exponents carried and lose their
           accuracy sooner. See
-          :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover`
+          ``surface_dynamics.interval_exchanges.lyapunov_exponents.lyapunov_exponents_H_plus_cover``
           for its cost and accuracy.
 
         - ``orthogonalization`` - (default: ``'auto'``) the method that
@@ -2680,7 +2680,7 @@ cdef class Origami_dense_pyx:
         is projected and orthogonalized on its own, so that one side
         carrying more vectors than its non-negative exponents takes the
         short interval (see
-        :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents._default_orthogonalization_time`).
+        ``surface_dynamics.interval_exchanges.lyapunov_exponents._default_orthogonalization_time``).
 
         EXAMPLES::
 

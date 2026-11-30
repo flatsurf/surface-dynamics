@@ -1575,7 +1575,7 @@ class PermutationCover:
     def _lyapunov_raw_arguments(self):
         r"""
         Return the triple ``(gp, k, twin)`` of the arguments of
-        :func:`~surface_dynamics.interval_exchanges.lyapunov_exponents._lyapunov_exponents_H_plus_cover_raw`
+        ``surface_dynamics.interval_exchanges.lyapunov_exponents._lyapunov_exponents_H_plus_cover_raw``
         that describe the base: the labels of the two lines as integers, the
         length of the top line and the position of the twin of each
         interval. The sheet permutations are ``self._permut_cover``.

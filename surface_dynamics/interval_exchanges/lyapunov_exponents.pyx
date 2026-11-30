@@ -103,9 +103,6 @@ cdef extern from "lyapunov_exponents.h":
     void set_lengths(quad_cover * qcc, long double * lengths)
     # print
     # void print_generalized_permutation(generalized_permutation * p)
-    void print_quad_cover(quad_cover * qcc)
-    void print_vectors(quad_cover * qcc)
-    void print_permutation(size_t *perm, size_t degree)
 
     # algorithms
     void rauzy_induction_H_plus_quad_cover(quad_cover *qcc)
