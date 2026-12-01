@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77", "wheel", "Cython<3.4", "numpy", "cypari2"]
+requires = ["setuptools>=77", "wheel", "Cython<3.4", "numpy", "scipy", "cypari2"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -127,13 +127,11 @@ inputs = ["pyproject.toml", "setup.py",
     "surface_dynamics/flat_surfaces/origamis/origami_dense.pxd",
     "surface_dynamics/flat_surfaces/origamis/normal_form.h",
     "surface_dynamics/flat_surfaces/origamis/normal_form.c",
-    "surface_dynamics/flat_surfaces/origamis/lyapunov_exponents.h",
-    "surface_dynamics/flat_surfaces/origamis/lyapunov_exponents.c",
     "surface_dynamics/interval_exchanges/lyapunov_exponents.pyx",
     "surface_dynamics/interval_exchanges/generalized_permutation.c",
     "surface_dynamics/interval_exchanges/lin_alg.c",
     "surface_dynamics/interval_exchanges/quad_cover.c",
-    "surface_dynamics/interval_exchanges/random.c",
+    "surface_dynamics/interval_exchanges/lyapunov_random.h",
     "surface_dynamics/interval_exchanges/permutation.c",
     "surface_dynamics/interval_exchanges/integer_iet.pyx",
     "surface_dynamics/interval_exchanges/integer_iet.pxd",
@@ -237,6 +235,7 @@ cython = "*"
 c-compiler = "*"
 cxx-compiler = "*"
 numpy = "*"
+scipy = "*"
 cypari2 = "*"
 pytest-xdist = "*"
 

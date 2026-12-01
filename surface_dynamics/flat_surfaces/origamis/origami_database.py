@@ -1213,10 +1213,16 @@ def build_local_data(o):
     return data
 
 
-def build_lyapunov_exponents(o, nb_iterations=0X10000, nb_experiments=10):
+def build_lyapunov_exponents(o, teichmueller_time=2**16, nb_experiments=10):
     r"""
     Compute the lyapunov exponents for the origami ``o`` and update the
     database.
+
+    The entry ``L_exp_approx`` holds the approximations of `\lambda_2,
+    \ldots, \lambda_g`, without the top exponent 1, computed by
+    ``Origami_dense_pyx.lyapunov_exponents_approx``
+    with ``nb_experiments`` experiments (default 10) of Teichmüller time
+    ``teichmueller_time`` each (default `2^{16}`).
 
     EXAMPLES::
 
@@ -1231,8 +1237,8 @@ def build_lyapunov_exponents(o, nb_iterations=0X10000, nb_experiments=10):
     data = {}
 
     data['L_exp_approx'] = o.lyapunov_exponents_approx(
-        nb_iterations=nb_iterations,
-        nb_experiments=nb_experiments)
+        teichmueller_time=teichmueller_time,
+        nb_experiments=nb_experiments)[1:]
 
     return data
 
@@ -1507,7 +1513,7 @@ class OrigamiDatabase(SQLDatabase):
 
             sage: import os
             sage: import tempfile
-            sage: with tempfile.TemporaryDirectory() as tmpdir:
+            sage: with tempfile.TemporaryDirectory() as tmpdir:  # long time
             ....:     db_name = os.path.join(tmpdir, 'my_db.db')
             ....:     D = OrigamiDatabase(db_name, read_only=False)
             ....:     D.build(Stratum([4],k=1).odd_component(), 8)  # optional: gap_packages
@@ -1703,7 +1709,7 @@ class OrigamiDatabase(SQLDatabase):
 
             sage: import os
             sage: import tempfile
-            sage: with tempfile.TemporaryDirectory() as tmpdir:
+            sage: with tempfile.TemporaryDirectory() as tmpdir:  # long time
             ....:     db1_name = os.path.join(tmpdir, 'the_first_one.db')
             ....:     db2_name = os.path.join(tmpdir, 'the_second_one.db')
             ....:     D1 = OrigamiDatabase(db1_name, read_only=False)
@@ -1749,7 +1755,7 @@ class OrigamiDatabase(SQLDatabase):
         self.commit()
 
     def rebuild(self, q=None, local_data=False, lyapunov_exponents=False,
-            global_data=False, nb_iterations=0X1000, nb_experiments=5,
+            global_data=False, teichmueller_time=2**16, nb_experiments=5,
             verbose=False):
         r"""
         Rebuild some of the data for the origami in the query ``q``.
@@ -1766,8 +1772,9 @@ class OrigamiDatabase(SQLDatabase):
         - ``global_data`` - boolean - whether or not rebuild global data (time
           and memory consuming).
 
-        - ``nb_experiments``, ``nb_iterations`` - integers - option for the
-          computation of Lyapunov exponents.
+        - ``nb_experiments``, ``teichmueller_time`` - the number of
+          experiments and the Teichmüller time of each in the computation of
+          the Lyapunov exponents (see :func:`build_lyapunov_exponents`).
 
         - ``verbose`` - boolean - if True displays nice information in real
           time.
@@ -1791,7 +1798,7 @@ class OrigamiDatabase(SQLDatabase):
                 x.update(build_local_data(o))
             if lyapunov_exponents:
                 x.update(build_lyapunov_exponents(o,
-                    nb_iterations=nb_iterations,
+                    teichmueller_time=teichmueller_time,
                     nb_experiments=nb_experiments))
             if global_data:
                 x.update(build_global_data(o))

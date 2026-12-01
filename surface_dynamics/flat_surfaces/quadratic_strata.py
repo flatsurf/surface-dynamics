@@ -796,20 +796,23 @@ class QuadraticStratumComponent(StratumComponent):
         Compute the `H^+` part of Lyapunov exponents spectrum.
 
         All arguments and keywords are sent to
-        ?
+        :meth:`~surface_dynamics.interval_exchanges.labelled.LabelledPermutationLI.lyapunov_exponents_H_plus`
+        of the permutation representative of this component, with its
+        default ``teichmueller_time`` and ``orthogonalization_time``
+        (functions of the input) when they are not given.
 
         EXAMPLES::
 
             sage: from surface_dynamics import *
 
             sage: R = Stratum([3,3,3,-1], k=2).regular_component()
-            sage: R.lyapunov_exponents_H_plus(nb_iterations=2**21) # long time # abs tol .05
+            sage: R.lyapunov_exponents_H_plus(teichmueller_time=49000) # long time # abs tol .05
             [0.596, 0.405, 0.202]
             sage: sum(_) # long time # abs tol .05
             1.2
 
             sage: R = Stratum([2,2,2,2], k=2).unique_component()
-            sage: R.lyapunov_exponents_H_plus(nb_iterations=2**21) # long time # abs tol .05
+            sage: R.lyapunov_exponents_H_plus(teichmueller_time=49000) # long time # abs tol .05
             [0.651, 0.469, 0.243]
             sage: sum(_) # long time # abs tol .05
             1.3636
@@ -820,22 +823,35 @@ class QuadraticStratumComponent(StratumComponent):
         r"""
         Compute the `H^-` Lyapunov exponents.
 
+        All keywords are sent to
+        :meth:`~surface_dynamics.interval_exchanges.labelled.LabelledPermutationLI.lyapunov_exponents_H_minus`
+        of the permutation representative of this component, with its
+        default ``teichmueller_time`` and ``orthogonalization_time``
+        (functions of the input) when they are not given.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *
 
             sage: Q = Stratum({1:3, -1:3}, k=2).unique_component()
-            sage: Q.lyapunov_exponents_H_minus(nb_iterations=2**21) # long time # abs tol .05
+            sage: Q.lyapunov_exponents_H_minus(teichmueller_time=65000) # long time # abs tol .05
             [1.000, 0.369, 0.176]
 
             sage: R = Stratum([3,3,3,-1], k=2).regular_component()
-            sage: R.lyapunov_exponents_H_minus(nb_iterations=2**21) # long time # abs tol .05
+            sage: R.lyapunov_exponents_H_minus(teichmueller_time=49000) # long time # abs tol .05
             [1.000, 0.328, 0.1899, 0.0820]
+
+        TESTS:
+
+        With ``return_speed`` the output is the pair ``(speed, exponents)``::
+
+            sage: Q = Stratum([1,1,-1,-1], k=2).unique_component()
+            sage: r = Q.lyapunov_exponents_H_minus(nb_experiments=2, teichmueller_time=380,
+            ....:                                  seed=1, return_speed=True)
+            sage: len(r), type(r[1]), len(r[1])
+            (2, <class 'list'>, 2)
         """
-        perm = self.permutation_representative(reduced=False).orientation_cover()
-        if 'isotypic_decomposition' not in kargs:
-            kargs['isotypic_decomposition'] = (1,-1)
-        return perm.lyapunov_exponents_H_plus(**kargs)[0]
+        return self.permutation_representative(reduced=False).lyapunov_exponents_H_minus(**kargs)
 
 QSC = QuadraticStratumComponent
 
