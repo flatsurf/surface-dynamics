@@ -2790,7 +2790,11 @@ cdef class Origami_dense_pyx:
         The half run is the run with ``nb_iterations // 2`` Zorich steps
         without ``teichmueller_time``, and the run up to
         ``teichmueller_time / 2`` with it: the same orbit, stopped earlier.
-        Its sums are the sums of the call with these parameters.
+        Its steps and its time `T` are those of the call with these
+        parameters. Its other sums are theirs up to rounding: that call
+        orthogonalizes the vectors once more, at the end of its own half
+        run, which moves the rounding of the growth of the vectors after it,
+        unless ``orthogonalization_time`` is 0.
 
         The computation runs the cover code of the interval exchanges on
         :meth:`_torus_cover`, with the projections `(I + S)/2` and `(I -
@@ -2808,7 +2812,16 @@ cdef class Origami_dense_pyx:
             sage: steps, steps_half, len(sums), len(sums_half)
             (1024, 512, 4, 4)
             sage: half, _, _ = o._lyapunov_exponents_raw(nb_iterations=2**9, nb_experiments=2, seed=1)
-            sage: [r[2:] for r in records] == [h[:2] for h in half]
+            sage: [(r[2], r[3][0]) for r in records] == [(h[0], h[1][0]) for h in half]
+            True
+            sage: all(abs(x - y) <= 1e-12 * abs(y)
+            ....:     for r, h in zip(records, half) for x, y in zip(r[3], h[1]))
+            True
+            sage: records0, _, _ = o._lyapunov_exponents_raw(
+            ....:     nb_iterations=2**10, nb_experiments=2, seed=1, orthogonalization_time=0)
+            sage: half0, _, _ = o._lyapunov_exponents_raw(
+            ....:     nb_iterations=2**9, nb_experiments=2, seed=1, orthogonalization_time=0)
+            sage: [r[2:] for r in records0] == [h[:2] for h in half0]
             True
 
         The means are the ratios of the raw sums::

@@ -11,7 +11,10 @@
 
 /* The total length below which the runs of the cover code divide the      */
 /* lengths by their total (renormalize_length_quad_cover), tested at the   */
-/* end of a Zorich block. Between two renormalizations the total           */
+/* end of a Zorich block, as is the length left to its winner: the units   */
+/* of the lengths are those of the last renormalization, and a length far  */
+/* below the scale 1 holds too few of them (see renormalization_due in     */
+/* quad_cover.c). Between two renormalizations the total                   */
 /* qcc->length is tracked by subtraction and the two lines are not         */
 /* projected: their roundings, absolute errors of the order of             */
 /* LDBL_EPSILON at the scale 1 of the last renormalization, are relative   */
@@ -49,8 +52,12 @@
 #define LYAPUNOV_ERROR_RENORMALIZATION 4
 /* a LAPACK routine of the orthogonalization returned info != 0 */
 #define LYAPUNOV_ERROR_LAPACK         6
-/* a Zorich step of a run compared two equal lengths, an event of          */
-/* probability about 2^-64 per block: the experiment is left out           */
+/* a Zorich step of a run compared two equal lengths: the experiment is    */
+/* left out. The rest of a block is exact, and the lengths left by a block */
+/* hold at least about LYAPUNOV_RENORMALIZATION_LENGTH / LDBL_EPSILON      */
+/* units (see renormalization_due in quad_cover.c), so that a zero rest    */
+/* has a probability of at most the order of LDBL_EPSILON /                */
+/* LYAPUNOV_RENORMALIZATION_LENGTH, about 2^-47, per block.                */
 #define LYAPUNOV_TIE                  7
 
 /* The LAPACK routines of the LQ factorization, with the Fortran calling   */
@@ -246,9 +253,11 @@ int zorich_apply(quad_cover *qcc, zorich_block *block, size_t j);
 /* The sum s_j of the lengths of the first j losers of the block, j <= n:   */
 /* the length taken from the winner by its first j steps.                    */
 long double zorich_taken(const zorich_block *block, size_t j);
-/* Move the lengths once for the whole block: the winner and qcc->length     */
-/* lose s_n; no renormalization. Return LYAPUNOV_ERROR_ARGUMENT, with the    */
-/* lengths untouched, when the n steps of the block were not all applied.    */
+/* Move the lengths once for the whole block: qcc->length loses s_n, and the */
+/* winner keeps the rest of zorich_plan less the losers beyond the laps (W - */
+/* s_n up to rounding, positive); no renormalization. Return                 */
+/* LYAPUNOV_ERROR_ARGUMENT, with the lengths untouched, when the n steps of  */
+/* the block were not all applied.                                           */
 int zorich_finish(quad_cover *qcc, const zorich_block *block);
 
 /*The convention for orientation of path around is given by polygonal representation

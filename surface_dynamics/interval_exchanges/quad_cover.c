@@ -1053,14 +1053,26 @@ zorich_taken(const zorich_block * block, size_t j)
 int
 zorich_finish(quad_cover * qcc, const zorich_block * block)
 {
-    long double taken;
+    long double taken, W;
 
     /* the lengths move by the whole block: the order of the intervals must */
     /* be that of the n steps                                               */
     if (block->done != block->n)
         return LYAPUNOV_ERROR_ARGUMENT;
     taken = zorich_taken(block, block->n);
-    block->win->lab->length -= taken;
+    W = block->win->lab->length;
+    /* The length left to the winner is the rest of zorich_plan, W - q L     */
+    /* with one rounding, minus the prefix sum of the e losers beyond the    */
+    /* laps: zorich_plan found that sum strictly below the rest, so that the */
+    /* difference is positive. W minus the rounded s_n may instead be zero  */
+    /* or negative when the rest is below the rounding of q L, a zero length */
+    /* that the next zorich_plan cannot handle.                              */
+    if (block->r == 0)
+        block->win->lab->length = W - block->prefix[block->n];
+    else
+        block->win->lab->length = zorich_fma(-(long double) block->q,
+                                             block->lap_length, W)
+            - block->prefix[block->e];
     qcc->length -= taken;
     return LYAPUNOV_SUCCESS;
 }
@@ -1544,6 +1556,26 @@ block_first_reached(const block_clock * c, size_t from, size_t to,
     return hi;
 }
 
+/* Whether the lengths are renormalized at the end of a block, after        */
+/* zorich_finish: when the total length or the length left to the winner    */
+/* falls below LYAPUNOV_RENORMALIZATION_LENGTH. Between two                 */
+/* renormalizations the rest W - q L of zorich_plan is exact, a multiple of */
+/* the unit of the lengths at the last renormalization, of the order of     */
+/* LDBL_EPSILON at the scale 1. A length left far below that scale, as      */
+/* after two close lengths, holds few units: the next blocks then run the   */
+/* Euclidean algorithm exactly on these few units, which ends within a few  */
+/* blocks on a zero rest, a tie, whatever the true orbit. The               */
+/* renormalization divides each length by the total, rounded at the scale  */
+/* of that length, so that a length below the bound gets a unit of its own  */
+/* scale again, and every length left by a block holds at least about       */
+/* LYAPUNOV_RENORMALIZATION_LENGTH / LDBL_EPSILON units.                    */
+static inline int
+renormalization_due(const quad_cover * qcc, const zorich_block * block)
+{
+    return qcc->length < LYAPUNOV_RENORMALIZATION_LENGTH
+        || block->win->lab->length < LYAPUNOV_RENORMALIZATION_LENGTH;
+}
+
 /* The raw sums of top_lyapunov_exponents_H_plus when the total length is   */
 /* length, in out (which may be theta): the terms of the orbit piece after  */
 /* the last renormalization are added to the sums theta, which are not      */
@@ -1590,7 +1622,7 @@ top_lyapunov_finish(quad_cover * qcc, zorich_block * block, double *theta,
     if (code != LYAPUNOV_SUCCESS)
         return code;
 
-    if (qcc->length < LYAPUNOV_RENORMALIZATION_LENGTH)
+    if (renormalization_due(qcc, block))
     {
         theta[0] -= logl(qcc->length);
         code = renormalize_length_quad_cover(qcc);
@@ -1748,9 +1780,10 @@ orthogonalize_run(quad_cover * qcc, double *theta, size_t nb_char,
 /* lyapunov_exponents_isotypic from the random lengths and vectors, theta  */
 /* set to 0, one Zorich step per block.                                    */
 /*                                                                         */
-/* The lengths are divided by their total only once it falls below         */
-/* LYAPUNOV_RENORMALIZATION_LENGTH, at the end of a block, its logarithm   */
-/* then added to theta[0]: between two renormalizations theta[0] is T0,    */
+/* The lengths are divided by their total only once it, or the length left */
+/* to the winner, falls below LYAPUNOV_RENORMALIZATION_LENGTH, at the end  */
+/* of a block (renormalization_due), the logarithm of the total then added */
+/* to theta[0]: between two renormalizations theta[0] is T0,               */
 /* the time is T0 - log(qcc->length), and the time after j steps of a      */
 /* block is T_j = T0 - log(Lambda - s_j), Lambda the total length at the   */
 /* start of the block. The vectors move by sub-blocks, which chain: a      */
@@ -1921,7 +1954,7 @@ lyapunov_run(quad_cover * qcc, size_t nb_iterations,
         code = zorich_finish(qcc, &block);
         if (code != LYAPUNOV_SUCCESS)
             return code;
-        if (qcc->length < LYAPUNOV_RENORMALIZATION_LENGTH)
+        if (renormalization_due(qcc, &block))
         {
             theta[0] -= logl(qcc->length);
             code = renormalize_length_quad_cover(qcc);

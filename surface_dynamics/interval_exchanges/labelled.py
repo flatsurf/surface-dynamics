@@ -791,8 +791,8 @@ class LabelledPermutationIET(LabelledPermutation, OrientablePermutationIET):
             ....:                             teichmueller_time=200, seed=1)  # random
             doctest:warning
             ...
-            RuntimeWarning: the exponent theta_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = 0.98 (standard error 0.07), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
-            ([0.99...], ZeroTest(alpha=0.97..., error=0.069..., reference=0.20...))
+            RuntimeWarning: the exponent theta_2 does not look like zero: between the half run and the full run the logarithm of its norm grows like T^alpha with alpha = ... (standard error ...), against 0.20 for a zero exponent; it may be positive: raise nb_vectors
+            ([...], ZeroTest(alpha=..., error=..., reference=0.20...))
 
         With all four vectors of `H(2)`, the worst case, orthogonalizing at
         the default interval (4 here, beyond the genus) instead of at every

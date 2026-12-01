@@ -1213,7 +1213,7 @@ def build_local_data(o):
     return data
 
 
-def build_lyapunov_exponents(o, teichmueller_time=2**20, nb_experiments=10):
+def build_lyapunov_exponents(o, teichmueller_time=2**16, nb_experiments=10):
     r"""
     Compute the lyapunov exponents for the origami ``o`` and update the
     database.
@@ -1221,8 +1221,8 @@ def build_lyapunov_exponents(o, teichmueller_time=2**20, nb_experiments=10):
     The entry ``L_exp_approx`` holds the approximations of `\lambda_2,
     \ldots, \lambda_g`, without the top exponent 1, computed by
     ``Origami_dense_pyx.lyapunov_exponents_approx``
-    with ``nb_experiments`` experiments of Teichmüller time
-    ``teichmueller_time`` each.
+    with ``nb_experiments`` experiments (default 10) of Teichmüller time
+    ``teichmueller_time`` each (default `2^{16}`).
 
     EXAMPLES::
 

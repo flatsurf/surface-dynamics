@@ -195,6 +195,13 @@
   in a Zorich step is left out in the same way.
   ``Origami.lyapunov_exponents_approx`` did not return on a torus origami.
 
+* Fixed the Lyapunov exponents computations of interval exchanges, of their
+  covers and of origamis leaving out an experiment for a tie of two lengths,
+  or raising ``ValueError``, about once in `10^9` Zorich steps: after two
+  close lengths, the length left held too few significant bits, and the next
+  steps ended on a zero length. The lengths are now renormalized as soon as
+  one of them is small, which changes the output at a given seed.
+
 * Fixed ``floating_point=False`` being ignored by
   ``PermutationCover.lyapunov_exponents_H_plus``.
 
