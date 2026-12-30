@@ -2832,7 +2832,11 @@ class RegularCover(PermutationCover):
         self._gap_elts = list(map(to_gap, gap_elts))
 
         # monodromy as permutations
-        d = self._grp.cardinality()
+        # The cardinality of a special linear group may be a rational number,
+        # as Sage divides the order of the general linear group by q - 1: the
+        # degree is converted to an integer.
+        from sage.rings.integer_ring import ZZ
+        d = ZZ(self._grp.cardinality())
 
         plist = []
         Glist = self._gap_grp.AsList()
@@ -2888,7 +2892,8 @@ class RegularCover(PermutationCover):
             sage: pp.degree()
             3
         """
-        return self._grp.cardinality()
+        from sage.rings.integer_ring import ZZ
+        return ZZ(self._grp.cardinality())
 
     def profile(self):
         r"""
