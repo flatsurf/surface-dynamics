@@ -16,32 +16,37 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-
-  
-  <link href="../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=eba8b062" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=0eb12c1b" />
   
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
-  <script src="../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
     <script src="../_static/documentation_options.js?v=c62cc9a0"></script>
     <script src="../_static/doctools.js?v=9a2dae69"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'misc/statistics';</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -49,6 +54,7 @@
     <link rel="prev" title="sql_db" href="sql_db.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
   </head>
   
   
@@ -64,19 +70,8 @@
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-primary-sidebar-checkbox"/>
-  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
-  
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-secondary-sidebar-checkbox"/>
-  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
-  
-  <div class="search-button__wrapper">
-    <div class="search-button__overlay"></div>
-    <div class="search-button__search-container">
+  <dialog id="pst-search-dialog">
+    
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
       method="get">
@@ -84,7 +79,6 @@
   <input type="search"
          class="form-control"
          name="q"
-         id="search-input"
          placeholder="Search..."
          aria-label="Search..."
          autocomplete="off"
@@ -92,8 +86,8 @@
          autocapitalize="off"
          spellcheck="false"/>
   <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form></div>
-  </div>
+</form>
+  </dialog>
 
   <div class="pst-async-banner-revealer d-none">
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
@@ -109,7 +103,8 @@
       
       
       
-      <div class="bd-sidebar-primary bd-sidebar">
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -139,7 +134,7 @@
     
     
     <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-light" alt="surface-dynamics 0.7.0 documentation - Home"/>
-    <script>document.write(`<img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark" alt="surface-dynamics 0.7.0 documentation - Home"/>`);</script>
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark pst-js-only" alt="surface-dynamics 0.7.0 documentation - Home"/>
   
   
 </a></div>
@@ -183,15 +178,11 @@
 </ul></div>
         <div class="sidebar-primary-item">
 
- <script>
- document.write(`
-   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <span class="search-button__default-text">Search</span>
-    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
-   </button>
- `);
- </script></div>
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <ul class="nav bd-sidenav">
@@ -201,6 +192,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../examples/interval_exchanges.html">Interval Exchange Transformations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples/square_tiled_surfaces.html">Square-tiled Surfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/zero_lyapunov_exponents.html">Zero Lyapunov exponents of square-tiled surfaces</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples/rank2_genus3_classification.html">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</a></li>
 </ul>
 <ul class="current nav bd-sidenav">
@@ -233,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/labelled.html"><code class="docutils literal notranslate"><span class="pre">labelled</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/marked_partition.html"><code class="docutils literal notranslate"><span class="pre">marked_partition</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_class_cardinality.html"><code class="docutils literal notranslate"><span class="pre">rauzy_class_cardinality</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_walks.html"><code class="docutils literal notranslate"><span class="pre">rauzy_walks</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/reduced.html"><code class="docutils literal notranslate"><span class="pre">reduced</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/template.html"><code class="docutils literal notranslate"><span class="pre">template</span></code></a></li>
 </ul>
@@ -248,6 +241,7 @@
 <li class="toctree-l2"><a class="reference internal" href="latex.html"><code class="docutils literal notranslate"><span class="pre">latex</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="linalg.html"><code class="docutils literal notranslate"><span class="pre">linalg</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="multiplicative_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">multiplicative_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="necklaces.html"><code class="docutils literal notranslate"><span class="pre">necklaces</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="permutation.html"><code class="docutils literal notranslate"><span class="pre">permutation</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="plane_tree.html"><code class="docutils literal notranslate"><span class="pre">plane_tree</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ppl_utils.html"><code class="docutils literal notranslate"><span class="pre">ppl_utils</span></code></a></li>
@@ -278,9 +272,14 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
   </div>
-  
-  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -378,7 +377,7 @@
 
 
 <button onclick="toggleFullScreen()"
-  class="btn btn-sm btn-fullscreen-button"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
   title="Fullscreen mode"
   data-bs-placement="bottom" data-bs-toggle="tooltip"
 >
@@ -392,25 +391,17 @@
 
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
-  </button>
-`);
-</script>
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
-  </button>
-`);
-</script>
-<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <span class="fa-solid fa-list"></span>
 </button>
 </div></div>
@@ -433,7 +424,18 @@ document.write(`
             </div>
             <nav aria-label="Page">
                 <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ZeroTest"><code class="docutils literal notranslate"><span class="pre">ZeroTest</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ZeroTest.alpha"><code class="docutils literal notranslate"><span class="pre">ZeroTest.alpha</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ZeroTest.error"><code class="docutils literal notranslate"><span class="pre">ZeroTest.error</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ZeroTest.reference"><code class="docutils literal notranslate"><span class="pre">ZeroTest.reference</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.growth_exponent_and_standard_error"><code class="docutils literal notranslate"><span class="pre">growth_exponent_and_standard_error()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.mean_and_standard_error"><code class="docutils literal notranslate"><span class="pre">mean_and_standard_error()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.mean_and_std_dev"><code class="docutils literal notranslate"><span class="pre">mean_and_std_dev()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ratio_and_standard_error"><code class="docutils literal notranslate"><span class="pre">ratio_and_standard_error()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ratio_covariance"><code class="docutils literal notranslate"><span class="pre">ratio_covariance()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ratio_gap_and_standard_error"><code class="docutils literal notranslate"><span class="pre">ratio_gap_and_standard_error()</span></code></a></li>
 </ul>
             </nav>
         </div>
@@ -448,6 +450,159 @@ document.write(`
   <section id="module-surface_dynamics.misc.statistics">
 <span id="statistics"></span><h1><code class="docutils literal notranslate"><span class="pre">statistics</span></code><a class="headerlink" href="#module-surface_dynamics.misc.statistics" title="Link to this heading">#</a></h1>
 <p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.ZeroTest">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">surface_dynamics.misc.statistics.</span></span><span class="sig-name descname"><span class="pre">ZeroTest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.statistics.ZeroTest" title="Link to this definition">#</a></dt>
+<dd><p>The test of a zero Lyapunov exponent.</p>
+<p>The norm of a vector with a zero exponent grows slower than any
+exponential of the Teichmüller time <cite>T</cite>: the logarithm of its norm grows
+like a power <cite>T^alpha</cite> with <cite>alpha &lt; 1</cite>, while it grows like <cite>T</cite> for a
+positive exponent. The test compares the logarithms of the norm at the
+end of the run and at the end of its half.</p>
+<p>The fields are:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code> – the exponent of the growth of the logarithm of the norm
+between the half run and the full run (see
+<a class="reference internal" href="#surface_dynamics.misc.statistics.growth_exponent_and_standard_error" title="surface_dynamics.misc.statistics.growth_exponent_and_standard_error"><code class="xref py py-func docutils literal notranslate"><span class="pre">growth_exponent_and_standard_error()</span></code></a>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">error</span></code> – the standard error of <code class="docutils literal notranslate"><span class="pre">alpha</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">reference</span></code> – the value of <code class="docutils literal notranslate"><span class="pre">alpha</span></code> for a norm that grows like a
+power of <cite>T</cite>, whatever the power</p></li>
+</ul>
+<p>An <code class="docutils literal notranslate"><span class="pre">alpha</span></code> near 1 shows a positive exponent. An <code class="docutils literal notranslate"><span class="pre">alpha</span></code> near
+<code class="docutils literal notranslate"><span class="pre">reference</span></code>, or near 0 when the norm stays bounded, is consistent with
+a zero exponent. A value in between is the mark of a positive exponent
+<cite>lambda</cite> with <cite>T lambda</cite> of the order of <cite>log T</cite>: raise the
+Teichmüller time to separate it from zero. A small <cite>T</cite> raises <code class="docutils literal notranslate"><span class="pre">alpha</span></code>
+above <code class="docutils literal notranslate"><span class="pre">reference</span></code> even for a zero exponent.</p>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ZeroTest</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span> <span class="o">=</span> <span class="n">ZeroTest</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="mf">0.18</span><span class="p">),</span> <span class="n">error</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="mf">0.08</span><span class="p">),</span> <span class="n">reference</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="mf">0.15</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span>
+<span class="n">ZeroTest</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.18</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="mf">0.08</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">alpha</span> <span class="o">-</span> <span class="n">t</span><span class="o">.</span><span class="n">reference</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">t</span><span class="o">.</span><span class="n">error</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.ZeroTest.alpha">
+<span class="sig-name descname"><span class="pre">alpha</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#surface_dynamics.misc.statistics.ZeroTest.alpha" title="Link to this definition">#</a></dt>
+<dd><p>Alias for field number 0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.ZeroTest.error">
+<span class="sig-name descname"><span class="pre">error</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#surface_dynamics.misc.statistics.ZeroTest.error" title="Link to this definition">#</a></dt>
+<dd><p>Alias for field number 1</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.ZeroTest.reference">
+<span class="sig-name descname"><span class="pre">reference</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#surface_dynamics.misc.statistics.ZeroTest.reference" title="Link to this definition">#</a></dt>
+<dd><p>Alias for field number 2</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.growth_exponent_and_standard_error">
+<span class="sig-prename descclassname"><span class="pre">surface_dynamics.misc.statistics.</span></span><span class="sig-name descname"><span class="pre">growth_exponent_and_standard_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">numerators</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">denominators</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numerators_half</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">denominators_half</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.statistics.growth_exponent_and_standard_error" title="Link to this definition">#</a></dt>
+<dd><p>Return the exponent of the growth of a sum between two times and its
+standard error.</p>
+<p>With <cite>S = sum_e x_e</cite>, <cite>S_h = sum_e x^h_e</cite> the sums of the
+<code class="docutils literal notranslate"><span class="pre">numerators</span></code> and of the <code class="docutils literal notranslate"><span class="pre">numerators_half</span></code>, and <cite>U = sum_e y_e</cite>,
+<cite>U_h = sum_e y^h_e</cite> the sums of the <code class="docutils literal notranslate"><span class="pre">denominators</span></code> and of the
+<code class="docutils literal notranslate"><span class="pre">denominators_half</span></code>, the exponent is</p>
+<div class="math notranslate nohighlight">
+\[\alpha = \frac{\log(S / S_h)}{\log(U / U_h)}\]</div>
+<p>that is the exponent <cite>alpha</cite> such that <cite>S</cite> grows like <cite>U^alpha</cite>
+between the two times. Its standard error is given by the delta method
+on the <cite>n</cite> paired experiments: with <cite>L = log(U / U_h)</cite> and the means
+<cite>overline{x} = S / n</cite>, <cite>overline{x^h} = S_h / n</cite>, <cite>overline{y} = U /
+n</cite>, <cite>overline{y^h} = U_h / n</cite></p>
+<div class="math notranslate nohighlight">
+\[d_e = \frac{1}{L} \left(\frac{x_e}{\overline{x}} - \frac{x^h_e}{\overline{x^h}}
+- \alpha \left(\frac{y_e}{\overline{y}} - \frac{y^h_e}{\overline{y^h}}\right)\right),
+\qquad
+\sqrt{\frac{\sum_e d_e^2}{n (n - 1)}}.\]</div>
+<p>It estimates the standard deviation of <cite>alpha</cite> when the experiments are
+independent and each one provides its values at the two times.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">numerators</span></code>, <code class="docutils literal notranslate"><span class="pre">denominators</span></code>, <code class="docutils literal notranslate"><span class="pre">numerators_half</span></code>,
+<code class="docutils literal notranslate"><span class="pre">denominators_half</span></code> – four lists of real numbers of the same
+non-empty length</p></li>
+</ul>
+<p>OUTPUT:</p>
+<p>A pair <code class="docutils literal notranslate"><span class="pre">(alpha,</span> <span class="pre">e)</span></code> of Python floats. With a single experiment the
+standard error is not defined and <code class="docutils literal notranslate"><span class="pre">e</span></code> is <code class="docutils literal notranslate"><span class="pre">nan</span></code>. When <cite>S leq 0</cite>,
+<cite>S_h leq 0</cite>, <cite>U_h leq 0</cite> or <cite>U = U_h</cite> the logarithms are not defined
+and both values are <code class="docutils literal notranslate"><span class="pre">nan</span></code>.</p>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">growth_exponent_and_standard_error</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">growth_exponent_and_standard_error</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.360673760222240</span><span class="o">...</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">_</span><span class="p">,</span> <span class="n">e</span> <span class="o">=</span> <span class="n">growth_exponent_and_standard_error</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">e</span> <span class="o">-</span> <span class="mf">0.25</span> <span class="o">/</span> <span class="n">log</span><span class="p">(</span><span class="mf">2.0</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-15</span>
+<span class="kc">True</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">growth_exponent_and_standard_error</span><span class="p">([</span><span class="mf">4.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">])</span>
+<span class="p">(</span><span class="mf">0.6309297535714574</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>TESTS:</p>
+<p>The undefined cases:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">growth_exponent_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">growth_exponent_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The errors:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">growth_exponent_and_standard_error</span><span class="p">([],</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">ratio</span> <span class="n">needs</span> <span class="n">at</span> <span class="n">least</span> <span class="n">one</span> <span class="n">value</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">growth_exponent_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">numerators</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">denominators</span> <span class="n">must</span> <span class="n">have</span> <span class="n">the</span> <span class="n">same</span> <span class="n">length</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.mean_and_standard_error">
+<span class="sig-prename descclassname"><span class="pre">surface_dynamics.misc.statistics.</span></span><span class="sig-name descname"><span class="pre">mean_and_standard_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">l</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.statistics.mean_and_standard_error" title="Link to this definition">#</a></dt>
+<dd><p>Return the mean of the numbers in the list <code class="docutils literal notranslate"><span class="pre">l</span></code> and the standard error
+of this mean.</p>
+<p>The standard error is <cite>s / sqrt{n}</cite> where <cite>n</cite> is the length of <code class="docutils literal notranslate"><span class="pre">l</span></code>
+and <cite>s</cite> the sample standard deviation (with <cite>n - 1</cite> in the denominator
+of the variance). It estimates the standard deviation of the mean of
+<cite>n</cite> independent values with the same distribution.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">l</span></code> – a non-empty list of real numbers</p></li>
+</ul>
+<p>OUTPUT:</p>
+<p>A pair <code class="docutils literal notranslate"><span class="pre">(m,</span> <span class="pre">e)</span></code> made of the mean <code class="docutils literal notranslate"><span class="pre">m</span></code> and the standard error <code class="docutils literal notranslate"><span class="pre">e</span></code>,
+a Python float. With a single value the standard error is not defined
+and <code class="docutils literal notranslate"><span class="pre">e</span></code> is <code class="docutils literal notranslate"><span class="pre">nan</span></code>.</p>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean_and_standard_error</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">mean_and_standard_error</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span>
+<span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">0.6454972243679028</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">mean_and_standard_error</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="mi">1</span><span class="p">)])</span>
+<span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>TESTS:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">mean_and_standard_error</span><span class="p">([])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">standard</span> <span class="n">error</span> <span class="n">needs</span> <span class="n">at</span> <span class="n">least</span> <span class="n">one</span> <span class="n">value</span>
+</pre></div>
+</div>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="surface_dynamics.misc.statistics.mean_and_std_dev">
 <span class="sig-prename descclassname"><span class="pre">surface_dynamics.misc.statistics.</span></span><span class="sig-name descname"><span class="pre">mean_and_std_dev</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">l</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.statistics.mean_and_std_dev" title="Link to this definition">#</a></dt>
@@ -458,6 +613,194 @@ the list <code class="docutils literal notranslate"><span class="pre">l</span></
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>mean and std are implemented in Sage but are quite buggy!</p>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.ratio_and_standard_error">
+<span class="sig-prename descclassname"><span class="pre">surface_dynamics.misc.statistics.</span></span><span class="sig-name descname"><span class="pre">ratio_and_standard_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">numerators</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">denominators</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.statistics.ratio_and_standard_error" title="Link to this definition">#</a></dt>
+<dd><p>Return the ratio of the sums of two lists and its standard error.</p>
+<p>The ratio is <cite>R = sum_e x_e / sum_e y_e</cite> where <cite>x_e</cite> are the
+<code class="docutils literal notranslate"><span class="pre">numerators</span></code> and <cite>y_e</cite> the <code class="docutils literal notranslate"><span class="pre">denominators</span></code>. It is the mean of the
+ratios <cite>x_e / y_e</cite> weighted by <cite>y_e</cite>. The standard error is given by
+the delta method</p>
+<div class="math notranslate nohighlight">
+\[\frac{\sqrt{\sum_e (x_e - R y_e)^2 / (n (n - 1))}}{\sum_e y_e / n}\]</div>
+<p>where <cite>n</cite> is the number of pairs. It estimates the standard deviation of
+<cite>R</cite> when the pairs <cite>(x_e, y_e)</cite> are independent with the same
+distribution. When all the <cite>y_e</cite> are equal, <cite>R</cite> is the mean of the
+<cite>x_e / y_e</cite> and the error is <cite>s / sqrt{n}</cite> with <cite>s</cite> their sample
+standard deviation (see <a class="reference internal" href="#surface_dynamics.misc.statistics.mean_and_standard_error" title="surface_dynamics.misc.statistics.mean_and_standard_error"><code class="xref py py-func docutils literal notranslate"><span class="pre">mean_and_standard_error()</span></code></a>).</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">numerators</span></code>, <code class="docutils literal notranslate"><span class="pre">denominators</span></code> – two lists of real numbers of the
+same non-empty length</p></li>
+</ul>
+<p>OUTPUT:</p>
+<p>A pair <code class="docutils literal notranslate"><span class="pre">(R,</span> <span class="pre">e)</span></code> of Python floats. With a single pair the standard
+error is not defined and <code class="docutils literal notranslate"><span class="pre">e</span></code> is <code class="docutils literal notranslate"><span class="pre">nan</span></code>.</p>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ratio_and_standard_error</span><span class="p">,</span> <span class="n">mean_and_standard_error</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">0.6454972243679028</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_and_standard_error</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span> <span class="o">==</span> <span class="n">mean_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">])</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<p>With different denominators the ratios are weighted:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">ratio_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">])</span>
+<span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">])</span>
+<span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>TESTS:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">ratio_and_standard_error</span><span class="p">([],</span> <span class="p">[])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">ratio</span> <span class="n">needs</span> <span class="n">at</span> <span class="n">least</span> <span class="n">one</span> <span class="n">value</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">numerators</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">denominators</span> <span class="n">must</span> <span class="n">have</span> <span class="n">the</span> <span class="n">same</span> <span class="n">length</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.ratio_covariance">
+<span class="sig-prename descclassname"><span class="pre">surface_dynamics.misc.statistics.</span></span><span class="sig-name descname"><span class="pre">ratio_covariance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">numerators</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">denominators</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.statistics.ratio_covariance" title="Link to this definition">#</a></dt>
+<dd><p>Return the ratios of several lists of numerators over a common list of
+denominators, and the covariance matrix of these ratios.</p>
+<p>The ratio <cite>i</cite> is <cite>R_i = sum_e x_{i,e} / sum_e y_e</cite> where <cite>x_{i,e}</cite> are
+the numerators of the list <cite>i</cite> and <cite>y_e</cite> the <code class="docutils literal notranslate"><span class="pre">denominators</span></code>. With
+<cite>d_{i,e} = (x_{i,e} - R_i y_e) / overline{y}</cite>, <cite>overline{y}</cite> the mean of
+the denominators, the covariance is given by the delta method</p>
+<div class="math notranslate nohighlight">
+\[C_{ij} = \frac{\sum_e d_{i,e} d_{j,e}}{n (n - 1)}\]</div>
+<p>where <cite>n</cite> is the number of experiments. Its diagonal is the square of the
+standard error of <a class="reference internal" href="#surface_dynamics.misc.statistics.ratio_and_standard_error" title="surface_dynamics.misc.statistics.ratio_and_standard_error"><code class="xref py py-func docutils literal notranslate"><span class="pre">ratio_and_standard_error()</span></code></a>, and for any vector
+<cite>v</cite> the number <cite>v^T C v</cite> is the square of the standard error of the ratio
+<cite>sum_i v_i R_i</cite> of the summed numerators <cite>sum_i v_i x_{i,e}</cite> over the
+denominators. It estimates the covariance of the ratios when the
+experiments are independent and have the same distribution.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">numerators</span></code> – a list of <cite>k</cite> lists of real numbers, each of the
+length of <code class="docutils literal notranslate"><span class="pre">denominators</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">denominators</span></code> – a non-empty list of real numbers</p></li>
+</ul>
+<p>OUTPUT:</p>
+<p>A pair <code class="docutils literal notranslate"><span class="pre">(ratios,</span> <span class="pre">covariance)</span></code>: <code class="docutils literal notranslate"><span class="pre">ratios</span></code> is a list of <cite>k</cite> Python
+floats and <code class="docutils literal notranslate"><span class="pre">covariance</span></code> a list of <cite>k</cite> lists of <cite>k</cite> Python floats. With
+a single experiment the covariance is not defined and all its entries
+are <code class="docutils literal notranslate"><span class="pre">nan</span></code>.</p>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ratio_covariance</span><span class="p">,</span> <span class="n">ratio_and_standard_error</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratios</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="n">ratio_covariance</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratios</span>
+<span class="p">[</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">C</span>
+<span class="p">[[</span><span class="mf">0.5625</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.375</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.375</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">]]</span>
+</pre></div>
+</div>
+<p>The error of the sum of the two ratios is the one of the sum of the
+numerators:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">C</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="mf">0.0625</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_and_standard_error</span><span class="p">([</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">11.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">])</span>
+<span class="p">(</span><span class="mf">3.5</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The diagonal is the square of the standard errors:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">ratios</span><span class="p">,</span> <span class="n">C</span><span class="p">)</span> <span class="o">=</span> <span class="n">ratio_covariance</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">]],</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">C</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">ratio_and_standard_error</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-15</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<p>TESTS:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">ratio_covariance</span><span class="p">([],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="p">([],</span> <span class="p">[])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_covariance</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">3.0</span><span class="p">]],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">])</span>
+<span class="p">([</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">],</span> <span class="p">[[</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">],</span> <span class="p">[</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">]])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_covariance</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]],</span> <span class="p">[])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">ratio</span> <span class="n">needs</span> <span class="n">at</span> <span class="n">least</span> <span class="n">one</span> <span class="n">value</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_covariance</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">numerators</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">denominators</span> <span class="n">must</span> <span class="n">have</span> <span class="n">the</span> <span class="n">same</span> <span class="n">length</span>
+</pre></div>
+</div>
+<p>The error of a sum agrees with the one computed on the summed
+numerators:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratios</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="n">ratio_covariance</span><span class="p">([</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">],</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">v</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">C</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span> <span class="o">-</span> <span class="n">ratio_and_standard_error</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">y</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-15</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="surface_dynamics.misc.statistics.ratio_gap_and_standard_error">
+<span class="sig-prename descclassname"><span class="pre">surface_dynamics.misc.statistics.</span></span><span class="sig-name descname"><span class="pre">ratio_gap_and_standard_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">numerators</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">denominators</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numerators_half</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">denominators_half</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.statistics.ratio_gap_and_standard_error" title="Link to this definition">#</a></dt>
+<dd><p>Return the difference of two ratios of sums and its standard error.</p>
+<p>The first ratio is <cite>R = sum_e x_e / sum_e y_e</cite> over the
+<code class="docutils literal notranslate"><span class="pre">numerators</span></code> <cite>x_e</cite> and <code class="docutils literal notranslate"><span class="pre">denominators</span></code> <cite>y_e</cite>, the second one is
+<cite>R_h = sum_e x^h_e / sum_e y^h_e</cite> over <code class="docutils literal notranslate"><span class="pre">numerators_half</span></code> and
+<code class="docutils literal notranslate"><span class="pre">denominators_half</span></code>. The gap is <cite>R - R_h</cite>. Its standard error is given
+by the delta method on the <cite>n</cite> paired experiments</p>
+<div class="math notranslate nohighlight">
+\[d_e = \frac{x_e - R y_e}{\overline{y}} - \frac{x^h_e - R_h y^h_e}{\overline{y^h}},
+\qquad
+\sqrt{\frac{\sum_e d_e^2}{n (n - 1)}}\]</div>
+<p>where <cite>overline{y}</cite> and <cite>overline{y^h}</cite> are the means of the
+denominators. It estimates the standard deviation of the gap when the
+experiments are independent and each one provides its full and its half
+values.</p>
+<p>INPUT:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">numerators</span></code>, <code class="docutils literal notranslate"><span class="pre">denominators</span></code>, <code class="docutils literal notranslate"><span class="pre">numerators_half</span></code>,
+<code class="docutils literal notranslate"><span class="pre">denominators_half</span></code> – four lists of real numbers of the same
+non-empty length</p></li>
+</ul>
+<p>OUTPUT:</p>
+<p>A pair <code class="docutils literal notranslate"><span class="pre">(gap,</span> <span class="pre">e)</span></code> of Python floats. With a single experiment the
+standard error is not defined and <code class="docutils literal notranslate"><span class="pre">e</span></code> is <code class="docutils literal notranslate"><span class="pre">nan</span></code>. When the half
+denominators sum to zero (a run too short to have a half), the second
+ratio is not defined and both values are <code class="docutils literal notranslate"><span class="pre">nan</span></code>.</p>
+<p>EXAMPLES:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ratio_gap_and_standard_error</span><span class="p">,</span> <span class="n">ratio_and_standard_error</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_gap_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])</span>
+<span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_gap_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">4.0</span><span class="p">])</span>
+<span class="p">(</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The gap is the difference of the two ratios:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">,</span> <span class="mf">4.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">xh</span><span class="p">,</span> <span class="n">yh</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_gap_and_standard_error</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">xh</span><span class="p">,</span> <span class="n">yh</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">ratio_and_standard_error</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">ratio_and_standard_error</span><span class="p">(</span><span class="n">xh</span><span class="p">,</span> <span class="n">yh</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+<p>TESTS:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">ratio_gap_and_standard_error</span><span class="p">([],</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">ratio</span> <span class="n">needs</span> <span class="n">at</span> <span class="n">least</span> <span class="n">one</span> <span class="n">value</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_gap_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">])</span>
+<span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
+<span class="o">...</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">the</span> <span class="n">numerators</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">denominators</span> <span class="n">must</span> <span class="n">have</span> <span class="n">the</span> <span class="n">same</span> <span class="n">length</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">ratio_gap_and_standard_error</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
+<span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="n">nan</span><span class="p">)</span>
+</pre></div>
 </div>
 </dd></dl>
 
@@ -499,16 +842,29 @@ the list <code class="docutils literal notranslate"><span class="pre">l</span></
             
             
               
-                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
-  <div class="sidebar-secondary-item">
-  <div class="page-toc tocsection onthispage">
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
     <i class="fa-solid fa-list"></i> Contents
   </div>
-  <nav class="bd-toc-nav page-toc">
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ZeroTest"><code class="docutils literal notranslate"><span class="pre">ZeroTest</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ZeroTest.alpha"><code class="docutils literal notranslate"><span class="pre">ZeroTest.alpha</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ZeroTest.error"><code class="docutils literal notranslate"><span class="pre">ZeroTest.error</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ZeroTest.reference"><code class="docutils literal notranslate"><span class="pre">ZeroTest.reference</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.growth_exponent_and_standard_error"><code class="docutils literal notranslate"><span class="pre">growth_exponent_and_standard_error()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.mean_and_standard_error"><code class="docutils literal notranslate"><span class="pre">mean_and_standard_error()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.mean_and_std_dev"><code class="docutils literal notranslate"><span class="pre">mean_and_std_dev()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ratio_and_standard_error"><code class="docutils literal notranslate"><span class="pre">ratio_and_standard_error()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ratio_covariance"><code class="docutils literal notranslate"><span class="pre">ratio_covariance()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.statistics.ratio_gap_and_standard_error"><code class="docutils literal notranslate"><span class="pre">ratio_gap_and_standard_error()</span></code></a></li>
 </ul>
   </nav></div>
 
@@ -557,8 +913,8 @@ By the surface-dynamics authors
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script src="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
-<script src="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
 
   <footer class="bd-footer">
   </footer>

@@ -16,32 +16,35 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-
-  
-  <link href="../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=eba8b062" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=0eb12c1b" />
   
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
-  <script src="../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
     <script src="../_static/documentation_options.js?v=c62cc9a0"></script>
     <script src="../_static/doctools.js?v=9a2dae69"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'misc/sql_db';</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -49,6 +52,7 @@
     <link rel="prev" title="ppl_utils" href="ppl_utils.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
   </head>
   
   
@@ -64,19 +68,8 @@
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-primary-sidebar-checkbox"/>
-  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
-  
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-secondary-sidebar-checkbox"/>
-  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
-  
-  <div class="search-button__wrapper">
-    <div class="search-button__overlay"></div>
-    <div class="search-button__search-container">
+  <dialog id="pst-search-dialog">
+    
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
       method="get">
@@ -84,7 +77,6 @@
   <input type="search"
          class="form-control"
          name="q"
-         id="search-input"
          placeholder="Search..."
          aria-label="Search..."
          autocomplete="off"
@@ -92,8 +84,8 @@
          autocapitalize="off"
          spellcheck="false"/>
   <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form></div>
-  </div>
+</form>
+  </dialog>
 
   <div class="pst-async-banner-revealer d-none">
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
@@ -109,7 +101,8 @@
       
       
       
-      <div class="bd-sidebar-primary bd-sidebar">
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -139,7 +132,7 @@
     
     
     <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-light" alt="surface-dynamics 0.7.0 documentation - Home"/>
-    <script>document.write(`<img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark" alt="surface-dynamics 0.7.0 documentation - Home"/>`);</script>
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark pst-js-only" alt="surface-dynamics 0.7.0 documentation - Home"/>
   
   
 </a></div>
@@ -183,15 +176,11 @@
 </ul></div>
         <div class="sidebar-primary-item">
 
- <script>
- document.write(`
-   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <span class="search-button__default-text">Search</span>
-    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
-   </button>
- `);
- </script></div>
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <ul class="nav bd-sidenav">
@@ -201,6 +190,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../examples/interval_exchanges.html">Interval Exchange Transformations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples/square_tiled_surfaces.html">Square-tiled Surfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/zero_lyapunov_exponents.html">Zero Lyapunov exponents of square-tiled surfaces</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples/rank2_genus3_classification.html">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</a></li>
 </ul>
 <ul class="current nav bd-sidenav">
@@ -233,6 +223,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/labelled.html"><code class="docutils literal notranslate"><span class="pre">labelled</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/marked_partition.html"><code class="docutils literal notranslate"><span class="pre">marked_partition</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_class_cardinality.html"><code class="docutils literal notranslate"><span class="pre">rauzy_class_cardinality</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_walks.html"><code class="docutils literal notranslate"><span class="pre">rauzy_walks</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/reduced.html"><code class="docutils literal notranslate"><span class="pre">reduced</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/template.html"><code class="docutils literal notranslate"><span class="pre">template</span></code></a></li>
 </ul>
@@ -248,6 +239,7 @@
 <li class="toctree-l2"><a class="reference internal" href="latex.html"><code class="docutils literal notranslate"><span class="pre">latex</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="linalg.html"><code class="docutils literal notranslate"><span class="pre">linalg</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="multiplicative_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">multiplicative_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="necklaces.html"><code class="docutils literal notranslate"><span class="pre">necklaces</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="permutation.html"><code class="docutils literal notranslate"><span class="pre">permutation</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="plane_tree.html"><code class="docutils literal notranslate"><span class="pre">plane_tree</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ppl_utils.html"><code class="docutils literal notranslate"><span class="pre">ppl_utils</span></code></a></li>
@@ -278,9 +270,14 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
   </div>
-  
-  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -378,7 +375,7 @@
 
 
 <button onclick="toggleFullScreen()"
-  class="btn btn-sm btn-fullscreen-button"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
   title="Fullscreen mode"
   data-bs-placement="bottom" data-bs-toggle="tooltip"
 >
@@ -392,25 +389,17 @@
 
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
-  </button>
-`);
-</script>
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
-  </button>
-`);
-</script>
-<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <span class="fa-solid fa-list"></span>
 </button>
 </div></div>
@@ -502,13 +491,13 @@ skeleton. A skeleton should be constructed to fit the following format:</p>
                     primary key
 |                 - ``index`` -- boolean, whether column has been set as index
 |                 - ``unique`` -- boolean, whether column has been set as unique
-|                 - ``sql`` -- one of ``&#39;TEXT&#39;``, ``&#39;BOOLEAN&#39;``, ``&#39;INTEGER&#39;``,
-                    ``&#39;REAL&#39;``, or other user defined type
+|                 - ``sql`` -- one of ``'TEXT'``, ``'BOOLEAN'``, ``'INTEGER'``,
+                    ``'REAL'``, or other user defined type
 </pre></div>
 </div>
 <p>An example skeleton of a database with one table, that table with one
 column:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;table1&#39;</span><span class="p">:{</span><span class="s1">&#39;col1&#39;</span><span class="p">:{</span><span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;REAL&#39;</span><span class="p">}}}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'table1'</span><span class="p">:{</span><span class="s1">'col1'</span><span class="p">:{</span><span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'sql'</span><span class="p">:</span><span class="s1">'REAL'</span><span class="p">}}}</span>
 </pre></div>
 </div>
 <p>SQLDatabases can also be constructed via the add, drop, and commit
@@ -516,7 +505,7 @@ functions. The vacuum function is also useful for restoring hard disk space
 after a database has shrunk in size.</p>
 <p>A SQLQuery can be constructed by providing a query_dict, which is a
 dictionary with the following sample format:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span> <span class="s1">&#39;tblname&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;col1&#39;</span><span class="p">,</span> <span class="s1">&#39;col2&#39;</span><span class="p">,</span> <span class="s1">&#39;col3&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:[</span><span class="n">col</span><span class="p">,</span> <span class="n">operator</span><span class="p">,</span> <span class="n">value</span><span class="p">]}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'table_name'</span><span class="p">:</span> <span class="s1">'tblname'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'col1'</span><span class="p">,</span> <span class="s1">'col2'</span><span class="p">,</span> <span class="s1">'col3'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:[</span><span class="n">col</span><span class="p">,</span> <span class="n">operator</span><span class="p">,</span> <span class="n">value</span><span class="p">]}</span>
 </pre></div>
 </div>
 <p>Finally a SQLQuery also allows the user to directly input the query
@@ -553,8 +542,8 @@ reformat output in show</p></li>
           index
 |       - ``unique`` -- boolean, whether column has been set as
           unique
-|       - ``sql`` -- one of ``&#39;TEXT&#39;``, ``&#39;BOOLEAN&#39;``,
-          ``&#39;INTEGER&#39;``, ``&#39;REAL&#39;``, or other user defined type
+|       - ``sql`` -- one of ``'TEXT'``, ``'BOOLEAN'``,
+          ``'INTEGER'``, ``'REAL'``, or other user defined type
 </pre></div>
 </div>
 </li>
@@ -584,15 +573,15 @@ we specify its structure with a Python dictionary, each of whose keys
 is the name of a column:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">table_skeleton</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">([</span>
-<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">&#39;graph6&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;TEXT&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">}),</span>
-<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">&#39;vertices&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}),</span>
-<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">&#39;edges&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">})])</span>
+<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">'graph6'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'TEXT'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">True</span><span class="p">}),</span>
+<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">'vertices'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}),</span>
+<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">'edges'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">})])</span>
 </pre></div>
 </div>
 <p>Then we create the table:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="n">table_skeleton</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="n">table_skeleton</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">graph6</span>  <span class="n">vertices</span>  <span class="n">edges</span>
 <span class="o">-----------------------</span>
 </pre></div>
@@ -600,8 +589,8 @@ is the name of a column:</p>
 <p>Now that we have the table, we will begin to populate the table with
 rows. First, add the graph on zero vertices.:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>sage: G = Graph()
-sage: D.add_row(&#39;simon&#39;, (G.graph6_string(), 0, 0))
-sage: D.show(&#39;simon&#39;)
+sage: D.add_row('simon', (G.graph6_string(), 0, 0))
+sage: D.show('simon')
 graph6  vertices  edges
 -----------------------
 ?       0         0
@@ -610,8 +599,8 @@ graph6  vertices  edges
 <p>Next, add the graph on one vertex.:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>sage: G.add_vertex()
 0
-sage: D.add_row(&#39;simon&#39;, (G.graph6_string(), 1, 0))
-sage: D.show(&#39;simon&#39;)
+sage: D.add_row('simon', (G.graph6_string(), 1, 0))
+sage: D.show('simon')
 graph6  vertices  edges
 -----------------------
 ?       0         0
@@ -626,8 +615,8 @@ sage: for i in range(2, 5):
 ....:         g = g.canonical_label()
 ....:         if g not in labels[i]:
 ....:             labels[i].append(g)
-....:             D.add_row(&#39;simon&#39;, (g.graph6_string(), g.num_verts(), g.num_edges()))
-sage: D.show(&#39;simon&#39;) # random
+....:             D.add_row('simon', (g.graph6_string(), g.num_verts(), g.num_edges()))
+sage: D.show('simon') # random
 graph6               vertices             edges
 ------------------------------------------------------------
 ?                    0                    0
@@ -654,27 +643,27 @@ C~                   4                    6
 <p>We can then query the database – let’s ask for all the graphs on four
 vertices with three edges. We do so by creating two queries and asking
 for rows that satisfy them both:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span> <span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;graph6&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;vertices&#39;</span><span class="p">,</span><span class="s1">&#39;=&#39;</span><span class="p">,</span> <span class="mi">4</span><span class="p">]})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">Q2</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span> <span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;graph6&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;edges&#39;</span><span class="p">,</span><span class="s1">&#39;=&#39;</span><span class="p">,</span> <span class="mi">3</span><span class="p">]})</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="p">{</span><span class="s1">'table_name'</span><span class="p">:</span> <span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'graph6'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'vertices'</span><span class="p">,</span><span class="s1">'='</span><span class="p">,</span> <span class="mi">4</span><span class="p">]})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">Q2</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="p">{</span><span class="s1">'table_name'</span><span class="p">:</span> <span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'graph6'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'edges'</span><span class="p">,</span><span class="s1">'='</span><span class="p">,</span> <span class="mi">3</span><span class="p">]})</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">Q</span><span class="o">.</span><span class="n">intersect</span><span class="p">(</span><span class="n">Q2</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">query_results</span><span class="p">())</span>
 <span class="mi">3</span>
 <span class="n">sage</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">query_results</span><span class="p">())</span>   <span class="c1"># random</span>
-<span class="p">[(</span><span class="s1">&#39;CF&#39;</span><span class="p">,</span> <span class="s1">&#39;CF&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;CJ&#39;</span><span class="p">,</span> <span class="s1">&#39;CJ&#39;</span><span class="p">),</span> <span class="p">(</span><span class="s1">&#39;CR&#39;</span><span class="p">,</span> <span class="s1">&#39;CR&#39;</span><span class="p">)]</span>
+<span class="p">[(</span><span class="s1">'CF'</span><span class="p">,</span> <span class="s1">'CF'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'CJ'</span><span class="p">,</span> <span class="s1">'CJ'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'CR'</span><span class="p">,</span> <span class="s1">'CR'</span><span class="p">)]</span>
 </pre></div>
 </div>
 <p>NOTE: The values of <code class="docutils literal notranslate"><span class="pre">display_cols</span></code> are always concatenated in
 intersections and unions.</p>
 <p>Of course, we can save the database to file:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">replace_with_your_own_filepath</span> <span class="o">=</span> <span class="n">tmp_dir</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">replace_with_your_own_filepath</span> <span class="o">+</span> <span class="s1">&#39;simon.db&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">replace_with_your_own_filepath</span> <span class="o">+</span> <span class="s1">'simon.db'</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Now the database’s hard link is to this file, and not the temporary db
 file. For example, let’s say we open the same file with another class
 instance. We can load the file as an immutable database:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>sage: E = SQLDatabase(replace_with_your_own_filepath + &#39;simon.db&#39;)
-sage: E.show(&#39;simon&#39;) # random
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>sage: E = SQLDatabase(replace_with_your_own_filepath + 'simon.db')
+sage: E.show('simon') # random
 edges                graph6               vertices
 ------------------------------------------------------------
 0                    ?                    0
@@ -696,7 +685,7 @@ edges                graph6               vertices
 4                    C]                   4
 5                    C^                   4
 6                    C~                   4
-sage: E.drop_table(&#39;simon&#39;)
+sage: E.drop_table('simon')
 Traceback (most recent call last):
 ...
 RuntimeError: Cannot drop tables from a read only database.
@@ -707,7 +696,7 @@ RuntimeError: Cannot drop tables from a read only database.
 <span class="sig-name descname"><span class="pre">add_column</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">col_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'NULL'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.sql_db.SQLDatabase.add_column" title="Link to this definition">#</a></dt>
 <dd><p>Add a column named <code class="docutils literal notranslate"><span class="pre">col_name</span></code> to table <code class="docutils literal notranslate"><span class="pre">table_name</span></code>, whose data
 types are described by <code class="docutils literal notranslate"><span class="pre">col_dict</span></code>. The format for this is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;col1&#39;</span><span class="p">:{</span><span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;REAL&#39;</span><span class="p">}}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'col1'</span><span class="p">:{</span><span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'sql'</span><span class="p">:</span><span class="s1">'REAL'</span><span class="p">}}</span>
 </pre></div>
 </div>
 <p>INPUT:</p>
@@ -742,10 +731,10 @@ unique</p></li>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="n">OrderedDict</span><span class="p">([(</span><span class="s1">&#39;n&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">})]))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span><span class="p">,))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n_squared&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">},</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="n">OrderedDict</span><span class="p">([(</span><span class="s1">'n'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">})]))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span><span class="p">,))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n_squared'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">False</span><span class="p">},</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">n</span>                    <span class="n">n_squared</span>
 <span class="o">----------------------------------------</span>
 <span class="mi">0</span>                    <span class="mi">0</span>
@@ -784,11 +773,11 @@ with user defined order</p></li>
 </ul>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span><span class="s1">&#39;a1&#39;</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">'b2'</span><span class="p">,</span><span class="s1">'a1'</span><span class="p">])</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">DB</span><span class="o">.</span><span class="n">get_cursor</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">&#39;select * from simon&#39;</span><span class="p">))</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'select * from simon'</span><span class="p">))</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
 <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)]</span>
 </pre></div>
 </div>
@@ -807,10 +796,10 @@ length one, by using a comma, e.g.:</p>
 </div>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">DB</span><span class="o">.</span><span class="n">get_cursor</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">&#39;select * from simon&#39;</span><span class="p">))</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'select * from simon'</span><span class="p">))</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
 <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
 </pre></div>
 </div>
@@ -828,11 +817,11 @@ with user defined order</p></li>
 </ul>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span><span class="s1">&#39;a1&#39;</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">'b2'</span><span class="p">,</span><span class="s1">'a1'</span><span class="p">])</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">DB</span><span class="o">.</span><span class="n">get_cursor</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">&#39;select * from simon&#39;</span><span class="p">))</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'select * from simon'</span><span class="p">))</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
 <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)]</span>
 </pre></div>
 </div>
@@ -844,11 +833,11 @@ with user defined order</p></li>
 <dd><p>Commits changes to file.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span><span class="s1">&#39;a1&#39;</span><span class="p">])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">drop_column</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span><span class="s1">&#39;b2&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">'b2'</span><span class="p">,</span><span class="s1">'a1'</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">drop_column</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span><span class="s1">'b2'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">vacuum</span><span class="p">()</span>
 </pre></div>
@@ -861,7 +850,7 @@ with user defined order</p></li>
 <dd><p>Creates a new table in the database.</p>
 <p>To create a table, a column structure must be specified. The form for
 this is a Python dict, for example:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;col1&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">},</span> <span class="o">...</span><span class="p">}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'col1'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">False</span><span class="p">},</span> <span class="o">...</span><span class="p">}</span>
 </pre></div>
 </div>
 <p>INPUT:</p>
@@ -901,11 +890,11 @@ require the full word <code class="docutils literal notranslate"><span class="pr
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">table_skeleton</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">([</span>
-<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">&#39;graph6&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;TEXT&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">}),</span>
-<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">&#39;vertices&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}),</span>
-<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">&#39;edges&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">})])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="n">table_skeleton</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">'graph6'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'TEXT'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">True</span><span class="p">}),</span>
+<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">'vertices'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}),</span>
+<span class="o">....</span><span class="p">:</span>  <span class="p">(</span><span class="s1">'edges'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">})])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="n">table_skeleton</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">graph6</span>               <span class="n">vertices</span>             <span class="n">edges</span>
 <span class="o">------------------------------------------------------------</span>
 </pre></div>
@@ -934,12 +923,12 @@ run).</p></li>
 <span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">skeleton</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">([(</span><span class="s1">&#39;id&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">}),</span>
-<span class="o">....</span><span class="p">:</span>     <span class="p">(</span><span class="s1">&#39;a1&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">}),</span>
-<span class="o">....</span><span class="p">:</span>     <span class="p">(</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">})])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;lucy&#39;</span><span class="p">,</span> <span class="n">skeleton</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;lucy&#39;</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">4</span><span class="p">),(</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">7</span><span class="p">),(</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">384</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">978932</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;lucy&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">skeleton</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">([(</span><span class="s1">'id'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">}),</span>
+<span class="o">....</span><span class="p">:</span>     <span class="p">(</span><span class="s1">'a1'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">}),</span>
+<span class="o">....</span><span class="p">:</span>     <span class="p">(</span><span class="s1">'b2'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">})])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'lucy'</span><span class="p">,</span> <span class="n">skeleton</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'lucy'</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">4</span><span class="p">),(</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">7</span><span class="p">),(</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">384</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">978932</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'lucy'</span><span class="p">)</span>
 <span class="nb">id</span>  <span class="n">a1</span>  <span class="n">b2</span>
 <span class="o">--------------</span>
 <span class="mi">0</span>   <span class="mi">1</span>   <span class="mi">1</span>
@@ -947,9 +936,9 @@ run).</p></li>
 <span class="mi">2</span>   <span class="mi">0</span>   <span class="mi">7</span>
 <span class="mi">3</span>   <span class="mi">1</span>   <span class="mi">384</span>
 <span class="mi">4</span>   <span class="mi">1</span>   <span class="mi">978932</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span><span class="s1">&#39;lucy&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:[</span><span class="s1">&#39;id&#39;</span><span class="p">,</span><span class="s1">&#39;a1&#39;</span><span class="p">,</span><span class="s1">&#39;b2&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:[</span><span class="s1">&#39;id&#39;</span><span class="p">,</span><span class="s1">&#39;&gt;=&#39;</span><span class="p">,</span><span class="mi">3</span><span class="p">]})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">Q</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="p">{</span><span class="s1">'table_name'</span><span class="p">:</span><span class="s1">'lucy'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:[</span><span class="s1">'id'</span><span class="p">,</span><span class="s1">'a1'</span><span class="p">,</span><span class="s1">'b2'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:[</span><span class="s1">'id'</span><span class="p">,</span><span class="s1">'&gt;='</span><span class="p">,</span><span class="mi">3</span><span class="p">]})</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">delete_rows</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;lucy&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'lucy'</span><span class="p">)</span>
 <span class="nb">id</span>  <span class="n">a1</span>  <span class="n">b2</span>
 <span class="o">----------</span>
 <span class="mi">0</span>   <span class="mi">1</span>   <span class="mi">1</span>
@@ -965,11 +954,11 @@ run).</p></li>
 <dd><p>Drop the column <code class="docutils literal notranslate"><span class="pre">col_name</span></code> from table <code class="docutils literal notranslate"><span class="pre">table_name</span></code>.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span><span class="p">,))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n_squared&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">},</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">drop_column</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n_squared&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span><span class="p">,))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n_squared'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">},</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">drop_column</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n_squared'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">n</span>
 <span class="o">--------------------</span>
 <span class="mi">0</span>
@@ -1002,14 +991,14 @@ run).</p></li>
 <dd><p>Removes all rows from <code class="docutils literal notranslate"><span class="pre">table_name</span></code>.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;col1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,(</span><span class="mi">9</span><span class="p">,))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'col1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,(</span><span class="mi">9</span><span class="p">,))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">col1</span>
 <span class="o">--------------------</span>
 <span class="mi">9</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">drop_data_from_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">drop_data_from_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">col1</span>
 <span class="o">--------------------</span>
 </pre></div>
@@ -1023,17 +1012,17 @@ run).</p></li>
 index. See <code class="docutils literal notranslate"><span class="pre">make_index()</span></code></p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">&#39;n2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">drop_index</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">'n2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">drop_index</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">get_skeleton</span><span class="p">()</span>
-<span class="p">{</span><span class="s1">&#39;simon&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-  <span class="s1">&#39;n2&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}}</span>
+<span class="p">{</span><span class="s1">'simon'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+  <span class="s1">'n2'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1052,18 +1041,18 @@ objects.</p>
 delete it.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">&#39;n2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_primary_key</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n2&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">drop_primary_key</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n2&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">'n2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_primary_key</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n2'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">drop_primary_key</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n2'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">get_skeleton</span><span class="p">()</span>
-<span class="p">{</span><span class="s1">&#39;simon&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-  <span class="s1">&#39;n2&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}}}</span>
+<span class="p">{</span><span class="s1">'simon'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+  <span class="s1">'n2'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}}}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1078,11 +1067,11 @@ delete it.</p>
 </ul>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;col1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'col1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">col1</span>
 <span class="o">--------------------</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">drop_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">drop_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">get_skeleton</span><span class="p">()</span>
 <span class="p">{}</span>
 </pre></div>
@@ -1099,18 +1088,18 @@ values.</p>
 to be unique, it does not delete it.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">&#39;n2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_unique</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n2&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">drop_unique</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n2&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">'n2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_unique</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n2'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">drop_unique</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n2'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">get_skeleton</span><span class="p">()</span>
-<span class="p">{</span><span class="s1">&#39;simon&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-  <span class="s1">&#39;n2&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}}</span>
+<span class="p">{</span><span class="s1">'simon'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+  <span class="s1">'n2'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1129,10 +1118,10 @@ executing sqlite commands on the database.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">con</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">get_connection</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">ignore_warnings</span> <span class="o">=</span> <span class="kc">True</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">con</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">get_connection</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">t</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">&#39;CREATE TABLE simon(n INTEGER, n2 INTEGER)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'CREATE TABLE simon(n INTEGER, n2 INTEGER)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
-<span class="o">....</span><span class="p">:</span>   <span class="n">t</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">&#39;INSERT INTO simon VALUES(</span><span class="si">%d</span><span class="s1">,</span><span class="si">%d</span><span class="s1">)&#39;</span><span class="o">%</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">n</span><span class="o">^</span><span class="mi">2</span><span class="p">))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="o">....</span><span class="p">:</span>   <span class="n">t</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'INSERT INTO simon VALUES(</span><span class="si">%d</span><span class="s1">,</span><span class="si">%d</span><span class="s1">)'</span><span class="o">%</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">n</span><span class="o">^</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">n</span>                    <span class="n">n2</span>
 <span class="o">----------------------------------------</span>
 <span class="mi">0</span>                    <span class="mi">0</span>
@@ -1158,12 +1147,12 @@ database.</p>
 <p>Recommended for more advanced users only.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span><span class="s1">&#39;a1&#39;</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">'b2'</span><span class="p">,</span><span class="s1">'a1'</span><span class="p">])</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">DB</span><span class="o">.</span><span class="n">get_cursor</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">&#39;select * from simon&#39;</span><span class="p">))</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">(</span><span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s1">'select * from simon'</span><span class="p">))</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
 <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)]</span>
 </pre></div>
 </div>
@@ -1182,12 +1171,12 @@ database, in the following format:</p>
             primary key
 |         - ``index`` -- boolean, whether column has been set as index
 |         - ``unique`` -- boolean, whether column has been set as unique
-|         - ``sql`` -- one of ``&#39;TEXT&#39;``, ``&#39;BOOLEAN&#39;``, ``&#39;INTEGER&#39;``,
-            ``&#39;REAL&#39;``, or other user defined type
+|         - ``sql`` -- one of ``'TEXT'``, ``'BOOLEAN'``, ``'INTEGER'``,
+            ``'REAL'``, or other user defined type
 </pre></div>
 </div>
 <p>For example:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;table1&#39;</span><span class="p">:{</span><span class="s1">&#39;col1&#39;</span><span class="p">:{</span><span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;REAL&#39;</span><span class="p">}}}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'table1'</span><span class="p">:{</span><span class="s1">'col1'</span><span class="p">:{</span><span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'REAL'</span><span class="p">}}}</span>
 </pre></div>
 </div>
 <p>INPUT:</p>
@@ -1211,17 +1200,17 @@ column, makes searching faster</p></li>
 </ul>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">&#39;n2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_index</span><span class="p">(</span><span class="s1">&#39;n2&#39;</span><span class="p">,</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">'n2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_index</span><span class="p">(</span><span class="s1">'n2'</span><span class="p">,</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">get_skeleton</span><span class="p">()</span>
-<span class="p">{</span><span class="s1">&#39;simon&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-  <span class="s1">&#39;n2&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}}</span>
+<span class="p">{</span><span class="s1">'simon'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+  <span class="s1">'n2'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1239,17 +1228,17 @@ objects.</p>
 require the full word <code class="docutils literal notranslate"><span class="pre">'INTEGER'</span></code>, not just <code class="docutils literal notranslate"><span class="pre">'INT'</span></code>.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">&#39;n2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_primary_key</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n2&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">'n2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_primary_key</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n2'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">get_skeleton</span><span class="p">()</span>
-<span class="p">{</span><span class="s1">&#39;simon&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-  <span class="s1">&#39;n2&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}}}</span>
+<span class="p">{</span><span class="s1">'simon'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+  <span class="s1">'n2'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}}}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1264,17 +1253,17 @@ values.</p>
 be unique, it does not change the values.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">&#39;n2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_unique</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;n2&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">},</span> <span class="s1">'n2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">make_unique</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'n2'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">get_skeleton</span><span class="p">()</span>
-<span class="p">{</span><span class="s1">&#39;simon&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-  <span class="s1">&#39;n2&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-   <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span>
-   <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}}}</span>
+<span class="p">{</span><span class="s1">'simon'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+  <span class="s1">'n2'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+   <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span>
+   <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}}}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1287,17 +1276,17 @@ type <code class="docutils literal notranslate"><span class="pre">SQLQuery?</spa
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.sql_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLDatabase</span><span class="p">,</span> <span class="n">SQLQuery</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;wolf&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;BOOLEAN&#39;</span><span class="p">},</span> <span class="s1">&#39;tag&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">({</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:[</span><span class="s1">&#39;tag&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:[</span><span class="s1">&#39;wolf&#39;</span><span class="p">,</span><span class="s1">&#39;=&#39;</span><span class="p">,</span><span class="mi">1</span><span class="p">]})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'wolf'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'BOOLEAN'</span><span class="p">},</span> <span class="s1">'tag'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">({</span><span class="s1">'table_name'</span><span class="p">:</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:[</span><span class="s1">'tag'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:[</span><span class="s1">'wolf'</span><span class="p">,</span><span class="s1">'='</span><span class="p">,</span><span class="mi">1</span><span class="p">]})</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">get_query_string</span><span class="p">()</span>
-<span class="s1">&#39;SELECT simon.tag FROM simon WHERE simon.wolf = ?&#39;</span>
+<span class="s1">'SELECT simon.tag FROM simon WHERE simon.wolf = ?'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">__param_tuple__</span>
-<span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">,)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">query_string</span><span class="o">=</span><span class="s1">&#39;SELECT tag FROM simon WHERE wolf=?&#39;</span><span class="p">,</span><span class="n">param_tuple</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,))</span>
+<span class="p">(</span><span class="s1">'1'</span><span class="p">,)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">query_string</span><span class="o">=</span><span class="s1">'SELECT tag FROM simon WHERE wolf=?'</span><span class="p">,</span><span class="n">param_tuple</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">get_query_string</span><span class="p">()</span>
-<span class="s1">&#39;SELECT tag FROM simon WHERE wolf=?&#39;</span>
+<span class="s1">'SELECT tag FROM simon WHERE wolf=?'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">__param_tuple__</span>
-<span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">,)</span>
+<span class="p">(</span><span class="s1">'1'</span><span class="p">,)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1308,16 +1297,16 @@ type <code class="docutils literal notranslate"><span class="pre">SQLQuery?</spa
 <dd><p>Renames the table <code class="docutils literal notranslate"><span class="pre">table_name</span></code> to <code class="docutils literal notranslate"><span class="pre">new_name</span></code>.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;col1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'col1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">col1</span>
 <span class="o">--------------------</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">rename_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;lucy&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">rename_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'lucy'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
 <span class="o">...</span>
 <span class="ne">RuntimeError</span><span class="p">:</span> <span class="n">Failure</span> <span class="n">to</span> <span class="n">fetch</span> <span class="n">data</span><span class="o">.</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;lucy&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'lucy'</span><span class="p">)</span>
 <span class="n">col1</span>
 <span class="o">--------------------</span>
 </pre></div>
@@ -1330,12 +1319,12 @@ type <code class="docutils literal notranslate"><span class="pre">SQLQuery?</spa
 <dd><p>Save the database to the specified location.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;n&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span><span class="p">,))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'n'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">):</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span> <span class="p">(</span><span class="n">n</span><span class="p">,))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">tmp</span> <span class="o">=</span> <span class="n">tmp_dir</span><span class="p">()</span> <span class="c1"># replace with your own file path</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">tmp</span><span class="o">+</span><span class="s1">&#39;sage.db&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">N</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">(</span><span class="n">tmp</span><span class="o">+</span><span class="s1">&#39;sage.db&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">N</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">MonicPolys</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">tmp</span><span class="o">+</span><span class="s1">'sage.db'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">N</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">(</span><span class="n">tmp</span><span class="o">+</span><span class="s1">'sage.db'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">N</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">n</span>
 <span class="o">--------------------</span>
 <span class="mi">0</span>
@@ -1368,9 +1357,9 @@ type <code class="docutils literal notranslate"><span class="pre">SQLQuery?</spa
 <dd><p>Show an entire table from the database.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">)</span>
 <span class="n">a1</span>                   <span class="n">b2</span>
 <span class="o">----------------------------------------</span>
 <span class="mi">0</span>                    <span class="mi">0</span>
@@ -1387,11 +1376,11 @@ type <code class="docutils literal notranslate"><span class="pre">SQLQuery?</spa
 recently shrunk.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span><span class="s1">&#39;a1&#39;</span><span class="p">])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">drop_column</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span><span class="s1">&#39;b2&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="s1">'b2'</span><span class="p">,</span><span class="s1">'a1'</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">drop_column</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,</span><span class="s1">'b2'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">vacuum</span><span class="p">()</span>
 </pre></div>
@@ -1409,7 +1398,7 @@ recently shrunk.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">database</span></code> – a SQLDatabase object</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">query_dict</span></code> – a dictionary specifying the query itself. The
 format is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span><span class="s1">&#39;tblname&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:[</span><span class="s1">&#39;col1&#39;</span><span class="p">,</span> <span class="s1">&#39;col2&#39;</span><span class="p">,</span><span class="s1">&#39;col3&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:</span> <span class="p">[</span><span class="n">col</span><span class="p">,</span> <span class="n">operator</span><span class="p">,</span> <span class="n">value</span><span class="p">]}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'table_name'</span><span class="p">:</span><span class="s1">'tblname'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:[</span><span class="s1">'col1'</span><span class="p">,</span> <span class="s1">'col2'</span><span class="p">,</span><span class="s1">'col3'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:</span> <span class="p">[</span><span class="n">col</span><span class="p">,</span> <span class="n">operator</span><span class="p">,</span> <span class="n">value</span><span class="p">]}</span>
 </pre></div>
 </div>
 </li>
@@ -1425,9 +1414,9 @@ SQLite in Sage.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.sql_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLDatabase</span><span class="p">,</span> <span class="n">SQLQuery</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">,</span> <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">),(</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:[</span><span class="s1">&#39;a1&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:[</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span><span class="s1">&#39;&lt;=&#39;</span><span class="p">,</span> <span class="mi">3</span><span class="p">]})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">,</span> <span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">False</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">),(</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">D</span><span class="p">,</span> <span class="p">{</span><span class="s1">'table_name'</span><span class="p">:</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:[</span><span class="s1">'a1'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:[</span><span class="s1">'b2'</span><span class="p">,</span><span class="s1">'&lt;='</span><span class="p">,</span> <span class="mi">3</span><span class="p">]})</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 <span class="n">a1</span>
 <span class="o">--</span>
@@ -1456,7 +1445,7 @@ least one column in each table to join on).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">join_dict</span></code> – a dictionary that represents the join structure for
 the new query. (Must include a mapping for all tables, including
 those previously joined in either query). Structure is given by:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;join_table1&#39;</span><span class="p">:(</span><span class="s1">&#39;corr_base_col1&#39;</span><span class="p">,</span> <span class="s1">&#39;col1&#39;</span><span class="p">),</span> <span class="s1">&#39;join_table2&#39;</span><span class="p">:(</span><span class="s1">&#39;corr_base_col2&#39;</span><span class="p">,</span> <span class="s1">&#39;col2&#39;</span><span class="p">)}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'join_table1'</span><span class="p">:(</span><span class="s1">'corr_base_col1'</span><span class="p">,</span> <span class="s1">'col1'</span><span class="p">),</span> <span class="s1">'join_table2'</span><span class="p">:(</span><span class="s1">'corr_base_col2'</span><span class="p">,</span> <span class="s1">'col2'</span><span class="p">)}</span>
 </pre></div>
 </div>
 <p>where <code class="docutils literal notranslate"><span class="pre">join_table1</span></code> is to be joined with <code class="docutils literal notranslate"><span class="pre">join_table</span></code> on
@@ -1466,16 +1455,16 @@ those previously joined in either query). Structure is given by:</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>sage: from surface_dynamics.misc.sql_db import SQLDatabase, SQLQuery
 sage: DB = SQLDatabase()
-sage: DB.create_table(&#39;simon&#39;,{&#39;a1&#39;:{&#39;sql&#39;:&#39;bool&#39;}, &#39;b2&#39;:{&#39;sql&#39;:&#39;int&#39;}})
-sage: DB.create_table(&#39;lucy&#39;,{&#39;a1&#39;:{&#39;sql&#39;:&#39;bool&#39;}, &#39;b2&#39;:{&#39;sql&#39;:&#39;int&#39;}})
-sage: DB.add_rows(&#39;simon&#39;, [(0,5),(1,4)])
-sage: DB.add_rows(&#39;lucy&#39;, [(1,1),(1,4)])
-sage: q = SQLQuery(DB, {&#39;table_name&#39;:&#39;lucy&#39;, &#39;display_cols&#39;:[&#39;b2&#39;], &#39;expression&#39;:[&#39;a1&#39;,&#39;=&#39;,1]})
-sage: r = SQLQuery(DB, {&#39;table_name&#39;:&#39;simon&#39;, &#39;display_cols&#39;:[&#39;a1&#39;], &#39;expression&#39;:[&#39;b2&#39;,&#39;&lt;=&#39;, 6]})
-sage: s = q.intersect(r, &#39;simon&#39;, {&#39;lucy&#39;:(&#39;a1&#39;,&#39;a1&#39;)})
+sage: DB.create_table('simon',{'a1':{'sql':'bool'}, 'b2':{'sql':'int'}})
+sage: DB.create_table('lucy',{'a1':{'sql':'bool'}, 'b2':{'sql':'int'}})
+sage: DB.add_rows('simon', [(0,5),(1,4)])
+sage: DB.add_rows('lucy', [(1,1),(1,4)])
+sage: q = SQLQuery(DB, {'table_name':'lucy', 'display_cols':['b2'], 'expression':['a1','=',1]})
+sage: r = SQLQuery(DB, {'table_name':'simon', 'display_cols':['a1'], 'expression':['b2','&lt;=', 6]})
+sage: s = q.intersect(r, 'simon', {'lucy':('a1','a1')})
 sage: s.get_query_string()
-&#39;SELECT lucy.b2,simon.a1 FROM simon INNER JOIN lucy ON
-simon.a1=lucy.a1 WHERE ( lucy.a1 = ? ) AND ( simon.b2 &lt;= ? )&#39;
+'SELECT lucy.b2,simon.a1 FROM simon INNER JOIN lucy ON
+simon.a1=lucy.a1 WHERE ( lucy.a1 = ? ) AND ( simon.b2 &lt;= ? )'
 sage: s.query_results()
 [(1, 1), (4, 1)]
 sage: s = q.intersect(r)
@@ -1485,7 +1474,7 @@ ValueError: Input queries query different tables but join
     parameters are NoneType
 sage: s.__query_string__ == q.__query_string__
 False
-sage: q.intersect(r, &#39;simon&#39;, {&#39;lucy&#39;:(&#39;a1&#39;,&#39;a1&#39;)}, True)
+sage: q.intersect(r, 'simon', {'lucy':('a1','a1')}, True)
 sage: q.__query_string__ == s.__query_string__
 True
 </pre></div>
@@ -1509,20 +1498,20 @@ results of the query in a list.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">format_cols</span></code> – a dictionary that allows the user to specify the
 format of a column’s output by supplying a function. The format of
 the dictionary is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;column_name&#39;</span><span class="p">:(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">format_function</span><span class="p">(</span><span class="n">x</span><span class="p">))}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'column_name'</span><span class="p">:(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">format_function</span><span class="p">(</span><span class="n">x</span><span class="p">))}</span>
 </pre></div>
 </div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">plot_cols</span></code> – a dictionary that allows the user to specify that a
 plot should be drawn by the object generated by a data slice. Note
 that plot kwds are permitted. The dictionary format is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;column_name&#39;</span><span class="p">:((</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">plot_function</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span><span class="o">**</span><span class="n">kwds</span><span class="p">)}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'column_name'</span><span class="p">:((</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">plot_function</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span><span class="o">**</span><span class="n">kwds</span><span class="p">)}</span>
 </pre></div>
 </div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">relabel_cols</span></code> – a dictionary to specify a relabeling of column
 headers. The dictionary format is:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:{</span><span class="s1">&#39;old_col_name&#39;</span><span class="p">:</span><span class="s1">&#39;new_col_name&#39;</span><span class="p">}}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'table_name'</span><span class="p">:{</span><span class="s1">'old_col_name'</span><span class="p">:</span><span class="s1">'new_col_name'</span><span class="p">}}</span>
 </pre></div>
 </div>
 </li>
@@ -1536,23 +1525,23 @@ or <code class="docutils literal notranslate"><span class="pre">'c'</span></code
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.sql_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLDatabase</span><span class="p">,</span> <span class="n">SQLQuery</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">DB</span> <span class="o">=</span> <span class="n">SQLDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,{</span><span class="s1">&#39;a1&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;bool&#39;</span><span class="p">,</span> <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">},</span> <span class="s1">&#39;b1&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;int&#39;</span><span class="p">},</span> <span class="s1">&#39;b2&#39;</span><span class="p">:{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;int&#39;</span><span class="p">}})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">&#39;simon&#39;</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">111</span><span class="p">,</span><span class="mi">182917</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">222222</span><span class="p">)])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:[</span><span class="s1">&#39;a1&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:[</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span><span class="s1">&#39;&lt;=&#39;</span><span class="p">,</span> <span class="mi">6</span><span class="p">]})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">create_table</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,{</span><span class="s1">'a1'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'bool'</span><span class="p">,</span> <span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">False</span><span class="p">},</span> <span class="s1">'b1'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'int'</span><span class="p">},</span> <span class="s1">'b2'</span><span class="p">:{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'int'</span><span class="p">}})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">DB</span><span class="o">.</span><span class="n">add_rows</span><span class="p">(</span><span class="s1">'simon'</span><span class="p">,[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="mi">111</span><span class="p">,</span><span class="mi">182917</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="o">-</span><span class="mi">222222</span><span class="p">)])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="p">{</span><span class="s1">'table_name'</span><span class="p">:</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:[</span><span class="s1">'a1'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:[</span><span class="s1">'b2'</span><span class="p">,</span><span class="s1">'&lt;='</span><span class="p">,</span> <span class="mi">6</span><span class="p">]})</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 <span class="n">a1</span>
 <span class="o">---</span>
 <span class="mi">0</span>
 <span class="mi">111</span>
 <span class="mi">1</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="p">{</span><span class="s1">&#39;table_name&#39;</span><span class="p">:</span><span class="s1">&#39;simon&#39;</span><span class="p">,</span> <span class="s1">&#39;display_cols&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;a1&#39;</span><span class="p">,</span> <span class="s1">&#39;b1&#39;</span><span class="p">,</span> <span class="s1">&#39;b2&#39;</span><span class="p">],</span> <span class="s1">&#39;expression&#39;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;b2&#39;</span><span class="p">,</span> <span class="s1">&#39;&lt;=&#39;</span><span class="p">,</span> <span class="mi">6</span><span class="p">]})</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">col_spacing</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">justification</span><span class="o">=</span><span class="s1">&#39;lcr&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">SQLQuery</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="p">{</span><span class="s1">'table_name'</span><span class="p">:</span><span class="s1">'simon'</span><span class="p">,</span> <span class="s1">'display_cols'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'a1'</span><span class="p">,</span> <span class="s1">'b1'</span><span class="p">,</span> <span class="s1">'b2'</span><span class="p">],</span> <span class="s1">'expression'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'b2'</span><span class="p">,</span> <span class="s1">'&lt;='</span><span class="p">,</span> <span class="mi">6</span><span class="p">]})</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">col_spacing</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">justification</span><span class="o">=</span><span class="s1">'lcr'</span><span class="p">)</span>
 <span class="n">a1</span>      <span class="n">b1</span>          <span class="n">b2</span>
 <span class="o">----------------------</span>
 <span class="mi">0</span>       <span class="mi">0</span>            <span class="mi">0</span>
 <span class="mi">111</span>   <span class="mi">182917</span>         <span class="mi">1</span>
 <span class="mi">1</span>       <span class="mi">2</span>      <span class="o">-</span><span class="mi">222222</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">field_sizes</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">],</span> <span class="n">justification</span><span class="o">=</span><span class="s1">&#39;ccc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">field_sizes</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">],</span> <span class="n">justification</span><span class="o">=</span><span class="s1">'ccc'</span><span class="p">)</span>
     <span class="n">a1</span>         <span class="n">b1</span>         <span class="n">b2</span>
 <span class="o">-------------------------------</span>
     <span class="mi">0</span>          <span class="mi">0</span>          <span class="mi">0</span>
@@ -1577,7 +1566,7 @@ least one column in each table to join on).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">join_dict</span></code> – a dictionary that represents the join structure for
 the new query. (Must include a mapping for all tables, including
 those previously joined in either query). Structure is given by:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;join_table1&#39;</span><span class="p">:(</span><span class="s1">&#39;corr_base_col1&#39;</span><span class="p">,</span> <span class="s1">&#39;col1&#39;</span><span class="p">),</span> <span class="s1">&#39;join_table2&#39;</span><span class="p">:(</span><span class="s1">&#39;corr_base_col2&#39;</span><span class="p">,</span> <span class="s1">&#39;col2&#39;</span><span class="p">)}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'join_table1'</span><span class="p">:(</span><span class="s1">'corr_base_col1'</span><span class="p">,</span> <span class="s1">'col1'</span><span class="p">),</span> <span class="s1">'join_table2'</span><span class="p">:(</span><span class="s1">'corr_base_col2'</span><span class="p">,</span> <span class="s1">'col2'</span><span class="p">)}</span>
 </pre></div>
 </div>
 <p>where <code class="docutils literal notranslate"><span class="pre">join_table1`</span> <span class="pre">is</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">joined</span> <span class="pre">with</span> <span class="pre">``join_table</span></code> on
@@ -1587,16 +1576,16 @@ those previously joined in either query). Structure is given by:</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>sage: from surface_dynamics.misc.sql_db import SQLDatabase, SQLQuery
 sage: DB = SQLDatabase()
-sage: DB.create_table(&#39;simon&#39;,{&#39;a1&#39;:{&#39;sql&#39;:&#39;bool&#39;}, &#39;b2&#39;:{&#39;sql&#39;:&#39;int&#39;}})
-sage: DB.create_table(&#39;lucy&#39;,{&#39;a1&#39;:{&#39;sql&#39;:&#39;bool&#39;}, &#39;b2&#39;:{&#39;sql&#39;:&#39;int&#39;}})
-sage: DB.add_rows(&#39;simon&#39;, [(0,5),(1,4)])
-sage: DB.add_rows(&#39;lucy&#39;, [(1,1),(1,4)])
-sage: q = SQLQuery(DB, {&#39;table_name&#39;:&#39;lucy&#39;, &#39;display_cols&#39;:[&#39;b2&#39;], &#39;expression&#39;:[&#39;a1&#39;,&#39;=&#39;,1]})
-sage: r = SQLQuery(DB, {&#39;table_name&#39;:&#39;simon&#39;, &#39;display_cols&#39;:[&#39;a1&#39;], &#39;expression&#39;:[&#39;b2&#39;,&#39;&lt;=&#39;, 6]})
-sage: s = q.union(r, &#39;simon&#39;, {&#39;lucy&#39;:(&#39;a1&#39;,&#39;a1&#39;)})
+sage: DB.create_table('simon',{'a1':{'sql':'bool'}, 'b2':{'sql':'int'}})
+sage: DB.create_table('lucy',{'a1':{'sql':'bool'}, 'b2':{'sql':'int'}})
+sage: DB.add_rows('simon', [(0,5),(1,4)])
+sage: DB.add_rows('lucy', [(1,1),(1,4)])
+sage: q = SQLQuery(DB, {'table_name':'lucy', 'display_cols':['b2'], 'expression':['a1','=',1]})
+sage: r = SQLQuery(DB, {'table_name':'simon', 'display_cols':['a1'], 'expression':['b2','&lt;=', 6]})
+sage: s = q.union(r, 'simon', {'lucy':('a1','a1')})
 sage: s.get_query_string()
-&#39;SELECT lucy.b2,simon.a1 FROM simon INNER JOIN lucy ON
-simon.a1=lucy.a1 WHERE ( lucy.a1 = ? ) OR ( simon.b2 &lt;= ? )&#39;
+'SELECT lucy.b2,simon.a1 FROM simon INNER JOIN lucy ON
+simon.a1=lucy.a1 WHERE ( lucy.a1 = ? ) OR ( simon.b2 &lt;= ? )'
 sage: s.query_results()
 [(1, 1), (4, 1)]
 </pre></div>
@@ -1618,13 +1607,13 @@ structure is a triple indexed dictionary of the following format:</p>
             primary key
 |         - ``index`` -- boolean, whether column has been set as index
 |         - ``unique`` -- boolean, whether column has been set as unique
-|         - ``sql`` -- one of ``&#39;TEXT&#39;``, ``&#39;BOOLEAN&#39;``, ``&#39;INTEGER&#39;``,
-            ``&#39;REAL&#39;``, or other user defined type
+|         - ``sql`` -- one of ``'TEXT'``, ``'BOOLEAN'``, ``'INTEGER'``,
+            ``'REAL'``, or other user defined type
 </pre></div>
 </div>
 <p>An example skeleton of a database with one table, that table with one
 column:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;table1&#39;</span><span class="p">:{</span><span class="s1">&#39;col1&#39;</span><span class="p">:{</span><span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;REAL&#39;</span><span class="p">}}}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'table1'</span><span class="p">:{</span><span class="s1">'col1'</span><span class="p">:{</span><span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'sql'</span><span class="p">:</span><span class="s1">'REAL'</span><span class="p">}}}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1638,11 +1627,11 @@ parameter <code class="docutils literal notranslate"><span class="pre">expr</spa
 Returns <code class="docutils literal notranslate"><span class="pre">False</span></code> otherwise (i.e.: no match).</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.databases.sql_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">regexp</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">regexp</span><span class="p">(</span><span class="s1">&#39;.s.*&#39;</span><span class="p">,</span><span class="s1">&#39;cs&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">regexp</span><span class="p">(</span><span class="s1">'.s.*'</span><span class="p">,</span><span class="s1">'cs'</span><span class="p">)</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">regexp</span><span class="p">(</span><span class="s1">&#39;.s.*&#39;</span><span class="p">,</span><span class="s1">&#39;ccs&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">regexp</span><span class="p">(</span><span class="s1">'.s.*'</span><span class="p">,</span><span class="s1">'ccs'</span><span class="p">)</span>
 <span class="kc">False</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">regexp</span><span class="p">(</span><span class="s1">&#39;.s.*&#39;</span><span class="p">,</span><span class="s1">&#39;cscccc&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">regexp</span><span class="p">(</span><span class="s1">'.s.*'</span><span class="p">,</span><span class="s1">'cscccc'</span><span class="p">)</span>
 <span class="kc">True</span>
 </pre></div>
 </div>
@@ -1653,21 +1642,21 @@ Returns <code class="docutils literal notranslate"><span class="pre">False</span
 <span class="sig-prename descclassname"><span class="pre">surface_dynamics.misc.sql_db.</span></span><span class="sig-name descname"><span class="pre">verify_column</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">col_dict</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.misc.sql_db.verify_column" title="Link to this definition">#</a></dt>
 <dd><p>Verify that <code class="docutils literal notranslate"><span class="pre">col_dict</span></code> is in proper format, and return a dict with
 default values filled in. Proper format:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;index&#39;</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;REAL&#39;</span><span class="p">}</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">'index'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">'sql'</span><span class="p">:</span><span class="s1">'REAL'</span><span class="p">}</span>
 </pre></div>
 </div>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.databases.sql_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify_column</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">col</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;BOOLEAN&#39;</span><span class="p">}</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">col</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'BOOLEAN'</span><span class="p">}</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">verify_column</span><span class="p">(</span><span class="n">col</span><span class="p">)</span>
-<span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;BOOLEAN&#39;</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">col</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;primary_key&#39;</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;INTEGER&#39;</span><span class="p">}</span>
+<span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'BOOLEAN'</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">col</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'primary_key'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span> <span class="s1">'sql'</span><span class="p">:</span><span class="s1">'INTEGER'</span><span class="p">}</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">verify_column</span><span class="p">(</span><span class="n">col</span><span class="p">)</span>
-<span class="p">{</span><span class="s1">&#39;index&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;primary_key&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+<span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">'primary_key'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">verify_column</span><span class="p">({})</span>
 <span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
 <span class="o">...</span>
-<span class="ne">ValueError</span><span class="p">:</span> <span class="n">SQL</span> <span class="nb">type</span> <span class="n">must</span> <span class="n">be</span> <span class="n">declared</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">g</span><span class="o">.</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span><span class="s1">&#39;REAL&#39;</span><span class="p">}</span><span class="o">.</span>
+<span class="ne">ValueError</span><span class="p">:</span> <span class="n">SQL</span> <span class="nb">type</span> <span class="n">must</span> <span class="n">be</span> <span class="n">declared</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">g</span><span class="o">.</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span><span class="s1">'REAL'</span><span class="p">}</span><span class="o">.</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1691,13 +1680,13 @@ Legal operators include the following strings:</p>
 </ul>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.databases.sql_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify_operator</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">verify_operator</span><span class="p">(</span><span class="s1">&#39;&lt;=&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">verify_operator</span><span class="p">(</span><span class="s1">'&lt;='</span><span class="p">)</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">verify_operator</span><span class="p">(</span><span class="s1">&#39;regexp&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">verify_operator</span><span class="p">(</span><span class="s1">'regexp'</span><span class="p">)</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">verify_operator</span><span class="p">(</span><span class="s1">&#39;is null&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">verify_operator</span><span class="p">(</span><span class="s1">'is null'</span><span class="p">)</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">verify_operator</span><span class="p">(</span><span class="s1">&#39;not_an_operator&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">verify_operator</span><span class="p">(</span><span class="s1">'not_an_operator'</span><span class="p">)</span>
 <span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
 <span class="o">...</span>
 <span class="ne">TypeError</span><span class="p">:</span> <span class="n">not_an_operator</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">a</span> <span class="n">legal</span> <span class="n">operator</span><span class="o">.</span>
@@ -1711,11 +1700,11 @@ Legal operators include the following strings:</p>
 <dd><p>Verify that the specified <code class="docutils literal notranslate"><span class="pre">type</span></code> is one of the allowed strings.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.databases.sql_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify_type</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">verify_type</span><span class="p">(</span><span class="s1">&#39;INT&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">verify_type</span><span class="p">(</span><span class="s1">'INT'</span><span class="p">)</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">verify_type</span><span class="p">(</span><span class="s1">&#39;int&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">verify_type</span><span class="p">(</span><span class="s1">'int'</span><span class="p">)</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">verify_type</span><span class="p">(</span><span class="s1">&#39;float&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">verify_type</span><span class="p">(</span><span class="s1">'float'</span><span class="p">)</span>
 <span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
 <span class="o">...</span>
 <span class="ne">TypeError</span><span class="p">:</span> <span class="nb">float</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">a</span> <span class="n">legal</span> <span class="nb">type</span><span class="o">.</span>
@@ -1761,14 +1750,16 @@ Legal operators include the following strings:</p>
             
             
               
-                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
-  <div class="sidebar-secondary-item">
-  <div class="page-toc tocsection onthispage">
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
     <i class="fa-solid fa-list"></i> Contents
   </div>
-  <nav class="bd-toc-nav page-toc">
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.sql_db.SQLDatabase"><code class="docutils literal notranslate"><span class="pre">SQLDatabase</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.misc.sql_db.SQLDatabase.add_column"><code class="docutils literal notranslate"><span class="pre">SQLDatabase.add_column()</span></code></a></li>
@@ -1858,8 +1849,8 @@ By the surface-dynamics authors
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script src="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
-<script src="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
 
   <footer class="bd-footer">
   </footer>

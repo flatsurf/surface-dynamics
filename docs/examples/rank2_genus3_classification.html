@@ -16,41 +16,45 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-
-  
-  <link href="../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=eba8b062" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=0eb12c1b" />
   
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
-  <script src="../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
     <script src="../_static/documentation_options.js?v=c62cc9a0"></script>
     <script src="../_static/doctools.js?v=9a2dae69"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
     <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'examples/rank2_genus3_classification';</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="The databases.flat_surfaces Module" href="../databases/flat_surfaces.html" />
-    <link rel="prev" title="Square-tiled Surfaces" href="square_tiled_surfaces.html" />
+    <link rel="prev" title="Zero Lyapunov exponents of square-tiled surfaces" href="zero_lyapunov_exponents.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
   </head>
   
   
@@ -66,19 +70,8 @@
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-primary-sidebar-checkbox"/>
-  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
-  
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-secondary-sidebar-checkbox"/>
-  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
-  
-  <div class="search-button__wrapper">
-    <div class="search-button__overlay"></div>
-    <div class="search-button__search-container">
+  <dialog id="pst-search-dialog">
+    
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
       method="get">
@@ -86,7 +79,6 @@
   <input type="search"
          class="form-control"
          name="q"
-         id="search-input"
          placeholder="Search..."
          aria-label="Search..."
          autocomplete="off"
@@ -94,8 +86,8 @@
          autocapitalize="off"
          spellcheck="false"/>
   <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form></div>
-  </div>
+</form>
+  </dialog>
 
   <div class="pst-async-banner-revealer d-none">
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
@@ -111,7 +103,8 @@
       
       
       
-      <div class="bd-sidebar-primary bd-sidebar">
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -141,7 +134,7 @@
     
     
     <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-light" alt="surface-dynamics 0.7.0 documentation - Home"/>
-    <script>document.write(`<img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark" alt="surface-dynamics 0.7.0 documentation - Home"/>`);</script>
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark pst-js-only" alt="surface-dynamics 0.7.0 documentation - Home"/>
   
   
 </a></div>
@@ -185,15 +178,11 @@
 </ul></div>
         <div class="sidebar-primary-item">
 
- <script>
- document.write(`
-   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <span class="search-button__default-text">Search</span>
-    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
-   </button>
- `);
- </script></div>
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <ul class="nav bd-sidenav">
@@ -203,6 +192,7 @@
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="interval_exchanges.html">Interval Exchange Transformations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="square_tiled_surfaces.html">Square-tiled Surfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zero_lyapunov_exponents.html">Zero Lyapunov exponents of square-tiled surfaces</a></li>
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</a></li>
 </ul>
 <ul class="nav bd-sidenav">
@@ -235,6 +225,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/labelled.html"><code class="docutils literal notranslate"><span class="pre">labelled</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/marked_partition.html"><code class="docutils literal notranslate"><span class="pre">marked_partition</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_class_cardinality.html"><code class="docutils literal notranslate"><span class="pre">rauzy_class_cardinality</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_walks.html"><code class="docutils literal notranslate"><span class="pre">rauzy_walks</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/reduced.html"><code class="docutils literal notranslate"><span class="pre">reduced</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/template.html"><code class="docutils literal notranslate"><span class="pre">template</span></code></a></li>
 </ul>
@@ -250,6 +241,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../misc/latex.html"><code class="docutils literal notranslate"><span class="pre">latex</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/linalg.html"><code class="docutils literal notranslate"><span class="pre">linalg</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/multiplicative_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">multiplicative_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/necklaces.html"><code class="docutils literal notranslate"><span class="pre">necklaces</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/permutation.html"><code class="docutils literal notranslate"><span class="pre">permutation</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/plane_tree.html"><code class="docutils literal notranslate"><span class="pre">plane_tree</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/ppl_utils.html"><code class="docutils literal notranslate"><span class="pre">ppl_utils</span></code></a></li>
@@ -280,9 +272,14 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
   </div>
-  
-  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -380,7 +377,7 @@
 
 
 <button onclick="toggleFullScreen()"
-  class="btn btn-sm btn-fullscreen-button"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
   title="Fullscreen mode"
   data-bs-placement="bottom" data-bs-toggle="tooltip"
 >
@@ -394,25 +391,17 @@
 
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
-  </button>
-`);
-</script>
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
-  </button>
-`);
-</script>
-<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <span class="fa-solid fa-list"></span>
 </button>
 </div></div>
@@ -481,7 +470,7 @@ example:</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">CylinderDiagram</span>
 
-<span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0,2)-(6) (1,4)-(3,5) (3,6)-(2,4) (5)-(0,1)&#39;</span><span class="p">)</span>
+<span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0,2)-(6) (1,4)-(3,5) (3,6)-(2,4) (5)-(0,1)'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -505,13 +494,13 @@ M\)</span>-parallel class by themselves.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="n">Partitions</span><span class="p">,</span> <span class="n">SetPartitions</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">list_partitions</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">singletons</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a list of all ways to partition the set [1..n] into m sets.</span>
+<span class="w">    </span><span class="sd">"""Return a list of all ways to partition the set [1..n] into m sets.</span>
 
 <span class="sd">    If singletons==False, do not allow singleton sets.</span>
 
 <span class="sd">    Each element of each partition is a frozen set.</span>
 <span class="sd">    Each partition is an instance of</span>
-<span class="sd">    `sage.combinat.set_partition.SetPartitions_setparts_with_category.element_class`.&quot;&quot;&quot;</span>
+<span class="sd">    `sage.combinat.set_partition.SetPartitions_setparts_with_category.element_class`."""</span>
 
     <span class="n">partitions</span> <span class="o">=</span> <span class="p">[]</span>
 
@@ -566,8 +555,8 @@ do not satisfy this condition.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.twist_space</span><span class="w"> </span><span class="kn">import</span> <span class="n">TwistSpace</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check_homologous_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">partition</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Check that homologous cylinders are in the same M-parallel class</span>
-<span class="sd">    in `partition`.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Check that homologous cylinders are in the same M-parallel class</span>
+<span class="sd">    in `partition`."""</span>
     <span class="n">tw</span> <span class="o">=</span> <span class="n">TwistSpace</span><span class="p">(</span><span class="n">cd</span><span class="p">)</span>
     <span class="n">classes</span> <span class="o">=</span> <span class="n">tw</span><span class="o">.</span><span class="n">homologous_cylinders</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">homology_class</span> <span class="ow">in</span> <span class="n">classes</span><span class="p">:</span>
@@ -582,8 +571,8 @@ do not satisfy this condition.</p>
     <span class="k">return</span> <span class="kc">True</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">filter_homologous_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;rFilter out the partitions in part_list when</span>
-<span class="sd">    check_homologous_condition=False.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""rFilter out the partitions in part_list when</span>
+<span class="sd">    check_homologous_condition=False."""</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">part</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">part_list</span> <span class="k">if</span> <span class="n">check_homologous_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part</span><span class="p">)]</span>
 </pre></div>
 </div>
@@ -597,7 +586,7 @@ should be exactly those that put 2 and 3 in the same set.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0,3)-(0,5) (1,2)-(1,4) (4,6)-(3,7) (5,7)-(2,6)&#39;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0,3)-(0,5) (1,2)-(1,4) (4,6)-(3,7) (5,7)-(2,6)'</span><span class="p">)</span>
 <span class="n">filter_homologous_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="c1"># [{{0}, {1, 2, 3}}, {{0, 2, 3}, {1}}, {{0, 1}, {2, 3}}]</span>
 </pre></div>
@@ -613,25 +602,25 @@ should be exactly those that put 2 and 3 in the same set.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Tests</span>
 
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0,2,1)-(4,5) (3,5)-(0,2,1) (4)-(3)&#39;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0,2,1)-(4,5) (3,5)-(0,2,1) (4)-(3)'</span><span class="p">)</span>
 <span class="n">tw</span> <span class="o">=</span> <span class="n">TwistSpace</span><span class="p">(</span><span class="n">cd</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">tw</span><span class="o">.</span><span class="n">homologous_cylinders</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span> <span class="o">==</span> <span class="p">{</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">}</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0,3)-(0,5) (1,2)-(1,4) (4,6)-(3,7) (5,7)-(2,6)&#39;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0,3)-(0,5) (1,2)-(1,4) (4,6)-(3,7) (5,7)-(2,6)'</span><span class="p">)</span>
 <span class="n">tw</span> <span class="o">=</span> <span class="n">TwistSpace</span><span class="p">(</span><span class="n">cd</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">tw</span><span class="o">.</span><span class="n">homologous_cylinders</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span> <span class="o">==</span> <span class="p">{</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">}</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0)-(2) (1,2,3)-(4,5) (4)-(3) (5)-(0,1)&#39;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0)-(2) (1,2,3)-(4,5) (4)-(3) (5)-(0,1)'</span><span class="p">)</span>
 <span class="n">tw</span> <span class="o">=</span> <span class="n">TwistSpace</span><span class="p">(</span><span class="n">cd</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">tw</span><span class="o">.</span><span class="n">homologous_cylinders</span><span class="p">()</span> <span class="o">==</span> <span class="p">[]</span>
 
 <span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0,2,1)-(4,5) (3,5)-(0,2,1) (4)-(3)&#39;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0,2,1)-(4,5) (3,5)-(0,2,1) (4)-(3)'</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_homologous_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">good_part</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
 <span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0)-(2) (1)-(3) (2,4,3)-(5,6) (5)-(4) (6)-(0,1)&#39;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0)-(2) (1)-(3) (2,4,3)-(5,6) (5)-(4) (6)-(0,1)'</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_homologous_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">good_part</span><span class="p">)</span> <span class="o">==</span> <span class="mi">15</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0,1)-(0,6) (2)-(5) (3)-(4) (4,5)-(1) (6)-(2,3)&#39;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0,1)-(0,6) (2)-(5) (3)-(4) (4,5)-(1) (6)-(2,3)'</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_homologous_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">good_part</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span>
 </pre></div>
@@ -657,11 +646,11 @@ all homology relations, and determines all such conditions.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">find_cylinder_in_partition</span><span class="p">(</span><span class="n">partition</span><span class="p">,</span> <span class="n">cylinder</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find the M-parallel class in `partition` than contains `cylinder`.</span>
+<span class="w">    </span><span class="sd">"""Find the M-parallel class in `partition` than contains `cylinder`.</span>
 
 <span class="sd">    `partition` is a list of frozen sets.</span>
 <span class="sd">    `cylinder` is an integer</span>
-<span class="sd">    Return the index of the element of `partition` that contains `cylinder`.&quot;&quot;&quot;</span>
+<span class="sd">    Return the index of the element of `partition` that contains `cylinder`."""</span>
     <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">parallel_class</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partition</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">cylinder</span> <span class="ow">in</span> <span class="n">parallel_class</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">i</span>
@@ -670,7 +659,7 @@ all homology relations, and determines all such conditions.</p>
     <span class="k">return</span> <span class="kc">None</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check_pants_condition</span><span class="p">(</span><span class="n">partition</span><span class="p">,</span> <span class="n">pants_list</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Check the partition satisfies any homology conditions coming from</span>
+<span class="w">    </span><span class="sd">"""Check the partition satisfies any homology conditions coming from</span>
 <span class="sd">    the pants in pants_list.</span>
 
 <span class="sd">    `partition` is a partition of the horizontal cylinders into M-parallel</span>
@@ -682,7 +671,7 @@ all homology relations, and determines all such conditions.</p>
 <span class="sd">    The homology condition is the following:</span>
 <span class="sd">    the cylinders in the pants cannot be contained in exactly two distinct sets</span>
 <span class="sd">    in `partition`.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="k">for</span> <span class="n">pants</span> <span class="ow">in</span> <span class="n">pants_list</span><span class="p">:</span>
 
@@ -696,7 +685,7 @@ all homology relations, and determines all such conditions.</p>
     <span class="k">return</span> <span class="kc">True</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">find_generalized_pants</span><span class="p">(</span><span class="n">digraph</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Finds cases when n cylinders are all only attached to the side</span>
+<span class="w">    </span><span class="sd">"""Finds cases when n cylinders are all only attached to the side</span>
 <span class="sd">    of a single cylinder. This is like a generalized version of a</span>
 <span class="sd">    topological pair of pants allows n pant legs.</span>
 
@@ -707,7 +696,7 @@ all homology relations, and determines all such conditions.</p>
 
 <span class="sd">    Note: For Python 3.7 and higher, frozensets should maintain insertion</span>
 <span class="sd">    order. Thus, the first element of each pants is the waist curve and the</span>
-<span class="sd">    rest are the pant legs. However, we do not use this in our code.&quot;&quot;&quot;</span>
+<span class="sd">    rest are the pant legs. However, we do not use this in our code."""</span>
 
     <span class="n">pants_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">digraph</span><span class="p">:</span>
@@ -731,8 +720,8 @@ all homology relations, and determines all such conditions.</p>
     <span class="k">return</span> <span class="n">pants_set</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">filter_pants_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Filter out the partitions in part_list when check_pants_condition=False.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Filter out the partitions in part_list when check_pants_condition=False.</span>
+<span class="sd">    """</span>
     <span class="n">cyl_graph</span> <span class="o">=</span> <span class="n">cd</span><span class="o">.</span><span class="n">cylinder_graph</span><span class="p">()</span>
     <span class="n">pants_list</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">find_generalized_pants</span><span class="p">(</span><span class="n">cyl_graph</span><span class="p">))</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">partition</span> <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">part_list</span>
@@ -748,8 +737,8 @@ Thus, they must all be in the same <span class="math notranslate nohighlight">\(
 The only partition with two <span class="math notranslate nohighlight">\(\cal M\)</span>-parallel classes is thus {{0, 1, 2}, {3}}.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,3)-(5) (1)-(2) (2,5)-(3,4) (4)-(0,1)&quot;</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;The pants of this cylinder diagram are: </span><span class="si">{</span><span class="n">find_generalized_pants</span><span class="p">(</span><span class="n">cd</span><span class="o">.</span><span class="n">cylinder_graph</span><span class="p">())</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,3)-(5) (1)-(2) (2,5)-(3,4) (4)-(0,1)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The pants of this cylinder diagram are: </span><span class="si">{</span><span class="n">find_generalized_pants</span><span class="p">(</span><span class="n">cd</span><span class="o">.</span><span class="n">cylinder_graph</span><span class="p">())</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
 <span class="c1"># {frozenset({0, 1, 2})}</span>
 
 <span class="n">partitions</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
@@ -778,29 +767,29 @@ The only partition with two <span class="math notranslate nohighlight">\(\cal M\
 
 
 <span class="c1"># find_generalized_pants</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0)-(2) (1,2,3)-(4,5) (4)-(3) (5)-(0,1)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0)-(2) (1,2,3)-(4,5) (4)-(3) (5)-(0,1)"</span><span class="p">)</span>
 <span class="n">cd_g</span> <span class="o">=</span> <span class="n">cd</span><span class="o">.</span><span class="n">cylinder_graph</span><span class="p">()</span>
 <span class="k">assert</span> <span class="n">find_generalized_pants</span><span class="p">(</span><span class="n">cd_g</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">([</span><span class="nb">frozenset</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])])</span>
 
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,3)-(5) (1)-(0) (2,5)-(3,4) (4)-(1,2)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,3)-(5) (1)-(0) (2,5)-(3,4) (4)-(1,2)"</span><span class="p">)</span>
 <span class="n">cd_g</span> <span class="o">=</span> <span class="n">cd</span><span class="o">.</span><span class="n">cylinder_graph</span><span class="p">()</span>
 <span class="k">assert</span> <span class="n">find_generalized_pants</span><span class="p">(</span><span class="n">cd_g</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">()</span>
 
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,2,1)-(3,4,5) (3)-(1) (4)-(2) (5)-(0)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,2,1)-(3,4,5) (3)-(1) (4)-(2) (5)-(0)"</span><span class="p">)</span>
 <span class="n">cd_g</span> <span class="o">=</span> <span class="n">cd</span><span class="o">.</span><span class="n">cylinder_graph</span><span class="p">()</span>
 <span class="k">assert</span> <span class="n">find_generalized_pants</span><span class="p">(</span><span class="n">cd_g</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">([</span><span class="nb">frozenset</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])])</span>
 
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0)-(2) (1)-(3) (2,4,3)-(5,6) (5)-(4) (6)-(0,1)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0)-(2) (1)-(3) (2,4,3)-(5,6) (5)-(4) (6)-(0,1)"</span><span class="p">)</span>
 <span class="n">cd_g</span> <span class="o">=</span> <span class="n">cd</span><span class="o">.</span><span class="n">cylinder_graph</span><span class="p">()</span>
 <span class="k">assert</span> <span class="n">find_generalized_pants</span><span class="p">(</span><span class="n">cd_g</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">([</span><span class="nb">frozenset</span><span class="p">({</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">}),</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">}),</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">})])</span>
 
 
 <span class="c1"># filter_pants_condition</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,3)-(0,5) (1,2)-(1,4) (4)-(3) (5)-(2)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,3)-(0,5) (1,2)-(1,4) (4)-(3) (5)-(2)"</span><span class="p">)</span>
 <span class="n">partitions</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">filter_pants_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">partitions</span><span class="p">))</span> <span class="o">==</span> <span class="mi">7</span>
 
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,2,1)-(3,4,5) (3)-(1) (4)-(2) (5)-(0)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,2,1)-(3,4,5) (3)-(1) (4)-(2) (5)-(0)"</span><span class="p">)</span>
 <span class="n">partitions</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">filter_pants_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">partitions</span><span class="p">))</span> <span class="o">==</span> <span class="mi">0</span>
 </pre></div>
@@ -829,14 +818,14 @@ than 3 <span class="math notranslate nohighlight">\(\cal M\)</span>-parallel cla
 <span class="kn">from</span><span class="w"> </span><span class="nn">sage.numerical.mip</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIPSolverException</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">class_matrix</span><span class="p">(</span><span class="n">tw</span><span class="p">,</span> <span class="n">m_class</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Stacks the core curves of the cylinders in an M-parallel class into a</span>
-<span class="sd">    single matrix.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Stacks the core curves of the cylinders in an M-parallel class into a</span>
+<span class="sd">    single matrix."""</span>
     <span class="n">core_curves</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">tw</span><span class="o">.</span><span class="n">cylinder_core_curves</span><span class="p">())</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">matrix</span><span class="p">([</span><span class="n">core_curves</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">m_class</span><span class="p">]))</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">ordered_partition</span><span class="p">(</span><span class="n">tw</span><span class="p">,</span> <span class="n">partition</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Checks the standard twist condition on a specific ordered set of the</span>
-<span class="sd">    equivalence classes.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Checks the standard twist condition on a specific ordered set of the</span>
+<span class="sd">    equivalence classes."""</span>
     <span class="n">c0</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">partition</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
     <span class="n">c1</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">partition</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
     <span class="n">c2</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">partition</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
@@ -862,10 +851,10 @@ than 3 <span class="math notranslate nohighlight">\(\cal M\)</span>-parallel cla
         <span class="k">return</span> <span class="kc">False</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check_standard_twist_condition</span><span class="p">(</span><span class="n">tw</span><span class="p">,</span> <span class="n">partition</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;If the partition does not have three equivalence classes, return</span>
+<span class="w">    </span><span class="sd">"""If the partition does not have three equivalence classes, return</span>
 <span class="sd">    true. Otherwise, check that the equation</span>
 <span class="sd">    Σa_iα_i = Σb_jβ_j + Σc_kγ_k</span>
-<span class="sd">    has a solution for a_i,b_j,c_k &gt;= 1.&quot;&quot;&quot;</span>
+<span class="sd">    has a solution for a_i,b_j,c_k &gt;= 1."""</span>
 
     <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">partition</span><span class="p">)</span>
     <span class="n">partition</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">partition</span><span class="p">)</span>
@@ -900,7 +889,7 @@ sanity check that this partition has not been filtered out.</p></li>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,3)-(5) (1)-(0) (2,5)-(3,4) (4)-(1,2)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,3)-(5) (1)-(0) (2,5)-(3,4) (4)-(1,2)"</span><span class="p">)</span>
 <span class="n">filter_standard_twist_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="c1"># [{{0, 3}, {1}, {2}}, {{0}, {1, 2}, {3}}]</span>
 </pre></div>
@@ -923,7 +912,7 @@ homology that contains the core curve of every cylinder of <span class="math not
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">&#39;(0)-(2) (1,2,3)-(4,5) (4)-(3) (5)-(0,1)&#39;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s1">'(0)-(2) (1,2,3)-(4,5) (4)-(3) (5)-(0,1)'</span><span class="p">)</span>
 <span class="n">filter_standard_twist_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="c1"># []</span>
 </pre></div>
@@ -940,7 +929,7 @@ homology that contains the core curve of every cylinder of <span class="math not
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Tests</span>
 
 <span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,2,1)-(3,4,5) (3)-(1) (4)-(2) (5)-(0)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,2,1)-(3,4,5) (3)-(1) (4)-(2) (5)-(0)"</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_standard_twist_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="p">[</span><span class="nb">set</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">good_part</span><span class="p">]</span>
 <span class="n">possible</span> <span class="o">=</span> <span class="p">{</span><span class="nb">frozenset</span><span class="p">({</span><span class="mi">0</span><span class="p">}),</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">}),</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">2</span><span class="p">})}</span>
@@ -951,26 +940,26 @@ homology that contains the core curve of every cylinder of <span class="math not
 <span class="k">assert</span> <span class="n">possible</span> <span class="ow">in</span> <span class="n">good_part</span>
 
 <span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,2)-(6) (1)-(3) (3,6)-(4,5) (4)-(0) (5)-(1,2)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,2)-(6) (1)-(3) (3,6)-(4,5) (4)-(0) (5)-(1,2)"</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_standard_twist_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="p">[</span><span class="nb">set</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">good_part</span><span class="p">]</span>
 <span class="n">possible</span> <span class="o">=</span> <span class="p">{</span><span class="nb">frozenset</span><span class="p">({</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">}),</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">}),</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">2</span><span class="p">})}</span>
 <span class="k">assert</span> <span class="n">possible</span> <span class="ow">in</span> <span class="n">good_part</span>
 
 <span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,6)-(4,5) (1,2)-(3,6) (3)-(2) (4)-(1) (5)-(0)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,6)-(4,5) (1,2)-(3,6) (3)-(2) (4)-(1) (5)-(0)"</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_standard_twist_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="p">[</span><span class="nb">set</span><span class="p">(</span><span class="n">part</span><span class="p">)</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">good_part</span><span class="p">]</span>
 <span class="n">possible</span> <span class="o">=</span> <span class="p">{</span><span class="nb">frozenset</span><span class="p">({</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">}),</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">}),</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">3</span><span class="p">})}</span>
 <span class="k">assert</span> <span class="n">possible</span> <span class="ow">in</span> <span class="n">good_part</span>
 
 <span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,3)-(5) (1)-(2) (2,5)-(3,4) (4)-(0,1)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,3)-(5) (1)-(2) (2,5)-(3,4) (4)-(0,1)"</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_standard_twist_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">good_part</span> <span class="o">==</span> <span class="p">[]</span>
 
 <span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,1)-(0,5) (2)-(4) (3,4)-(1) (5)-(2,3)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,1)-(0,5) (2)-(4) (3,4)-(1) (5)-(2,3)"</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_standard_twist_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">good_part</span> <span class="o">==</span> <span class="p">[]</span>
 </pre></div>
@@ -997,20 +986,20 @@ condition since <span class="math notranslate nohighlight">\(C\)</span> is a lea
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">is_simple</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Check if cylinder number `index` is simple.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Check if cylinder number `index` is simple."""</span>
     <span class="n">cylinder</span> <span class="o">=</span> <span class="n">cd</span><span class="o">.</span><span class="n">cylinders</span><span class="p">()[</span><span class="n">index</span><span class="p">]</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cylinder</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">cylinder</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">True</span>
     <span class="k">return</span> <span class="kc">False</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">find_leaves</span><span class="p">(</span><span class="n">digraph</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the tuples (leaf, neighbor) for all leaves of `digraph`.</span>
+<span class="w">    </span><span class="sd">"""Return the tuples (leaf, neighbor) for all leaves of `digraph`.</span>
 
 <span class="sd">    A leaf is a vertex such that it only has one neighbor, where we</span>
 <span class="sd">    count a vertex as a neighbor if there is either an edge coming from it</span>
 <span class="sd">    or an edge going to it.</span>
 
-<span class="sd">    For a given leaf, `neighbor` is it&#39;s unique neighbor.&quot;&quot;&quot;</span>
+<span class="sd">    For a given leaf, `neighbor` is it's unique neighbor."""</span>
     <span class="n">leaf_neighbers</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">digraph</span><span class="p">:</span>
         <span class="n">neighbors</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">digraph</span><span class="o">.</span><span class="n">neighbors_out</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">|</span> \
@@ -1020,12 +1009,12 @@ condition since <span class="math notranslate nohighlight">\(C\)</span> is a lea
     <span class="k">return</span> <span class="n">leaf_neighbers</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check_leaf_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">partition</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Check for the following condition:</span>
+<span class="w">    </span><span class="sd">"""Check for the following condition:</span>
 <span class="sd">    If a cylinder C is only bordering another cylinder D, then C and D cannot</span>
 <span class="sd">    be in the same M-parallel class.</span>
 
 <span class="sd">    Note that there are some assumptions for this condition.</span>
-<span class="sd">    Refer to the paper for these assumptions.&quot;&quot;&quot;</span>
+<span class="sd">    Refer to the paper for these assumptions."""</span>
     <span class="n">cyl_graph</span> <span class="o">=</span> <span class="n">cd</span><span class="o">.</span><span class="n">cylinder_graph</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">leaf</span><span class="p">,</span> <span class="n">neighbor</span> <span class="ow">in</span> <span class="n">find_leaves</span><span class="p">(</span><span class="n">cyl_graph</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">is_simple</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">leaf</span><span class="p">):</span>
@@ -1035,8 +1024,8 @@ condition since <span class="math notranslate nohighlight">\(C\)</span> is a lea
     <span class="k">return</span> <span class="kc">True</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">filter_leaf_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Filter out the partitions in part_list when check_leaf_condition=False.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Filter out the partitions in part_list when check_leaf_condition=False.</span>
+<span class="sd">    """</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">part</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">part_list</span> <span class="k">if</span> <span class="n">check_leaf_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part</span><span class="p">)]</span>
 </pre></div>
 </div>
@@ -1050,7 +1039,7 @@ same set.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">part_list</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,1)-(0,2) (2)-(3) (3,4)-(1,5) (5)-(4)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,1)-(0,2) (2)-(3) (3,4)-(1,5) (5)-(4)"</span><span class="p">)</span>
 <span class="n">filter_leaf_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="c1"># [{{0, 1, 2}, {3}}, {{0, 1, 3}, {2}}, {{0, 3}, {1, 2}}, {{0, 2}, {1, 3}}]</span>
 </pre></div>
@@ -1066,10 +1055,10 @@ same set.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Tests</span>
 
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0)-(1) (1,3,4,2)-(5,6) (5)-(0,4) (6)-(2,3)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0)-(1) (1,3,4,2)-(5,6) (5)-(0,4) (6)-(2,3)"</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_leaf_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">good_part</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span>
-<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">&quot;(0,3)-(5) (1)-(2) (2,5)-(3,4) (4)-(0,1)&quot;</span><span class="p">)</span>
+<span class="n">cd</span> <span class="o">=</span> <span class="n">CylinderDiagram</span><span class="p">(</span><span class="s2">"(0,3)-(5) (1)-(2) (2,5)-(3,4) (4)-(0,1)"</span><span class="p">)</span>
 <span class="n">good_part</span> <span class="o">=</span> <span class="n">filter_leaf_condition</span><span class="p">(</span><span class="n">cd</span><span class="p">,</span> <span class="n">part_list</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">good_part</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span>
 </pre></div>
@@ -1090,11 +1079,11 @@ many partitions as possible.</p>
 <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.databases.flat_surfaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">CylinderDiagrams</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">filter_partitions</span><span class="p">(</span><span class="n">cyl_diag_list</span><span class="p">,</span> <span class="n">num_classes</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;For each cylinder diagram in cyl_diag_list, list all partitions with</span>
+<span class="w">    </span><span class="sd">"""For each cylinder diagram in cyl_diag_list, list all partitions with</span>
 <span class="sd">    num_classes number of classes and filter out the invalid ones.</span>
 
 <span class="sd">    Stores the output in a dict of</span>
-<span class="sd">    (cylinder diagram, list of equivalence classes)&quot;&quot;&quot;</span>
+<span class="sd">    (cylinder diagram, list of equivalence classes)"""</span>
     <span class="n">output</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">cd</span> <span class="ow">in</span> <span class="n">cyl_diag_list</span><span class="p">:</span>
         <span class="n">part</span> <span class="o">=</span> <span class="n">list_partitions</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">cd</span><span class="o">.</span><span class="n">cylinders</span><span class="p">()),</span> <span class="n">num_classes</span><span class="p">)</span>
@@ -1120,7 +1109,7 @@ consider one partition each.</p>
 <span class="n">cyl_diag_list</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">get_iterator</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 <span class="n">valid</span> <span class="o">=</span> <span class="n">filter_partitions</span><span class="p">(</span><span class="n">cyl_diag_list</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">valid</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
 
 <span class="c1"># 1. (0)-(2) (1,2,3)-(4,5) (4)-(3) (5)-(0,1)</span>
@@ -1154,7 +1143,7 @@ consider one partition each.</p>
 <span class="n">cyl_diag_list</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">get_iterator</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
 <span class="n">valid</span> <span class="o">=</span> <span class="n">filter_partitions</span><span class="p">(</span><span class="n">cyl_diag_list</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">valid</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
 
 <span class="c1"># 1. (0)-(2) (1,2,3)-(4,5) (4)-(3) (5)-(0,1)</span>
@@ -1192,17 +1181,17 @@ subvarieties in some genus 3 strata.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">list_cylinder_classes</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">num_cylinders</span><span class="p">,</span> <span class="n">num_classes</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Runs filter_partitions on every cylinder diagram with num_cylinders</span>
-<span class="sd">    number of cylinders in a stratum H.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Runs filter_partitions on every cylinder diagram with num_cylinders</span>
+<span class="sd">    number of cylinders in a stratum H."""</span>
     <span class="n">C</span> <span class="o">=</span> <span class="n">CylinderDiagrams</span><span class="p">()</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">cyl_diag_list</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">get_iterator</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">num_cylinders</span><span class="p">)</span>
         <span class="n">valid</span> <span class="o">=</span> <span class="n">filter_partitions</span><span class="p">(</span><span class="n">cyl_diag_list</span><span class="p">,</span> <span class="n">num_classes</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">num_classes</span><span class="si">}</span><span class="s2"> classes&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">num_classes</span><span class="si">}</span><span class="s2"> classes"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">valid</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="nb">print</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
         <span class="k">return</span>
 </pre></div>
@@ -1218,11 +1207,11 @@ subvarieties in some genus 3 strata.</p>
 
 <span class="c1"># Cylinder diagrams with 4 or more cylinders.</span>
 <span class="k">for</span> <span class="n">num_cylinders</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">num_cylinders</span><span class="si">}</span><span class="s2"> CYLINDERS</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">num_cylinders</span><span class="si">}</span><span class="s2"> CYLINDERS</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
     <span class="c1"># Partitions with at least 2 classes.</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">num_cylinders</span><span class="p">):</span>
         <span class="n">list_cylinder_classes</span><span class="p">(</span><span class="n">H</span><span class="p">,</span> <span class="n">num_cylinders</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -1421,12 +1410,12 @@ subvarieties in some genus 3 strata.</p>
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="square_tiled_surfaces.html"
+       href="zero_lyapunov_exponents.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Square-tiled Surfaces</p>
+        <p class="prev-next-title">Zero Lyapunov exponents of square-tiled surfaces</p>
       </div>
     </a>
     <a class="right-next"
@@ -1445,14 +1434,16 @@ subvarieties in some genus 3 strata.</p>
             
             
               
-                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
-  <div class="sidebar-secondary-item">
-  <div class="page-toc tocsection onthispage">
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
     <i class="fa-solid fa-list"></i> Contents
   </div>
-  <nav class="bd-toc-nav page-toc">
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#homologous-condition">Homologous Condition</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example">Example</a></li>
@@ -1520,8 +1511,8 @@ By the surface-dynamics authors
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script src="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
-<script src="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
 
   <footer class="bd-footer">
   </footer>

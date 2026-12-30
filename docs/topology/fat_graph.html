@@ -16,32 +16,35 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-
-  
-  <link href="../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=eba8b062" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=0eb12c1b" />
   
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
-  <script src="../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
     <script src="../_static/documentation_options.js?v=c62cc9a0"></script>
     <script src="../_static/doctools.js?v=9a2dae69"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'topology/fat_graph';</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -49,6 +52,7 @@
     <link rel="prev" title="The topology Package" href="../topology.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
   </head>
   
   
@@ -64,19 +68,8 @@
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-primary-sidebar-checkbox"/>
-  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
-  
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-secondary-sidebar-checkbox"/>
-  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
-  
-  <div class="search-button__wrapper">
-    <div class="search-button__overlay"></div>
-    <div class="search-button__search-container">
+  <dialog id="pst-search-dialog">
+    
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
       method="get">
@@ -84,7 +77,6 @@
   <input type="search"
          class="form-control"
          name="q"
-         id="search-input"
          placeholder="Search..."
          aria-label="Search..."
          autocomplete="off"
@@ -92,8 +84,8 @@
          autocapitalize="off"
          spellcheck="false"/>
   <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form></div>
-  </div>
+</form>
+  </dialog>
 
   <div class="pst-async-banner-revealer d-none">
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
@@ -109,7 +101,8 @@
       
       
       
-      <div class="bd-sidebar-primary bd-sidebar">
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -139,7 +132,7 @@
     
     
     <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-light" alt="surface-dynamics 0.7.0 documentation - Home"/>
-    <script>document.write(`<img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark" alt="surface-dynamics 0.7.0 documentation - Home"/>`);</script>
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark pst-js-only" alt="surface-dynamics 0.7.0 documentation - Home"/>
   
   
 </a></div>
@@ -183,15 +176,11 @@
 </ul></div>
         <div class="sidebar-primary-item">
 
- <script>
- document.write(`
-   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <span class="search-button__default-text">Search</span>
-    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
-   </button>
- `);
- </script></div>
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <ul class="nav bd-sidenav">
@@ -201,6 +190,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../examples/interval_exchanges.html">Interval Exchange Transformations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples/square_tiled_surfaces.html">Square-tiled Surfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/zero_lyapunov_exponents.html">Zero Lyapunov exponents of square-tiled surfaces</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples/rank2_genus3_classification.html">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</a></li>
 </ul>
 <ul class="current nav bd-sidenav">
@@ -233,6 +223,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/labelled.html"><code class="docutils literal notranslate"><span class="pre">labelled</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/marked_partition.html"><code class="docutils literal notranslate"><span class="pre">marked_partition</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_class_cardinality.html"><code class="docutils literal notranslate"><span class="pre">rauzy_class_cardinality</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_walks.html"><code class="docutils literal notranslate"><span class="pre">rauzy_walks</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/reduced.html"><code class="docutils literal notranslate"><span class="pre">reduced</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/template.html"><code class="docutils literal notranslate"><span class="pre">template</span></code></a></li>
 </ul>
@@ -248,6 +239,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../misc/latex.html"><code class="docutils literal notranslate"><span class="pre">latex</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/linalg.html"><code class="docutils literal notranslate"><span class="pre">linalg</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/multiplicative_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">multiplicative_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/necklaces.html"><code class="docutils literal notranslate"><span class="pre">necklaces</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/permutation.html"><code class="docutils literal notranslate"><span class="pre">permutation</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/plane_tree.html"><code class="docutils literal notranslate"><span class="pre">plane_tree</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/ppl_utils.html"><code class="docutils literal notranslate"><span class="pre">ppl_utils</span></code></a></li>
@@ -278,9 +270,14 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
   </div>
-  
-  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -378,7 +375,7 @@
 
 
 <button onclick="toggleFullScreen()"
-  class="btn btn-sm btn-fullscreen-button"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
   title="Fullscreen mode"
   data-bs-placement="bottom" data-bs-toggle="tooltip"
 >
@@ -392,25 +389,17 @@
 
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
-  </button>
-`);
-</script>
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
-  </button>
-`);
-</script>
-<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <span class="fa-solid fa-list"></span>
 </button>
 </div></div>
@@ -521,16 +510,16 @@ counterclockwise).</p>
 <p>The once punctured torus:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2,1,3)'</span><span class="p">,</span> <span class="s1">'(0,2,1,3)'</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Actually it is enough to specify one of the vertex permutation or face
 permutation as one determines the other:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,3,1)(4)(2,5,6,7)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,3,7,5,4,2)(1)(6)&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,3,1)(4)(2,5,6,7)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,3,7,5,4,2)(1)(6)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F0</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="o">=</span><span class="n">fp</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F1</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="n">fp</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="o">=</span><span class="n">fp</span><span class="p">)</span>
@@ -552,46 +541,46 @@ inserted after <code class="docutils literal notranslate"><span class="pre">i</s
 </ul>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_num_dart</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_num_dart</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_edge</span><span class="p">()</span>
 <span class="mi">0</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0)(1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0)(1)'</span><span class="p">,</span> <span class="s1">'(0,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_edge</span><span class="p">()</span>
 <span class="mi">2</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0)(1)(2)(3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0)(1)(2)(3)'</span><span class="p">,</span> <span class="s1">'(0,1)(2,3)'</span><span class="p">)</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0)(1)&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1)'</span><span class="p">,</span> <span class="s1">'(0)(1)'</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_realloc</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="mi">2</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2,1)(3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,3)(1)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2,1)(3)'</span><span class="p">,</span> <span class="s1">'(0,2,3)(1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="mi">4</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,1)(3)(5)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,3,4,5)(1)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,1)(3)(5)'</span><span class="p">,</span> <span class="s1">'(0,2,3,4,5)(1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="mi">6</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,1)(3,6)(5)(7)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,6,7,3,4,5)(1)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,1)(3,6)(5)(7)'</span><span class="p">,</span> <span class="s1">'(0,2,6,7,3,4,5)(1)'</span><span class="p">)</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0)(1)&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1)'</span><span class="p">,</span> <span class="s1">'(0)(1)'</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_realloc</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="mi">2</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2,1,3)'</span><span class="p">,</span> <span class="s1">'(0,2,1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="mi">4</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,1,3,5)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,1,5)(3,4)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,1,3,5)'</span><span class="p">,</span> <span class="s1">'(0,2,1,5)(3,4)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="mi">6</span>
 </pre></div>
@@ -604,13 +593,13 @@ inserted after <code class="docutils literal notranslate"><span class="pre">i</s
 <dd><p>Insert an isolated loop.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_num_dart</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_num_dart</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_loop</span><span class="p">()</span>
 <span class="mi">0</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">add_loop</span><span class="p">()</span>
 <span class="mi">2</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0)(1)(2)(3)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1)(2,3)'</span><span class="p">,</span> <span class="s1">'(0)(1)(2)(3)'</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -621,7 +610,7 @@ inserted after <code class="docutils literal notranslate"><span class="pre">i</s
 <dd><p>Return the action of <code class="docutils literal notranslate"><span class="pre">g</span></code> on faces.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,5,4)(1,2,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,3,1,4)(2)(5)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,5,4)(1,2,3)'</span><span class="p">,</span> <span class="s1">'(0,3,1,4)(2)(5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">A</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_face_action</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">gens</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
 <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
@@ -661,27 +650,27 @@ inserted after <code class="docutils literal notranslate"><span class="pre">i</s
 </pre></div>
 </div>
 <p>An example with two faces:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,9,6,5,7,4,8,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3,8)(4,6,5,7,9)&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,9,6,5,7,4,8,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3,8)(4,6,5,7,9)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span>
 <span class="n">PermutationGroupOrbit</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">4</span><span class="p">)(</span><span class="mi">1</span><span class="p">,</span><span class="mi">5</span><span class="p">)(</span><span class="mi">2</span><span class="p">,</span><span class="mi">6</span><span class="p">)(</span><span class="mi">3</span><span class="p">,</span><span class="mi">7</span><span class="p">)(</span><span class="mi">8</span><span class="p">,</span><span class="mi">9</span><span class="p">)])</span>
 </pre></div>
 </div>
 <p>One can compute face stabilizer:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,5,4)(1,2,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,3,1,4)(2)(5)&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,5,4)(1,2,3)'</span><span class="p">,</span> <span class="s1">'(0,3,1,4)(2)(5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span><span class="o">.</span><span class="n">group_cardinality</span><span class="p">()</span>
 <span class="mi">2</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">(</span><span class="n">fix_faces</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">group_cardinality</span><span class="p">()</span>
 <span class="mi">1</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,3)(5,2,1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,4,1,3,5)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,3)(5,2,1)'</span><span class="p">,</span> <span class="s1">'(0,2,4,1,3,5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">A</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">A</span><span class="o">.</span><span class="n">group_cardinality</span><span class="p">()</span>
 <span class="mi">6</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">(</span><span class="n">fix_faces</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">==</span> <span class="n">A</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2,1,3)'</span><span class="p">,</span> <span class="s1">'(0,2,1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span><span class="o">.</span><span class="n">group_cardinality</span><span class="p">()</span>
 <span class="mi">4</span>
 </pre></div>
@@ -694,7 +683,7 @@ inserted after <code class="docutils literal notranslate"><span class="pre">i</s
 <dd><p>Return the action of <code class="docutils literal notranslate"><span class="pre">g</span></code> on vertices.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,5,4)(1,2,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,3,1,4)(2)(5)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,5,4)(1,2,3)'</span><span class="p">,</span> <span class="s1">'(0,3,1,4)(2)(5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">A</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_vertex_action</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">gens</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
 <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
@@ -708,10 +697,10 @@ inserted after <code class="docutils literal notranslate"><span class="pre">i</s
 <dd><p>Return the list of connected components.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="s1">&#39;(0,2)(1,3)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">connected_components</span><span class="p">()</span>
-<span class="p">[</span><span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2)(1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,3)(1,2)&#39;</span><span class="p">)]</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">connected_components</span><span class="p">()</span>
-<span class="p">[</span><span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0)(1)&#39;</span><span class="p">),</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0)(1)&#39;</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="s1">'(0,2)(1,3)'</span><span class="p">)</span><span class="o">.</span><span class="n">connected_components</span><span class="p">()</span>
+<span class="p">[</span><span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2)(1,3)'</span><span class="p">,</span> <span class="s1">'(0,3)(1,2)'</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="s1">'(0,1)(2,3)'</span><span class="p">)</span><span class="o">.</span><span class="n">connected_components</span><span class="p">()</span>
+<span class="p">[</span><span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1)'</span><span class="p">,</span> <span class="s1">'(0)(1)'</span><span class="p">),</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1)'</span><span class="p">,</span> <span class="s1">'(0)(1)'</span><span class="p">)]</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -725,11 +714,11 @@ vertices of degree one.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp02</span> <span class="o">=</span> <span class="s1">&#39;(0,4,1,3)(2,5)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp02</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,1,3,5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp02</span> <span class="o">=</span> <span class="s1">'(0,4,1,3)(2,5)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp02</span> <span class="o">=</span> <span class="s1">'(0,4,2,1,3,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp02</span><span class="p">,</span> <span class="n">fp02</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">contract_edge</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
@@ -739,8 +728,8 @@ vertices of degree one.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp01</span> <span class="o">=</span> <span class="s1">&#39;(0,4,3)(1,5,2)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp01</span> <span class="o">=</span> <span class="s1">&#39;(0,2,4,1,3,5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp01</span> <span class="o">=</span> <span class="s1">'(0,4,3)(1,5,2)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp01</span> <span class="o">=</span> <span class="s1">'(0,2,4,1,3,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp01</span><span class="p">,</span> <span class="n">fp01</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">contract_edge</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
@@ -750,8 +739,8 @@ vertices of degree one.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp03</span> <span class="o">=</span> <span class="s1">&#39;(0,4)(1,3,5,2)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp03</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,4,3,5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp03</span> <span class="o">=</span> <span class="s1">'(0,4)(1,3,5,2)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp03</span> <span class="o">=</span> <span class="s1">'(0,2,1,4,3,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp03</span><span class="p">,</span> <span class="n">fp03</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">contract_edge</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
@@ -763,11 +752,11 @@ vertices of degree one.</p>
 </pre></div>
 </div>
 <p>Degree 1 vertices:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2)(1)(3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1,2,3)&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2)(1)(3)'</span><span class="p">,</span> <span class="s1">'(0,1,2,3)'</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">contract_edge</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0)(1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2)(1)(3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1,2,3)&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0)(1)'</span><span class="p">,</span> <span class="s1">'(0,1)'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2)(1)(3)'</span><span class="p">,</span> <span class="s1">'(0,1,2,3)'</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span><span class="o">.</span><span class="n">contract_edge</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">cm2</span>
 <span class="kc">True</span>
@@ -798,7 +787,7 @@ vertices of degree one.</p>
 <dd><p>Iterator through the list of darts.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,3,5)(1,4,2)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">darts</span><span class="p">())</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,3,5)(1,4,2)'</span><span class="p">)</span><span class="o">.</span><span class="n">darts</span><span class="p">())</span>
 <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -810,16 +799,16 @@ vertices of degree one.</p>
 <dd><p>Return the union of <code class="docutils literal notranslate"><span class="pre">self</span></code> with the graphs provided as arguments.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fg0</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5)(1,6)(3,7)&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fg1</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,3,5)(1,2,4)&#39;</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fg2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fg0</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5)(1,6)(3,7)'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fg1</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,3,5)(1,2,4)'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fg2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span> <span class="o">=</span> <span class="n">fg0</span><span class="o">.</span><span class="n">disjoint_union</span><span class="p">(</span><span class="n">fg1</span><span class="p">,</span> <span class="n">fg2</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5)(1,6)(3,7)(8,11,13)(9,10,12)(14,15)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,6,3,4,2,7,1,5)(8,12,11,9,13,10)(14)(15)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5)(1,6)(3,7)(8,11,13)(9,10,12)(14,15)'</span><span class="p">,</span> <span class="s1">'(0,6,3,4,2,7,1,5)(8,12,11,9,13,10)(14)(15)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span><span class="o">.</span><span class="n">connected_components</span><span class="p">()</span>
-<span class="p">[</span><span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5)(1,6)(3,7)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,6,3,4,2,7,1,5)&#39;</span><span class="p">),</span>
- <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,3,5)(1,2,4)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,4,3,1,5,2)&#39;</span><span class="p">),</span>
- <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0)(1)&#39;</span><span class="p">)]</span>
+<span class="p">[</span><span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5)(1,6)(3,7)'</span><span class="p">,</span> <span class="s1">'(0,6,3,4,2,7,1,5)'</span><span class="p">),</span>
+ <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,3,5)(1,2,4)'</span><span class="p">,</span> <span class="s1">'(0,4,3,1,5,2)'</span><span class="p">),</span>
+ <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1)'</span><span class="p">,</span> <span class="s1">'(0)(1)'</span><span class="p">)]</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -830,12 +819,12 @@ vertices of degree one.</p>
 <dd><p>Return the dual fat graph.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">F</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="s1">&#39;(0)(1)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">F</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="s1">'(0)(1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">dual</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0)(1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0)(1)'</span><span class="p">,</span> <span class="s1">'(0,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="s1">&#39;20_i31027546b98jchedfag_23146758ab9igdhfejc0&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="s1">'20_i31027546b98jchedfag_23146758ab9igdhfejc0'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">dual</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
@@ -853,7 +842,7 @@ vertices of degree one.</p>
 <dd><p>Return the half-edge that together with <code class="docutils literal notranslate"><span class="pre">i</span></code> makes an edge.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">F</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">F</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2,1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">edge_flip</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="mi">1</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">edge_flip</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
@@ -873,8 +862,8 @@ vertices of degree one.</p>
 length of faces.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,5,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,4,2,5,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,5)(1,3,4,2)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">edge_lengths_polytope</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">vertices_list</span><span class="p">()</span>
@@ -882,8 +871,8 @@ length of faces.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">edge_lengths_polytope</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">vertices_list</span><span class="p">()</span>
 <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,3,4)(1,2,6)(5)(7)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,6,7,2)(1,4,5,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,3,4)(1,2,6)(5)(7)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,6,7,2)(1,4,5,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">edge_lengths_polytope</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">])</span>
 <span class="n">A</span> <span class="mi">2</span><span class="o">-</span><span class="n">dimensional</span> <span class="n">polyhedron</span> <span class="ow">in</span> <span class="n">QQ</span><span class="o">^</span><span class="mi">8</span> <span class="n">defined</span> <span class="k">as</span> <span class="n">the</span> <span class="n">convex</span> <span class="n">hull</span> <span class="n">of</span> <span class="mi">3</span> <span class="n">vertices</span>
@@ -891,8 +880,8 @@ length of faces.</p>
 </div>
 <p>TESTS:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,5,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,4,2,5,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,5)(1,3,4,2)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">edge_lengths_polytope</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
@@ -909,7 +898,7 @@ length of faces.</p>
 <dd><p>Return the edges.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">edges</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5,1,3)'</span><span class="p">,</span> <span class="s1">'(0,5)(1,3,4,2)'</span><span class="p">)</span><span class="o">.</span><span class="n">edges</span><span class="p">()</span>
 <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -924,8 +913,8 @@ length of faces.</p>
 number of faces.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,5,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,4,2,5,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,5)(1,3,4,2)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">euler_characteristic</span><span class="p">()</span>
 <span class="mi">0</span>
@@ -943,7 +932,7 @@ number of faces.</p>
 <span class="sig-name descname"><span class="pre">face_degrees</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.topology.fat_graph.FatGraph.face_degrees" title="Link to this definition">#</a></dt>
 <dd><p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;()&#39;</span><span class="p">,</span> <span class="s1">&#39;()&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">face_degrees</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'()'</span><span class="p">,</span> <span class="s1">'()'</span><span class="p">)</span><span class="o">.</span><span class="n">face_degrees</span><span class="p">()</span>
 <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -965,7 +954,7 @@ number of faces.</p>
 <dd><p>Return the face permutation as a list.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2)(1,5,3)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">face_permutation</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2)(1,5,3)'</span><span class="p">)</span><span class="o">.</span><span class="n">face_permutation</span><span class="p">()</span>
 <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -977,7 +966,7 @@ number of faces.</p>
 <dd><p>Return the faces.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">faces</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5,1,3)'</span><span class="p">,</span> <span class="s1">'(0,5)(1,3,4,2)'</span><span class="p">)</span><span class="o">.</span><span class="n">faces</span><span class="p">()</span>
 <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -990,12 +979,12 @@ number of faces.</p>
 <p>See also <a class="reference internal" href="#surface_dynamics.topology.fat_graph.FatGraph.to_string" title="surface_dynamics.topology.fat_graph.FatGraph.to_string"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_string()</span></code></a>.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="s1">&#39;20_i31027546b98jchedfag_23146758ab9igdhfejc0&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="s1">'20_i31027546b98jchedfag_23146758ab9igdhfejc0'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span> <span class="o">==</span> <span class="n">s</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="s1">&#39;0__&#39;</span><span class="p">)</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;()&#39;</span><span class="p">,</span> <span class="s1">&#39;()&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="s1">'0__'</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'()'</span><span class="p">,</span> <span class="s1">'()'</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1008,9 +997,9 @@ each letter appears exactly twice.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="o">.</span><span class="n">from_unicellular_word</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4)(1,3,9,2)(5,6)(7,8)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,1,4,6,8,3,9,7,5)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4)(1,3,9,2)(5,6)(7,8)'</span><span class="p">,</span> <span class="s1">'(0,2,1,4,6,8,3,9,7,5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="o">.</span><span class="n">from_unicellular_word</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">])</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,8,4,3,9,6)(1,5,7,2)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,4,1,6,5,8,3,7,9)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,8,4,3,9,6)(1,5,7,2)'</span><span class="p">,</span> <span class="s1">'(0,2,4,1,6,5,8,3,7,9)'</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1023,14 +1012,14 @@ each letter appears exactly twice.</p>
 genera of the components.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp0</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,5,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp0</span> <span class="o">=</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp0</span> <span class="o">=</span> <span class="s1">'(0,4,2,5,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp0</span> <span class="o">=</span> <span class="s1">'(0,5)(1,3,4,2)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm0</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp0</span><span class="p">,</span> <span class="n">fp0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm0</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">1</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp1</span> <span class="o">=</span> <span class="s1">&#39;(0,6,5,7,2,1,3,4)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp1</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,4,6,5,3,7)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp1</span> <span class="o">=</span> <span class="s1">'(0,6,5,7,2,1,3,4)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp1</span> <span class="o">=</span> <span class="s1">'(0,2,1,4,6,5,3,7)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm1</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp1</span><span class="p">,</span> <span class="n">fp1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm1</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">2</span>
@@ -1051,8 +1040,8 @@ genera of the components.</p>
 <dd><p>Return the edge lengths solution to the face lengths constraint <code class="docutils literal notranslate"><span class="pre">b</span></code>.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,5,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,4,2,5,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,5)(1,3,4,2)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">integral_points</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
 <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),)</span>
@@ -1073,9 +1062,9 @@ genera of the components.</p>
 <dd><p>Return whether the graph is connected.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="s1">&#39;(0,2)(1,3)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">is_connected</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="s1">'(0,2)(1,3)'</span><span class="p">)</span><span class="o">.</span><span class="n">is_connected</span><span class="p">()</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">is_connected</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="o">=</span><span class="s1">'(0,1)(2,3)'</span><span class="p">)</span><span class="o">.</span><span class="n">is_connected</span><span class="p">()</span>
 <span class="kc">False</span>
 </pre></div>
 </div>
@@ -1087,9 +1076,9 @@ genera of the components.</p>
 <dd><p>Return whether all vertices have degree 3.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,1)(2,3,5)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">is_cubic</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,1)(2,3,5)'</span><span class="p">)</span><span class="o">.</span><span class="n">is_cubic</span><span class="p">()</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,1)(2)(3)(5)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">is_cubic</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,1)(2)(3)(5)'</span><span class="p">)</span><span class="o">.</span><span class="n">is_cubic</span><span class="p">()</span>
 <span class="kc">False</span>
 </pre></div>
 </div>
@@ -1101,8 +1090,8 @@ genera of the components.</p>
 <dd><p>Return whether the faces admit a proper 2-coloring.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">is_face_bipartite</span><span class="p">()</span>
 <span class="kc">False</span>
@@ -1110,8 +1099,8 @@ genera of the components.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">F</span><span class="o">.</span><span class="n">is_face_bipartite</span><span class="p">()</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,5,2,1,3,4)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,4)(3,5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,5,2,1,3,4)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,4)(3,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span><span class="o">.</span><span class="n">is_face_bipartite</span><span class="p">()</span>
 <span class="kc">False</span>
 
@@ -1129,7 +1118,7 @@ genera of the components.</p>
 <dd><p>Return whether all faces have the same degree.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="s1">&#39;(0,5,2,3)(1,6,7,4)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">is_face_regular</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="s1">'(0,5,2,3)(1,6,7,4)'</span><span class="p">)</span><span class="o">.</span><span class="n">is_face_regular</span><span class="p">()</span>
 <span class="kc">True</span>
 </pre></div>
 </div>
@@ -1141,9 +1130,9 @@ genera of the components.</p>
 <dd><p>Return whether the underlying graph is a triangulation.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="s1">&#39;(0,4,1)(2,3,5)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">is_triangulation</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="s1">'(0,4,1)(2,3,5)'</span><span class="p">)</span><span class="o">.</span><span class="n">is_triangulation</span><span class="p">()</span>
 <span class="kc">True</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="s1">&#39;(0,4,1)(2)(3)(5)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">is_triangulation</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">fp</span><span class="o">=</span><span class="s1">'(0,4,1)(2)(3)(5)'</span><span class="p">)</span><span class="o">.</span><span class="n">is_triangulation</span><span class="p">()</span>
 <span class="kc">False</span>
 </pre></div>
 </div>
@@ -1155,7 +1144,7 @@ genera of the components.</p>
 <dd><p>Return whether all vertices have the same degree.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,5,2,3)(1,6,7,4)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">is_vertex_regular</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,5,2,3)(1,6,7,4)'</span><span class="p">)</span><span class="o">.</span><span class="n">is_vertex_regular</span><span class="p">()</span>
 <span class="kc">True</span>
 </pre></div>
 </div>
@@ -1168,14 +1157,14 @@ genera of the components.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r1</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0)(2)(1,3,4,5)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r1</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0)(2)(1,3,4,5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G1</span> <span class="o">=</span> <span class="n">r1</span><span class="o">.</span><span class="n">monodromy_group</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G1</span>
 <span class="n">Subgroup</span> <span class="o">...</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G1</span><span class="o">.</span><span class="n">is_isomorphic</span><span class="p">(</span><span class="n">SymmetricGroup</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0)(2)(1,3,4)(5,6,7)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0)(2)(1,3,4)(5,6,7)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G2</span> <span class="o">=</span> <span class="n">r2</span><span class="o">.</span><span class="n">monodromy_group</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G2</span>
 <span class="n">Subgroup</span> <span class="o">...</span>
@@ -1200,27 +1189,27 @@ new vertex. This requires <code class="docutils literal notranslate"><span class
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,3,5)(1,4,2)&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,3,5)(1,4,2)'</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">move_dart</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0)(1,4,2)(3,5)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,5,1)(3,4)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0)(1,4,2)(3,5)'</span><span class="p">,</span> <span class="s1">'(0,2,5,1)(3,4)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">move_dart</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">Traceback</span> <span class="p">(</span><span class="n">most</span> <span class="n">recent</span> <span class="n">call</span> <span class="n">last</span><span class="p">):</span>
 <span class="o">...</span>
 <span class="ne">NotImplementedError</span><span class="p">:</span> <span class="n">cylinder</span> <span class="n">case</span><span class="p">:</span> <span class="n">single</span> <span class="n">face</span> <span class="n">adjacent</span> <span class="n">to</span> <span class="n">i</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,3,5)(1,4,2)&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,3,5)(1,4,2)'</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">move_dart</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1,4,2)(3,5)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0)(1,2,5)(3,4)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1,4,2)(3,5)'</span><span class="p">,</span> <span class="s1">'(0)(1,2,5)(3,4)'</span><span class="p">)</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,3,5)(1,4,2)&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,3,5)(1,4,2)'</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">move_dart</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,1)(3,5)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,5)(1)(3,4)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,1)(3,5)'</span><span class="p">,</span> <span class="s1">'(0,2,5)(1)(3,4)'</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1231,9 +1220,9 @@ new vertex. This requires <code class="docutils literal notranslate"><span class
 <dd><p>Return the number of edges.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">num_edges</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5,1,3)'</span><span class="p">,</span> <span class="s1">'(0,5)(1,3,4,2)'</span><span class="p">)</span><span class="o">.</span><span class="n">num_edges</span><span class="p">()</span>
 <span class="mi">3</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;()&#39;</span><span class="p">,</span> <span class="s1">&#39;()&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">num_edges</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'()'</span><span class="p">,</span> <span class="s1">'()'</span><span class="p">)</span><span class="o">.</span><span class="n">num_edges</span><span class="p">()</span>
 <span class="mi">0</span>
 </pre></div>
 </div>
@@ -1245,9 +1234,9 @@ new vertex. This requires <code class="docutils literal notranslate"><span class
 <dd><p>Return the number of faces.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">num_faces</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5,1,3)'</span><span class="p">,</span> <span class="s1">'(0,5)(1,3,4,2)'</span><span class="p">)</span><span class="o">.</span><span class="n">num_faces</span><span class="p">()</span>
 <span class="mi">2</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;()&#39;</span><span class="p">,</span> <span class="s1">&#39;()&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">num_faces</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'()'</span><span class="p">,</span> <span class="s1">'()'</span><span class="p">)</span><span class="o">.</span><span class="n">num_faces</span><span class="p">()</span>
 <span class="mi">1</span>
 </pre></div>
 </div>
@@ -1259,9 +1248,9 @@ new vertex. This requires <code class="docutils literal notranslate"><span class
 <dd><p>Return the number of vertices.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">num_vertices</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5,1,3)'</span><span class="p">,</span> <span class="s1">'(0,5)(1,3,4,2)'</span><span class="p">)</span><span class="o">.</span><span class="n">num_vertices</span><span class="p">()</span>
 <span class="mi">1</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;()&#39;</span><span class="p">,</span> <span class="s1">&#39;()&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">num_vertices</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'()'</span><span class="p">,</span> <span class="s1">'()'</span><span class="p">)</span><span class="o">.</span><span class="n">num_vertices</span><span class="p">()</span>
 <span class="mi">1</span>
 </pre></div>
 </div>
@@ -1273,9 +1262,9 @@ new vertex. This requires <code class="docutils literal notranslate"><span class
 <dd><p>Return the pair of vertex and face profiles.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">profile</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5,1,3)'</span><span class="p">,</span> <span class="s1">'(0,5)(1,3,4,2)'</span><span class="p">)</span><span class="o">.</span><span class="n">profile</span><span class="p">()</span>
 <span class="p">([</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;()&#39;</span><span class="p">,</span> <span class="s1">&#39;()&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">profile</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'()'</span><span class="p">,</span> <span class="s1">'()'</span><span class="p">)</span><span class="o">.</span><span class="n">profile</span><span class="p">()</span>
 <span class="p">([</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 </pre></div>
 </div>
@@ -1289,8 +1278,8 @@ new vertex. This requires <code class="docutils literal notranslate"><span class
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 <span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.misc.permutation</span><span class="w"> </span><span class="kn">import</span> <span class="n">perm_on_list_inplace</span><span class="p">,</span> <span class="n">perm_invert</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,11,9,14,7,10,12,4,2,1,3)(5,15,8,6)(13)&#39;</span><span class="p">,</span>
-<span class="o">....</span><span class="p">:</span>               <span class="s1">&#39;(0,2,1,3,4,6,14,5,12,13,10)(7,8,11)(9,15)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,11,9,14,7,10,12,4,2,1,3)(5,15,8,6)(13)'</span><span class="p">,</span>
+<span class="o">....</span><span class="p">:</span>               <span class="s1">'(0,2,1,3,4,6,14,5,12,13,10)(7,8,11)(9,15)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">8</span><span class="p">,</span><span class="mi">9</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">11</span><span class="p">,</span><span class="mi">10</span><span class="p">,</span><span class="mi">15</span><span class="p">,</span><span class="mi">14</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">7</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">12</span><span class="p">,</span><span class="mi">13</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">relabel</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
@@ -1307,12 +1296,12 @@ Inverse operation of <a class="reference internal" href="#surface_dynamics.topol
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">)</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp20</span> <span class="o">=</span> <span class="s1">&#39;(0,5,4,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp20</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3,4)(5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp20</span> <span class="o">=</span> <span class="s1">'(0,5,4,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp20</span> <span class="o">=</span> <span class="s1">'(0,2,1,3,4)(5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp20</span><span class="p">,</span> <span class="n">fp20</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span><span class="o">.</span><span class="n">remove_edge</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">==</span> <span class="n">cm</span>
@@ -1322,8 +1311,8 @@ Inverse operation of <a class="reference internal" href="#surface_dynamics.topol
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">==</span> <span class="n">cm</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp10</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,5,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp10</span> <span class="o">=</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp10</span> <span class="o">=</span> <span class="s1">'(0,4,2,5,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp10</span> <span class="o">=</span> <span class="s1">'(0,5)(1,3,4,2)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp10</span><span class="p">,</span> <span class="n">fp10</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span><span class="o">.</span><span class="n">remove_edge</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">==</span> <span class="n">cm</span>
@@ -1333,8 +1322,8 @@ Inverse operation of <a class="reference internal" href="#surface_dynamics.topol
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">==</span> <span class="n">cm</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp30</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,1,5,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp30</span> <span class="o">=</span> <span class="s1">&#39;(0,2,5)(1,3,4)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp30</span> <span class="o">=</span> <span class="s1">'(0,4,2,1,5,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp30</span> <span class="o">=</span> <span class="s1">'(0,2,5)(1,3,4)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp30</span><span class="p">,</span> <span class="n">fp30</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span><span class="o">.</span><span class="n">remove_edge</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">==</span> <span class="n">cm</span>
@@ -1344,15 +1333,15 @@ Inverse operation of <a class="reference internal" href="#surface_dynamics.topol
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">==</span> <span class="n">cm</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp00</span> <span class="o">=</span> <span class="s1">&#39;(0,5,4,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp00</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3,4)(5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp00</span> <span class="o">=</span> <span class="s1">'(0,5,4,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp00</span> <span class="o">=</span> <span class="s1">'(0,2,1,3,4)(5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp00</span><span class="p">,</span> <span class="n">fp00</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span><span class="o">.</span><span class="n">remove_edge</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">==</span> <span class="n">cm</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp22</span> <span class="o">=</span> <span class="s1">&#39;(0,2,5,4,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp22</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,1,3)(5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp22</span> <span class="o">=</span> <span class="s1">'(0,2,5,4,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp22</span> <span class="o">=</span> <span class="s1">'(0,4,2,1,3)(5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp00</span><span class="p">,</span> <span class="n">fp00</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span><span class="o">.</span><span class="n">remove_edge</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm2</span> <span class="o">==</span> <span class="n">cm</span>
@@ -1368,8 +1357,8 @@ Inverse operation of <a class="reference internal" href="#surface_dynamics.topol
 <p>TESTS:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]:</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">cm</span><span class="o">.</span><span class="n">trisect_face</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
@@ -1385,22 +1374,22 @@ Inverse operation of <a class="reference internal" href="#surface_dynamics.topol
 <dd><p>Rotate the edge <code class="docutils literal notranslate"><span class="pre">e</span></code> counterclockwise.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fg</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s2">&quot;(0,5,3)(1,4,2)&quot;</span><span class="p">,</span> <span class="s2">&quot;(0,2,5,1,3,4)&quot;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fg</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s2">"(0,5,3)(1,4,2)"</span><span class="p">,</span> <span class="s2">"(0,2,5,1,3,4)"</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span><span class="o">.</span><span class="n">rotate</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,5,1,3)(2,4)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5,2,1,3,4)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,5,1,3)(2,4)'</span><span class="p">,</span> <span class="s1">'(0,5,2,1,3,4)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span><span class="o">.</span><span class="n">rotate</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,5,1,4,3)(2)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5,1,3,2,4)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,5,1,4,3)(2)'</span><span class="p">,</span> <span class="s1">'(0,5,1,3,2,4)'</span><span class="p">)</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s2">&quot;(0,8,15)(1,16,12)(2,13,3)(4,11,5)(6,9,7)(10,17,14)&quot;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s2">&quot;(0,12,2,13,16,10,4,11,14,8,6,9)(1,15,17)(3)(5)(7)&quot;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s2">"(0,8,15)(1,16,12)(2,13,3)(4,11,5)(6,9,7)(10,17,14)"</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s2">"(0,12,2,13,16,10,4,11,14,8,6,9)(1,15,17)(3)(5)(7)"</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span><span class="o">.</span><span class="n">rotate</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span><span class="o">.</span><span class="n">rotate</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,14,10,17)(1,13,3,2)(4,11,5)(6,9,7)(8,15)(12,16)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,2,13,16,10,4,11,14,8,6,9,15)(1,17,12)(3)(5)(7)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,14,10,17)(1,13,3,2)(4,11,5)(6,9,7)(8,15)(12,16)'</span><span class="p">,</span> <span class="s1">'(0,2,13,16,10,4,11,14,8,6,9,15)(1,17,12)(3)(5)(7)'</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1411,15 +1400,15 @@ Inverse operation of <a class="reference internal" href="#surface_dynamics.topol
 <dd><p>Rotate the edge <code class="docutils literal notranslate"><span class="pre">e</span></code> counterclockwise in the dual graph.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fg</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s2">&quot;(0,5,3)(1,4,2)&quot;</span><span class="p">,</span> <span class="s2">&quot;(0,2,5,1,3,4)&quot;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fg</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s2">"(0,5,3)(1,4,2)"</span><span class="p">,</span> <span class="s2">"(0,2,5,1,3,4)"</span><span class="p">)</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s2">&quot;(0,8,15)(1,16,12)(2,13,3)(4,11,5)(6,9,7)(10,17,14)&quot;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s2">&quot;(0,12,2,13,16,10,4,11,14,8,6,9)(1,15,17)(3)(5)(7)&quot;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s2">"(0,8,15)(1,16,12)(2,13,3)(4,11,5)(6,9,7)(10,17,14)"</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s2">"(0,12,2,13,16,10,4,11,14,8,6,9)(1,15,17)(3)(5)(7)"</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span><span class="o">.</span><span class="n">rotate_dual</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span><span class="o">.</span><span class="n">rotate_dual</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">fg</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,15,16)(1,12,8)(2,13,3)(4,11,5)(6,9,7)(10,17,14)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,8,6,9,12,2,13,1,16,10,4,11,14)(3)(5)(7)(15,17)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,15,16)(1,12,8)(2,13,3)(4,11,5)(6,9,7)(10,17,14)'</span><span class="p">,</span> <span class="s1">'(0,8,6,9,12,2,13,1,16,10,4,11,14)(3)(5)(7)(15,17)'</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1442,11 +1431,11 @@ runs in constant time for labelled fat graphs.</p>
 <p>The once punctured torus:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp20</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,5,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp20</span> <span class="o">=</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp20</span> <span class="o">=</span> <span class="s1">'(0,4,2,5,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp20</span> <span class="o">=</span> <span class="s1">'(0,5)(1,3,4,2)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_face</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp20</span><span class="p">,</span> <span class="n">fp20</span><span class="p">)</span>
@@ -1458,8 +1447,8 @@ runs in constant time for labelled fat graphs.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp20</span><span class="p">,</span> <span class="n">fp20</span><span class="p">)</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp10</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,1,5,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp10</span> <span class="o">=</span> <span class="s1">&#39;(0,2,5)(1,3,4)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp10</span> <span class="o">=</span> <span class="s1">'(0,4,2,1,5,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp10</span> <span class="o">=</span> <span class="s1">'(0,2,5)(1,3,4)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_face</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp10</span><span class="p">,</span> <span class="n">fp10</span><span class="p">)</span>
@@ -1471,8 +1460,8 @@ runs in constant time for labelled fat graphs.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp10</span><span class="p">,</span> <span class="n">fp10</span><span class="p">)</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp30</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,1,3,5)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp30</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,5)(3,4)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp30</span> <span class="o">=</span> <span class="s1">'(0,4,2,1,3,5)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp30</span> <span class="o">=</span> <span class="s1">'(0,2,1,5)(3,4)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_face</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp30</span><span class="p">,</span> <span class="n">fp30</span><span class="p">)</span>
@@ -1484,8 +1473,8 @@ runs in constant time for labelled fat graphs.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp30</span><span class="p">,</span> <span class="n">fp30</span><span class="p">)</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp00</span> <span class="o">=</span> <span class="s1">&#39;(0,5,4,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp00</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3,4)(5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp00</span> <span class="o">=</span> <span class="s1">'(0,5,4,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp00</span> <span class="o">=</span> <span class="s1">'(0,2,1,3,4)(5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_face</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp00</span><span class="p">,</span> <span class="n">fp00</span><span class="p">)</span>
@@ -1497,8 +1486,8 @@ runs in constant time for labelled fat graphs.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp00</span><span class="p">,</span> <span class="n">fp00</span><span class="p">)</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp22</span> <span class="o">=</span> <span class="s1">&#39;(0,2,5,4,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp22</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,1,3)(5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp22</span> <span class="o">=</span> <span class="s1">'(0,2,5,4,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp22</span> <span class="o">=</span> <span class="s1">'(0,4,2,1,3)(5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_face</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp22</span><span class="p">,</span> <span class="n">fp22</span><span class="p">)</span>
@@ -1512,14 +1501,14 @@ runs in constant time for labelled fat graphs.</p>
 </pre></div>
 </div>
 <p>A genus 2 surface:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,3,6,8)(1,10,9,12,5)(2,7,4,11)(13)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,5,7,3,11,1,8,10,4,12,13,9,6,2)&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,3,6,8)(1,10,9,12,5)(2,7,4,11)(13)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,5,7,3,11,1,8,10,4,12,13,9,6,2)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_face</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">);</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_face</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">13</span><span class="p">);</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_face</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">14</span><span class="p">);</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,15,3,6,8)(1,14,18,10,9,12,5,19)(2,7,4,17,11)(13,16)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,19,14)(1,8,10,17,13,9,6,2,15)(3,11,18,5,7)(4,12,16)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,15,3,6,8)(1,14,18,10,9,12,5,19)(2,7,4,17,11)(13,16)'</span><span class="p">,</span> <span class="s1">'(0,19,14)(1,8,10,17,13,9,6,2,15)(3,11,18,5,7)(4,12,16)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">remove_edge</span><span class="p">(</span><span class="mi">18</span><span class="p">);</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">remove_edge</span><span class="p">(</span><span class="mi">16</span><span class="p">);</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">remove_edge</span><span class="p">(</span><span class="mi">14</span><span class="p">);</span> <span class="n">cm</span><span class="o">.</span><span class="n">_check</span><span class="p">()</span>
@@ -1543,11 +1532,11 @@ runs in constant time for labelled fat graphs.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp02</span> <span class="o">=</span> <span class="s1">&#39;(0,4,1,3)(2,5)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp02</span> <span class="o">=</span> <span class="s1">&#39;(0,4,2,1,3,5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp02</span> <span class="o">=</span> <span class="s1">'(0,4,1,3)(2,5)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp02</span> <span class="o">=</span> <span class="s1">'(0,4,2,1,3,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_vertex</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp02</span><span class="p">,</span> <span class="n">fp02</span><span class="p">)</span>
@@ -1559,8 +1548,8 @@ runs in constant time for labelled fat graphs.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp02</span><span class="p">,</span> <span class="n">fp02</span><span class="p">)</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp01</span> <span class="o">=</span> <span class="s1">&#39;(0,4,3)(1,5,2)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp01</span> <span class="o">=</span> <span class="s1">&#39;(0,2,4,1,3,5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp01</span> <span class="o">=</span> <span class="s1">'(0,4,3)(1,5,2)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp01</span> <span class="o">=</span> <span class="s1">'(0,2,4,1,3,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_vertex</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp01</span><span class="p">,</span> <span class="n">fp01</span><span class="p">)</span>
@@ -1572,8 +1561,8 @@ runs in constant time for labelled fat graphs.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp01</span><span class="p">,</span> <span class="n">fp01</span><span class="p">)</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp03</span> <span class="o">=</span> <span class="s1">&#39;(0,4)(1,3,5,2)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp03</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,4,3,5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp03</span> <span class="o">=</span> <span class="s1">'(0,4)(1,3,5,2)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp03</span> <span class="o">=</span> <span class="s1">'(0,2,1,4,3,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">split_vertex</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp03</span><span class="p">,</span> <span class="n">fp03</span><span class="p">)</span>
@@ -1597,16 +1586,16 @@ by the transposition (i,j) respectively on left and right.</p>
 </div></blockquote>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">g</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,1,2,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0)(2)(3,1)&#39;</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">g</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,1,2,3)'</span><span class="p">,</span> <span class="s1">'(0)(2)(3,1)'</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">g</span><span class="o">.</span><span class="n">swap</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">g</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,2,3)(1)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1,3)(2)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,2,3)(1)'</span><span class="p">,</span> <span class="s1">'(0,1,3)(2)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">g</span><span class="o">.</span><span class="n">swap</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">g</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,3)(1)(2)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1,3,2)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,3)(1)(2)'</span><span class="p">,</span> <span class="s1">'(0,1,3,2)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">g</span><span class="o">.</span><span class="n">swap</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">g</span>
-<span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0)(1)(2)(3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">)</span>
+<span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0)(1)(2)(3)'</span><span class="p">,</span> <span class="s1">'(0,1)(2,3)'</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1618,9 +1607,9 @@ by the transposition (i,j) respectively on left and right.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="o">.</span><span class="n">from_unicellular_word</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">])</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span>
-<span class="s1">&#39;10_4319065872_2419608537&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span>
-<span class="s1">&#39;0__&#39;</span>
+<span class="s1">'10_4319065872_2419608537'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span>
+<span class="s1">'0__'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1637,12 +1626,12 @@ order</p></li>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">mutable</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">vp021</span> <span class="o">=</span> <span class="s1">&#39;(0,7,2,6,5,1,4,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">fp021</span> <span class="o">=</span> <span class="s1">&#39;(0,5,1,3,7,2,4,6)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">vp021</span> <span class="o">=</span> <span class="s1">'(0,7,2,6,5,1,4,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">fp021</span> <span class="o">=</span> <span class="s1">'(0,5,1,3,7,2,4,6)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm021</span> <span class="o">=</span> <span class="n">FatGraph</span><span class="p">(</span><span class="n">vp021</span><span class="p">,</span> <span class="n">fp021</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span><span class="o">.</span><span class="n">trisect_face</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cm</span> <span class="o">==</span> <span class="n">cm021</span>
@@ -1669,9 +1658,9 @@ order</p></li>
 <dd><p>Return the degree of vertices.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,3)(1,2,5)(4)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">vertex_degrees</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,3)(1,2,5)(4)'</span><span class="p">)</span><span class="o">.</span><span class="n">vertex_degrees</span><span class="p">()</span>
 <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;()&#39;</span><span class="p">,</span> <span class="s1">&#39;()&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">vertex_degrees</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'()'</span><span class="p">,</span> <span class="s1">'()'</span><span class="p">)</span><span class="o">.</span><span class="n">vertex_degrees</span><span class="p">()</span>
 <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -1693,7 +1682,7 @@ order</p></li>
 <dd><p>Return the vertex permutation as a list.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2)(1,5,3)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">vertex_permutation</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2)(1,5,3)'</span><span class="p">)</span><span class="o">.</span><span class="n">vertex_permutation</span><span class="p">()</span>
 <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -1705,7 +1694,7 @@ order</p></li>
 <dd><p>Return the vertices as a list of lists.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.topology.fat_graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">FatGraph</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">&#39;(0,4,2,5,1,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(0,5)(1,3,4,2)&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">vertices</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">FatGraph</span><span class="p">(</span><span class="s1">'(0,4,2,5,1,3)'</span><span class="p">,</span> <span class="s1">'(0,5)(1,3,4,2)'</span><span class="p">)</span><span class="o">.</span><span class="n">vertices</span><span class="p">()</span>
 <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]</span>
 </pre></div>
 </div>
@@ -1767,14 +1756,16 @@ order</p></li>
             
             
               
-                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
-  <div class="sidebar-secondary-item">
-  <div class="page-toc tocsection onthispage">
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
     <i class="fa-solid fa-list"></i> Contents
   </div>
-  <nav class="bd-toc-nav page-toc">
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.topology.fat_graph.FatGraph"><code class="docutils literal notranslate"><span class="pre">FatGraph</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.topology.fat_graph.FatGraph.add_edge"><code class="docutils literal notranslate"><span class="pre">FatGraph.add_edge()</span></code></a></li>
@@ -1880,8 +1871,8 @@ By the surface-dynamics authors
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script src="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
-<script src="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
 
   <footer class="bd-footer">
   </footer>

@@ -16,32 +16,35 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-
-  
-  <link href="../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=eba8b062" />
-    <link rel="stylesheet" type="text/css" href="../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=0eb12c1b" />
   
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
-  <script src="../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
     <script src="../_static/documentation_options.js?v=c62cc9a0"></script>
     <script src="../_static/doctools.js?v=9a2dae69"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'flat_surfaces/homology';</script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -49,6 +52,7 @@
     <link rel="prev" title="abelian_strata" href="abelian_strata.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
   </head>
   
   
@@ -64,19 +68,8 @@
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-primary-sidebar-checkbox"/>
-  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
-  
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-secondary-sidebar-checkbox"/>
-  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
-  
-  <div class="search-button__wrapper">
-    <div class="search-button__overlay"></div>
-    <div class="search-button__search-container">
+  <dialog id="pst-search-dialog">
+    
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
       method="get">
@@ -84,7 +77,6 @@
   <input type="search"
          class="form-control"
          name="q"
-         id="search-input"
          placeholder="Search..."
          aria-label="Search..."
          autocomplete="off"
@@ -92,8 +84,8 @@
          autocapitalize="off"
          spellcheck="false"/>
   <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form></div>
-  </div>
+</form>
+  </dialog>
 
   <div class="pst-async-banner-revealer d-none">
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
@@ -109,7 +101,8 @@
       
       
       
-      <div class="bd-sidebar-primary bd-sidebar">
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -139,7 +132,7 @@
     
     
     <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-light" alt="surface-dynamics 0.7.0 documentation - Home"/>
-    <script>document.write(`<img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark" alt="surface-dynamics 0.7.0 documentation - Home"/>`);</script>
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark pst-js-only" alt="surface-dynamics 0.7.0 documentation - Home"/>
   
   
 </a></div>
@@ -183,15 +176,11 @@
 </ul></div>
         <div class="sidebar-primary-item">
 
- <script>
- document.write(`
-   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <span class="search-button__default-text">Search</span>
-    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
-   </button>
- `);
- </script></div>
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <ul class="nav bd-sidenav">
@@ -201,6 +190,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../examples/interval_exchanges.html">Interval Exchange Transformations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples/square_tiled_surfaces.html">Square-tiled Surfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/zero_lyapunov_exponents.html">Zero Lyapunov exponents of square-tiled surfaces</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../examples/rank2_genus3_classification.html">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</a></li>
 </ul>
 <ul class="current nav bd-sidenav">
@@ -233,6 +223,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/labelled.html"><code class="docutils literal notranslate"><span class="pre">labelled</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/marked_partition.html"><code class="docutils literal notranslate"><span class="pre">marked_partition</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_class_cardinality.html"><code class="docutils literal notranslate"><span class="pre">rauzy_class_cardinality</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_walks.html"><code class="docutils literal notranslate"><span class="pre">rauzy_walks</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/reduced.html"><code class="docutils literal notranslate"><span class="pre">reduced</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/template.html"><code class="docutils literal notranslate"><span class="pre">template</span></code></a></li>
 </ul>
@@ -248,6 +239,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../misc/latex.html"><code class="docutils literal notranslate"><span class="pre">latex</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/linalg.html"><code class="docutils literal notranslate"><span class="pre">linalg</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/multiplicative_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">multiplicative_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/necklaces.html"><code class="docutils literal notranslate"><span class="pre">necklaces</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/permutation.html"><code class="docutils literal notranslate"><span class="pre">permutation</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/plane_tree.html"><code class="docutils literal notranslate"><span class="pre">plane_tree</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../misc/ppl_utils.html"><code class="docutils literal notranslate"><span class="pre">ppl_utils</span></code></a></li>
@@ -278,9 +270,14 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
   </div>
-  
-  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -378,7 +375,7 @@
 
 
 <button onclick="toggleFullScreen()"
-  class="btn btn-sm btn-fullscreen-button"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
   title="Fullscreen mode"
   data-bs-placement="bottom" data-bs-toggle="tooltip"
 >
@@ -392,25 +389,17 @@
 
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
-  </button>
-`);
-</script>
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
-  </button>
-`);
-</script>
-<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <span class="fa-solid fa-list"></span>
 </button>
 </div></div>
@@ -518,7 +507,7 @@ structure on its edges.</p></li>
 </div>
 <p>To create a ribbon graph you just need to fix two of the permutations <cite>v</cite>, <cite>e</cite>,
 <cite>f</cite>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0,1,4,3)(5,2)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,3)(1,2)(4,5)&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0,1,4,3)(5,2)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,3)(1,2)(4,5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">R</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">2</span> <span class="n">vertices</span><span class="p">,</span> <span class="mi">3</span> <span class="n">edges</span> <span class="ow">and</span> <span class="mi">3</span> <span class="n">faces</span>
 </pre></div>
@@ -561,8 +550,8 @@ face it belongs with the methods <a class="reference internal" href="#surface_dy
 initialize a ribbon graph plus a list of positive rational numbers which
 corresponds to the angles between darts (more precisely, the number at position
 i is the angle between i and v(i)):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">spin_parity</span><span class="p">()</span>
@@ -616,10 +605,10 @@ inverse of each other</p></li>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">RibbonGraph</span><span class="p">([],[],[])</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">1</span> <span class="n">vertex</span><span class="p">,</span> <span class="mi">0</span> <span class="n">edge</span> <span class="ow">and</span> <span class="mi">1</span> <span class="n">face</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;()&#39;</span><span class="p">,</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'()'</span><span class="p">,</span><span class="s1">'(0,1)'</span><span class="p">,</span><span class="s1">'(0,1)'</span><span class="p">)</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">2</span> <span class="n">vertices</span><span class="p">,</span> <span class="mi">1</span> <span class="n">edge</span> <span class="ow">and</span> <span class="mi">1</span> <span class="n">face</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(0,3)(1,2)&#39;</span><span class="p">,</span><span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">,</span><span class="s1">&#39;(0,2)(1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(0,3)(1,2)'</span><span class="p">,</span><span class="s1">'(0,1)(2,3)'</span><span class="p">,</span><span class="s1">'(0,2)(1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">2</span> <span class="n">vertices</span><span class="p">,</span> <span class="mi">2</span> <span class="n">edges</span> <span class="ow">and</span> <span class="mi">2</span> <span class="n">faces</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G</span><span class="o">.</span><span class="n">darts</span><span class="p">()</span>
@@ -627,7 +616,7 @@ inverse of each other</p></li>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">0</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,2)(1,3)(4,6)(5,7)&#39;</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(0,1,2,3,4,5,6,7)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,2)(1,3)(4,6)(5,7)'</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">'(0,1,2,3,4,5,6,7)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">1</span> <span class="n">vertex</span><span class="p">,</span> <span class="mi">4</span> <span class="n">edges</span> <span class="ow">and</span> <span class="mi">1</span> <span class="n">face</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G</span><span class="o">.</span><span class="n">darts</span><span class="p">()</span>
@@ -635,7 +624,7 @@ inverse of each other</p></li>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">2</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0,2,3,6)(1,4,5,7)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0,2,3,6)(1,4,5,7)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">2</span> <span class="n">vertices</span><span class="p">,</span> <span class="mi">4</span> <span class="n">edges</span> <span class="ow">and</span> <span class="mi">4</span> <span class="n">faces</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G</span><span class="o">.</span><span class="n">edges</span><span class="p">()</span>
@@ -658,19 +647,19 @@ inverse of each other</p></li>
 of the defining permutations.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,6,5)(2,3,4)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,2)(3,4)(5,6)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,4,2,5)(3)(6)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,6,5)(2,3,4)'</span><span class="p">,</span> <span class="s1">'(1,2)(3,4)(5,6)'</span><span class="p">,</span> <span class="s1">'(1,4,2,5)(3)(6)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span><span class="o">.</span><span class="n">cardinality</span><span class="p">()</span>
 <span class="mi">2</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">(</span><span class="n">fix_faces</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">cardinality</span><span class="p">()</span>
 <span class="mi">1</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,4,5)(2,6,3)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,2)(3,4)(5,6)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,3)(2,5)(4,6)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,4,5)(2,6,3)'</span><span class="p">,</span> <span class="s1">'(1,2)(3,4)(5,6)'</span><span class="p">,</span> <span class="s1">'(1,3)(2,5)(4,6)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span><span class="o">.</span><span class="n">cardinality</span><span class="p">()</span>
 <span class="mi">6</span>
 </pre></div>
 </div>
 <p>Examples in genus 1:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,5,4)(6,3,2)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,2)(3,4)(5,6)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,3,5,2,4,6)&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,5,4)(6,3,2)'</span><span class="p">,</span> <span class="s1">'(1,2)(3,4)(5,6)'</span><span class="p">,</span> <span class="s1">'(1,3,5,2,4,6)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">A</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">A</span>
 <span class="n">Subgroup</span> <span class="o">...</span>
@@ -679,7 +668,7 @@ of the defining permutations.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">(</span><span class="n">fix_faces</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">==</span> <span class="n">A</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,3,2,4)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,2)(3,4)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,3,2,4)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,3,2,4)'</span><span class="p">,</span> <span class="s1">'(1,2)(3,4)'</span><span class="p">,</span> <span class="s1">'(1,3,2,4)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">automorphism_group</span><span class="p">()</span><span class="o">.</span><span class="n">cardinality</span><span class="p">()</span>
 <span class="mi">4</span>
 </pre></div>
@@ -694,11 +683,11 @@ of the defining permutations.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,2,3)(4,5,6)&#39;</span><span class="p">,</span><span class="s1">&#39;(1,2)(3,4)(5,6)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,2,3)(4,5,6)'</span><span class="p">,</span><span class="s1">'(1,2)(3,4)(5,6)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">boundaries</span><span class="p">()</span>
 <span class="p">[[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)],</span>  <span class="p">[(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)],</span> <span class="p">[(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">)]]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,2,3)(4,5)(6,7,8)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(1,2)(3,4)(5,6)(7,8)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,2,3)(4,5)(6,7,8)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(1,2)(3,4)(5,6)(7,8)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">boundaries</span><span class="p">()</span>
 <span class="p">[[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)],</span>  <span class="p">[(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)],</span> <span class="p">[(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">)]]</span>
 </pre></div>
@@ -715,7 +704,7 @@ with one vertex and one face.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0,1,2,5)(3,7)(4,10,9)(6,11,12)(8,13)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0,1,2,5)(3,7)(4,10,9)(6,11,12)(8,13)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">R</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">1</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">R</span><span class="o">.</span><span class="n">num_vertices</span><span class="p">()</span>
@@ -745,25 +734,25 @@ intersection matrix of the cycles.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,2,3)(4,5,6)&#39;</span><span class="p">,</span><span class="s1">&#39;(1,2)(3,4)(5,6)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,2,3)(4,5,6)'</span><span class="p">,</span><span class="s1">'(1,2)(3,4)(5,6)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">cycle_basis</span><span class="p">()</span>
 <span class="p">[]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,2,3)(4,5)(6,7,8)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(1,2)(3,4)(5,6)(7,8)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,2,3)(4,5)(6,7,8)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(1,2)(3,4)(5,6)(7,8)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">cycle_basis</span><span class="p">()</span>
 <span class="p">[]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,4,5)(2,3)(6,7,8)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(1,2)(3,4)(5,6)(7,8)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,4,5)(2,3)(6,7,8)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(1,2)(3,4)(5,6)(7,8)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">cycle_basis</span><span class="p">()</span>
 <span class="p">[]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(1,3)(2,4)(5,7)(6,8)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(1,2,3,4,5,6,7,8)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(1,3)(2,4)(5,7)(6,8)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(1,2,3,4,5,6,7,8)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">cycle_basis</span><span class="p">()</span>
 <span class="p">[[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">]]]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,10,13)(6,17,11)(2,14,7)(15,12,3)(16,20,19)(18,1,9)(4,22,21)(23,8,5)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,10,13)(6,17,11)(2,14,7)(15,12,3)(16,20,19)(18,1,9)(4,22,21)(23,8,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">i</span><span class="p">,</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">24</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">);</span> <span class="n">r</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">2</span> <span class="n">vertices</span><span class="p">,</span> <span class="mi">12</span> <span class="n">edges</span> <span class="ow">and</span> <span class="mi">8</span> <span class="n">faces</span>
@@ -813,7 +802,7 @@ orientation as <code class="docutils literal notranslate"><span class="pre">+1</
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(0)(1)&#39;</span><span class="p">);</span> <span class="n">r</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)'</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">'(0)(1)'</span><span class="p">);</span> <span class="n">r</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">1</span> <span class="n">vertex</span><span class="p">,</span> <span class="mi">1</span> <span class="n">edge</span> <span class="ow">and</span> <span class="mi">2</span> <span class="n">faces</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">dual</span><span class="p">()</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">2</span> <span class="n">vertices</span><span class="p">,</span> <span class="mi">1</span> <span class="n">edge</span> <span class="ow">and</span> <span class="mi">1</span> <span class="n">face</span>
@@ -850,11 +839,11 @@ number of faces.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)(4,5)&#39;</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(0,2,4)(1)(3,5)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)(4,5)'</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">'(0,2,4)(1)(3,5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">euler_characteristic</span><span class="p">()</span>
 <span class="mi">2</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)'</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">'(0,2,1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">euler_characteristic</span><span class="p">()</span>
 <span class="mi">0</span>
 </pre></div>
@@ -886,22 +875,22 @@ number of faces.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(1)(2)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(1,2)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(1)(2)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(1,2)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">R</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">0</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span><span class="o">=</span><span class="s1">&#39;(1,3)(2,4)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span><span class="o">=</span><span class="s1">&#39;(1,2,3,4)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span><span class="o">=</span><span class="s1">'(1,3)(2,4)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span><span class="o">=</span><span class="s1">'(1,2,3,4)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">1</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span><span class="o">=</span><span class="s1">&#39;(1,3)(2,4)(5,7)(6,8)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span><span class="o">=</span><span class="s1">&#39;(1,2,3,4,5,6,7,8)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span><span class="o">=</span><span class="s1">'(1,3)(2,4)(5,7)(6,8)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span><span class="o">=</span><span class="s1">'(1,2,3,4,5,6,7,8)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">2</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span><span class="o">=</span><span class="s1">&#39;(1,3)(2,4)(5,7)(6,8)(9,11)(10,12)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span><span class="o">=</span><span class="s1">&#39;(1,2,3,4,5,6,7,8,9,10,11,12)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span><span class="o">=</span><span class="s1">'(1,3)(2,4)(5,7)(6,8)(9,11)(10,12)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span><span class="o">=</span><span class="s1">'(1,2,3,4,5,6,7,8,9,10,11,12)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="n">genus</span><span class="p">()</span>
 <span class="mi">3</span>
 </pre></div>
@@ -930,19 +919,19 @@ other words if it has genus 0.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0)(1)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0)(1)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_plane</span><span class="p">()</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0,1)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_plane</span><span class="p">()</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(0,2)(1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)'</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">'(0,2)(1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_plane</span><span class="p">()</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)'</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">'(0,2,1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_plane</span><span class="p">()</span>
 <span class="kc">False</span>
 </pre></div>
@@ -957,15 +946,15 @@ words, it has genus 0 and only one face.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0)(1)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0)(1)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_plane_tree</span><span class="p">()</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0)(1,2,4)(3)(5)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)(4,5)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0)(1,2,4)(3)(5)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)(4,5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_plane_tree</span><span class="p">()</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0,1)'</span><span class="p">,</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_plane_tree</span><span class="p">()</span>
 <span class="kc">False</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_plane</span><span class="p">()</span>
@@ -982,11 +971,11 @@ consist only of the product of 3-cycles.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)(4,5)&#39;</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(0,2,4)(1,5,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)(4,5)'</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">'(0,2,4)(1,5,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_triangulated</span><span class="p">()</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)&#39;</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(0,2,1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)'</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="s1">'(0,2,1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">is_triangulated</span><span class="p">()</span>
 <span class="kc">False</span>
 </pre></div>
@@ -1006,21 +995,21 @@ consist only of the product of 3-cycles.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">RibbonGraph</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r1</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0)(2)(1,3,4,5)&#39;</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)(4,5)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r1</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0)(2)(1,3,4,5)'</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)(4,5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G1</span> <span class="o">=</span> <span class="n">r1</span><span class="o">.</span><span class="n">monodromy_group</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G1</span>
 <span class="n">Subgroup</span> <span class="o">...</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G1</span><span class="o">.</span><span class="n">is_isomorphic</span><span class="p">(</span><span class="n">SymmetricGroup</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(0)(2)(1,3,4)(5,6,7)&#39;</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(0,1)(2,3)(4,5)(6,7)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r2</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(0)(2)(1,3,4)(5,6,7)'</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="s1">'(0,1)(2,3)(4,5)(6,7)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G2</span> <span class="o">=</span> <span class="n">r2</span><span class="o">.</span><span class="n">monodromy_group</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G2</span>
 <span class="n">Subgroup</span> <span class="o">...</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">G2</span><span class="o">.</span><span class="n">is_isomorphic</span><span class="p">(</span><span class="n">PSL</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">7</span><span class="p">))</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">r3</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">&#39;(1)(5)&#39;</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="s1">&#39;(1,5)&#39;</span><span class="p">,</span> <span class="n">faces</span><span class="o">=</span><span class="s1">&#39;(1,5)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r3</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">vertices</span><span class="o">=</span><span class="s1">'(1)(5)'</span><span class="p">,</span> <span class="n">edges</span><span class="o">=</span><span class="s1">'(1,5)'</span><span class="p">,</span> <span class="n">faces</span><span class="o">=</span><span class="s1">'(1,5)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r3</span><span class="o">.</span><span class="n">monodromy_group</span><span class="p">()</span>
 <span class="n">Subgroup</span> <span class="o">...</span>
 </pre></div>
@@ -1071,7 +1060,7 @@ order of the darts.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,2,3)&#39;</span><span class="p">,</span><span class="s1">&#39;(1,2)(3,4)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,2,3)'</span><span class="p">,</span><span class="s1">'(1,2)(3,4)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">R</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">2</span> <span class="n">vertices</span><span class="p">,</span> <span class="mi">2</span> <span class="n">edges</span> <span class="ow">and</span> <span class="mi">2</span> <span class="n">faces</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">T</span><span class="p">,</span><span class="n">o</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">spanning_tree</span><span class="p">()</span>
@@ -1082,7 +1071,7 @@ order of the darts.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">o</span>
 <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">&#39;(1,2,3)(4,5,6)&#39;</span><span class="p">,</span><span class="s1">&#39;(1,2)(3,4)(5,6)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="s1">'(1,2,3)(4,5,6)'</span><span class="p">,</span><span class="s1">'(1,2)(3,4)(5,6)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">R</span>
 <span class="n">Ribbon</span> <span class="n">graph</span> <span class="k">with</span> <span class="mi">2</span> <span class="n">vertices</span><span class="p">,</span> <span class="mi">3</span> <span class="n">edges</span> <span class="ow">and</span> <span class="mi">3</span> <span class="n">faces</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">T</span><span class="p">,</span><span class="n">o</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">spanning_tree</span><span class="p">()</span>
@@ -1093,8 +1082,8 @@ order of the darts.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">o</span>
 <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">)]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(1,3)(5,7)(2,4)(6,8)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(1,2,3,4,5,6,7,8)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(1,3)(5,7)(2,4)(6,8)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(1,2,3,4,5,6,7,8)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">R</span> <span class="o">=</span> <span class="n">RibbonGraph</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span> <span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">T</span><span class="p">,</span><span class="n">o</span> <span class="o">=</span> <span class="n">R</span><span class="o">.</span><span class="n">spanning_tree</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">T</span>
@@ -1162,15 +1151,15 @@ each angle as a (projective) portion of the total angle.</p></li>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">has_trivial_holonomy</span><span class="p">()</span>
 <span class="kc">True</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)(4,5)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,4)(1,5,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)(4,5)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,4)(1,5,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">,</span><span class="mi">7</span><span class="o">/</span><span class="mi">15</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="o">/</span><span class="mi">15</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">has_trivial_holonomy</span><span class="p">()</span>
@@ -1188,8 +1177,8 @@ correspond to a cycle basis that generate homology.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">holonomy_representation</span><span class="p">()</span>
@@ -1198,7 +1187,7 @@ correspond to a cycle basis that generate homology.</p>
 </div>
 <p>The standard cube:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">((</span><span class="n">i</span><span class="p">,</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">24</span><span class="p">,</span><span class="mi">2</span><span class="p">))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,20,7,10)(16,22,19,21)(2,9,5,23)(14,3,17,1)(12,8,15,11)(18,4,13,6)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,20,7,10)(16,22,19,21)(2,9,5,23)(14,3,17,1)(12,8,15,11)(18,4,13,6)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span><span class="o">*</span><span class="mi">24</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">holonomy_representation</span><span class="p">()</span>
@@ -1206,8 +1195,8 @@ correspond to a cycle basis that generate homology.</p>
 </pre></div>
 </div>
 <p>Two copies of a triangle:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)(4,5)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,4)(1,5,3)&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)(4,5)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,4)(1,5,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">6</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">6</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">holonomy_representation</span><span class="p">()</span>
@@ -1232,8 +1221,8 @@ angles. Implements the formula of <a class="reference internal" href="../referen
 <div><p>sage: from surface_dynamics import *</p>
 </div></blockquote>
 <p>We first consider the case of the torus:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,1,3)&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,1,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">spin_parity</span><span class="p">()</span>
@@ -1241,22 +1230,22 @@ angles. Implements the formula of <a class="reference internal" href="../referen
 </pre></div>
 </div>
 <p>Then the case of genus 2 surface (with an angle of 6pi):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)(4,5)(6,7)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,4,3,6,1,7,5)&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)(4,5)(6,7)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,4,3,6,1,7,5)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">spin_parity</span><span class="p">()</span>
 <span class="mi">1</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)(4,5)(6,7)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,4,6,1,3,5,7)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)(4,5)(6,7)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,4,6,1,3,5,7)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">spin_parity</span><span class="p">()</span>
 <span class="mi">1</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)(4,5)(6,7)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">&#39;(0,2,4,6,1,3,5,7)&#39;</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)(4,5)(6,7)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f</span> <span class="o">=</span> <span class="s1">'(0,2,4,6,1,3,5,7)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">3</span><span class="o">/</span><span class="mi">4</span><span class="p">]</span><span class="o">*</span><span class="mi">8</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">spin_parity</span><span class="p">()</span>
@@ -1264,9 +1253,9 @@ angles. Implements the formula of <a class="reference internal" href="../referen
 </pre></div>
 </div>
 <p>In genus 3 two spin parities occur for one conical angle 10pi:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">&#39;(0,1)(2,3)(4,5)(6,7)(8,9)(10,11)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f1</span> <span class="o">=</span> <span class="s1">&#39;(0,4,6,8,10,2,1,9,11,5,7,3)&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">f2</span> <span class="o">=</span> <span class="s1">&#39;(0,4,6,8,10,2,1,5,7,9,11,3)&#39;</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">e</span> <span class="o">=</span> <span class="s1">'(0,1)(2,3)(4,5)(6,7)(8,9)(10,11)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f1</span> <span class="o">=</span> <span class="s1">'(0,4,6,8,10,2,1,9,11,5,7,3)'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">f2</span> <span class="o">=</span> <span class="s1">'(0,4,6,8,10,2,1,5,7,9,11,3)'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">*</span><span class="mi">8</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r1</span> <span class="o">=</span> <span class="n">RibbonGraphWithAngles</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">e</span><span class="p">,</span><span class="n">faces</span><span class="o">=</span><span class="n">f1</span><span class="p">,</span><span class="n">angles</span><span class="o">=</span><span class="n">a</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">r1</span><span class="o">.</span><span class="n">spin_parity</span><span class="p">()</span>
@@ -1339,14 +1328,16 @@ on the left or on the right at singularity.</p>
             
             
               
-                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
-  <div class="sidebar-secondary-item">
-  <div class="page-toc tocsection onthispage">
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
     <i class="fa-solid fa-list"></i> Contents
   </div>
-  <nav class="bd-toc-nav page-toc">
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.flat_surfaces.homology.RibbonGraph"><code class="docutils literal notranslate"><span class="pre">RibbonGraph</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.flat_surfaces.homology.RibbonGraph.add_extra_darts"><code class="docutils literal notranslate"><span class="pre">RibbonGraph.add_extra_darts()</span></code></a></li>
@@ -1445,8 +1436,8 @@ By the surface-dynamics authors
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script src="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
-<script src="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
 
   <footer class="bd-footer">
   </footer>

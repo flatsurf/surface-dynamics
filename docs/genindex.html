@@ -15,37 +15,41 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-
-  
-  <link href="_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+  <link href="_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=eba8b062" />
-    <link rel="stylesheet" type="text/css" href="_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="_static/extra.css?v=0eb12c1b" />
   
+  <!-- So that users can add custom icons -->
+  <script src="_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
-<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
-  <script src="_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
     <script src="_static/documentation_options.js?v=c62cc9a0"></script>
     <script src="_static/doctools.js?v=9a2dae69"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'genindex';</script>
     <link rel="index" title="Index" href="#" />
     <link rel="search" title="Search" href="search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
   </head>
   
   
@@ -61,19 +65,8 @@
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-primary-sidebar-checkbox"/>
-  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
-  
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-secondary-sidebar-checkbox"/>
-  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
-  
-  <div class="search-button__wrapper">
-    <div class="search-button__overlay"></div>
-    <div class="search-button__search-container">
+  <dialog id="pst-search-dialog">
+    
 <form class="bd-search d-flex align-items-center"
       action="search.html"
       method="get">
@@ -81,7 +74,6 @@
   <input type="search"
          class="form-control"
          name="q"
-         id="search-input"
          placeholder="Search..."
          aria-label="Search..."
          autocomplete="off"
@@ -89,8 +81,8 @@
          autocapitalize="off"
          spellcheck="false"/>
   <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form></div>
-  </div>
+</form>
+  </dialog>
 
   <div class="pst-async-banner-revealer d-none">
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
@@ -108,7 +100,8 @@
       
         
       
-      <div class="bd-sidebar-primary bd-sidebar">
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -138,7 +131,7 @@
     
     
     <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-light" alt="surface-dynamics 0.7.0 documentation - Home"/>
-    <script>document.write(`<img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark" alt="surface-dynamics 0.7.0 documentation - Home"/>`);</script>
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark pst-js-only" alt="surface-dynamics 0.7.0 documentation - Home"/>
   
   
 </a></div>
@@ -182,15 +175,11 @@
 </ul></div>
         <div class="sidebar-primary-item">
 
- <script>
- document.write(`
-   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <span class="search-button__default-text">Search</span>
-    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
-   </button>
- `);
- </script></div>
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <ul class="nav bd-sidenav">
@@ -200,6 +189,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="examples/interval_exchanges.html">Interval Exchange Transformations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/square_tiled_surfaces.html">Square-tiled Surfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/zero_lyapunov_exponents.html">Zero Lyapunov exponents of square-tiled surfaces</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/rank2_genus3_classification.html">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</a></li>
 </ul>
 <ul class="nav bd-sidenav">
@@ -232,6 +222,7 @@
 <li class="toctree-l2"><a class="reference internal" href="interval_exchanges/labelled.html"><code class="docutils literal notranslate"><span class="pre">labelled</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="interval_exchanges/marked_partition.html"><code class="docutils literal notranslate"><span class="pre">marked_partition</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="interval_exchanges/rauzy_class_cardinality.html"><code class="docutils literal notranslate"><span class="pre">rauzy_class_cardinality</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="interval_exchanges/rauzy_walks.html"><code class="docutils literal notranslate"><span class="pre">rauzy_walks</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="interval_exchanges/reduced.html"><code class="docutils literal notranslate"><span class="pre">reduced</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="interval_exchanges/template.html"><code class="docutils literal notranslate"><span class="pre">template</span></code></a></li>
 </ul>
@@ -247,6 +238,7 @@
 <li class="toctree-l2"><a class="reference internal" href="misc/latex.html"><code class="docutils literal notranslate"><span class="pre">latex</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc/linalg.html"><code class="docutils literal notranslate"><span class="pre">linalg</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc/multiplicative_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">multiplicative_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="misc/necklaces.html"><code class="docutils literal notranslate"><span class="pre">necklaces</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc/permutation.html"><code class="docutils literal notranslate"><span class="pre">permutation</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc/plane_tree.html"><code class="docutils literal notranslate"><span class="pre">plane_tree</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="misc/ppl_utils.html"><code class="docutils literal notranslate"><span class="pre">ppl_utils</span></code></a></li>
@@ -277,9 +269,14 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
   </div>
-  
-  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -314,7 +311,7 @@
 
 
 <button onclick="toggleFullScreen()"
-  class="btn btn-sm btn-fullscreen-button"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
   title="Fullscreen mode"
   data-bs-placement="bottom" data-bs-toggle="tooltip"
 >
@@ -328,24 +325,16 @@
 
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
-  </button>
-`);
-</script>
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
-  </button>
-`);
-</script>
+</button>
 
 </div></div>
       
@@ -460,6 +449,8 @@ document.write(`
       <li><a href="flat_surfaces/origamis/origami.html#surface_dynamics.flat_surfaces.origamis.origami.OrigamiVertex.adjacent_edge_indices">adjacent_edge_indices() (surface_dynamics.flat_surfaces.origamis.origami.OrigamiVertex method)</a>
 </li>
       <li><a href="misc/plane_tree.html#surface_dynamics.misc.plane_tree.admissible_plane_tree_iterator">admissible_plane_tree_iterator() (in module surface_dynamics.misc.plane_tree)</a>
+</li>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.ZeroTest.alpha">alpha (surface_dynamics.misc.statistics.ZeroTest attribute)</a>
 </li>
       <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.Permutation.alphabet">alphabet() (surface_dynamics.interval_exchanges.template.Permutation method)</a>
 
@@ -643,6 +634,8 @@ document.write(`
         <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.SeparatrixDiagram.canonical_label">(surface_dynamics.flat_surfaces.separatrix_diagram.SeparatrixDiagram method)</a>
 </li>
       </ul></li>
+      <li><a href="interval_exchanges/rauzy_walks.html#surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram.canonical_labelling">canonical_labelling() (surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram method)</a>
+</li>
       <li><a href="misc/permutation.html#surface_dynamics.misc.permutation.canonical_perm">canonical_perm() (in module surface_dynamics.misc.permutation)</a>
 </li>
       <li><a href="misc/permutation.html#surface_dynamics.misc.permutation.canonical_perm_i">canonical_perm_i() (in module surface_dynamics.misc.permutation)</a>
@@ -679,7 +672,9 @@ document.write(`
 </li>
       <li><a href="misc/generalized_multiple_zeta_values.html#surface_dynamics.misc.generalized_multiple_zeta_values.clean_term">clean_term() (in module surface_dynamics.misc.generalized_multiple_zeta_values)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.close">close() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.close">close() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
+</li>
+      <li><a href="interval_exchanges/rauzy_walks.html#surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram.closed_walks">closed_walks() (surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram method)</a>
 </li>
       <li><a href="misc/plane_tree.html#surface_dynamics.misc.plane_tree.cmp_halves">cmp_halves() (in module surface_dynamics.misc.plane_tree)</a>
 </li>
@@ -733,10 +728,10 @@ document.write(`
 </li>
       <li><a href="misc/permutation.html#surface_dynamics.misc.permutation.constellation_init">constellation_init() (in module surface_dynamics.misc.permutation)</a>
 </li>
-      <li><a href="misc/constellation.html#surface_dynamics.misc.constellation.Constellations">Constellations() (in module surface_dynamics.misc.constellation)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="misc/constellation.html#surface_dynamics.misc.constellation.Constellations">Constellations() (in module surface_dynamics.misc.constellation)</a>
+</li>
       <li><a href="misc/constellation.html#surface_dynamics.misc.constellation.Constellations_all">Constellations_all (class in surface_dynamics.misc.constellation)</a>
 </li>
       <li><a href="misc/constellation.html#surface_dynamics.misc.constellation.Constellations_ld">Constellations_ld (class in surface_dynamics.misc.constellation)</a>
@@ -989,7 +984,7 @@ document.write(`
       </ul></li>
       <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.CylinderDiagram.dual_graph">dual_graph() (surface_dynamics.flat_surfaces.separatrix_diagram.CylinderDiagram method)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.dual_substitution">dual_substitution() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.dual_substitution">dual_substitution() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path.dual_substitution">(surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path method)</a>
@@ -1054,7 +1049,7 @@ document.write(`
       <li><a href="flat_surfaces/origamis/origami.html#surface_dynamics.flat_surfaces.origamis.origami.OrigamiEdges.end">end() (surface_dynamics.flat_surfaces.origamis.origami.OrigamiEdges method)</a>
 
       <ul>
-        <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.end">(surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+        <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.end">(surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 </li>
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.RauzyDiagram.Path.end">(surface_dynamics.interval_exchanges.template.RauzyDiagram.Path method)</a>
 </li>
@@ -1073,6 +1068,8 @@ document.write(`
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.ZeroTest.error">error (surface_dynamics.misc.statistics.ZeroTest attribute)</a>
+</li>
       <li><a href="flat_surfaces/origamis/generators.html#surface_dynamics.flat_surfaces.origamis.generators.OrigamiGenerators.Escalator">Escalator() (surface_dynamics.flat_surfaces.origamis.generators.OrigamiGenerators static method)</a>
 </li>
       <li><a href="flat_surfaces/homology.html#surface_dynamics.flat_surfaces.homology.RibbonGraph.euler_characteristic">euler_characteristic() (surface_dynamics.flat_surfaces.homology.RibbonGraph method)</a>
@@ -1181,7 +1178,7 @@ document.write(`
         <li><a href="databases/flat_surfaces.html#surface_dynamics.databases.flat_surfaces.IrregularComponentTwins.filename">(surface_dynamics.databases.flat_surfaces.IrregularComponentTwins method)</a>
 </li>
       </ul></li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.find_closure">find_closure() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.find_closure">find_closure() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 </li>
       <li><a href="flat_surfaces/abelian_strata.html#surface_dynamics.flat_surfaces.abelian_strata.AbelianStrata_d.first">first() (surface_dynamics.flat_surfaces.abelian_strata.AbelianStrata_d method)</a>
 
@@ -1333,6 +1330,8 @@ document.write(`
       </ul></li>
       <li><a href="misc/permutation.html#surface_dynamics.misc.permutation.PermutationGroupOrbit.group_cardinality">group_cardinality() (surface_dynamics.misc.permutation.PermutationGroupOrbit method)</a>
 </li>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.growth_exponent_and_standard_error">growth_exponent_and_standard_error() (in module surface_dynamics.misc.statistics)</a>
+</li>
       <li><a href="flat_surfaces/quadratic_strata.html#surface_dynamics.flat_surfaces.quadratic_strata.GTHQSC">GTHQSC (in module surface_dynamics.flat_surfaces.quadratic_strata)</a>
 </li>
       <li><a href="flat_surfaces/quadratic_strata.html#surface_dynamics.flat_surfaces.quadratic_strata.GTNQSC">GTNQSC (in module surface_dynamics.flat_surfaces.quadratic_strata)</a>
@@ -1483,7 +1482,7 @@ document.write(`
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.Permutation.interval_diagram">(surface_dynamics.interval_exchanges.template.Permutation method)</a>
 </li>
       </ul></li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.interval_substitution">interval_substitution() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.interval_substitution">interval_substitution() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path.interval_substitution">(surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path method)</a>
@@ -1511,9 +1510,9 @@ document.write(`
 </li>
       <li><a href="flat_surfaces/quadratic_strata.html#surface_dynamics.flat_surfaces.quadratic_strata.IrregularExceptionalQuadraticStratumComponent">IrregularExceptionalQuadraticStratumComponent (class in surface_dynamics.flat_surfaces.quadratic_strata)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.is_closed">is_closed() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.is_closed">is_closed() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.is_complete">is_complete() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.is_complete">is_complete() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 </li>
       <li><a href="flat_surfaces/homology.html#surface_dynamics.flat_surfaces.homology.RibbonGraph.is_connected">is_connected() (surface_dynamics.flat_surfaces.homology.RibbonGraph method)</a>
 
@@ -1549,7 +1548,7 @@ document.write(`
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="topology/fat_graph.html#surface_dynamics.topology.fat_graph.FatGraph.is_face_regular">is_face_regular() (surface_dynamics.topology.fat_graph.FatGraph method)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.is_full">is_full() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.is_full">is_full() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path.is_full">(surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path method)</a>
@@ -1585,7 +1584,7 @@ document.write(`
         <li><a href="misc/constellation.html#surface_dynamics.misc.constellation.Constellation_class.is_isomorphic">(surface_dynamics.misc.constellation.Constellation_class method)</a>
 </li>
       </ul></li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.is_loop">is_loop() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.is_loop">is_loop() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.RauzyDiagram.Path.is_loop">(surface_dynamics.interval_exchanges.template.RauzyDiagram.Path method)</a>
@@ -1731,7 +1730,7 @@ document.write(`
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledPermutationLI.left_rauzy_move">(surface_dynamics.interval_exchanges.labelled.LabelledPermutationLI method)</a>
 </li>
       </ul></li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.left_right_inverse">left_right_inverse() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.left_right_inverse">left_right_inverse() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.Permutation.left_right_inverse">(surface_dynamics.interval_exchanges.template.Permutation method)</a>
@@ -1811,7 +1810,7 @@ document.write(`
 </li>
       <li><a href="misc/factored_denominator.html#surface_dynamics.misc.factored_denominator.FactoredDenominator.logarithmic_minus_derivative">logarithmic_minus_derivative() (surface_dynamics.misc.factored_denominator.FactoredDenominator method)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.losers">losers() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.losers">losers() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.RauzyDiagram.Path.losers">(surface_dynamics.interval_exchanges.template.RauzyDiagram.Path method)</a>
@@ -1893,7 +1892,7 @@ document.write(`
       </ul></li>
       <li><a href="topological_recursion/masur_veech.html#surface_dynamics.topological_recursion.masur_veech.MasurVeechTR">MasurVeechTR (class in surface_dynamics.topological_recursion.masur_veech)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.matrix">matrix() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.matrix">matrix() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path.matrix">(surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path method)</a>
@@ -1902,6 +1901,8 @@ document.write(`
       <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.CylinderDiagram.matrix_relation">matrix_relation() (surface_dynamics.flat_surfaces.separatrix_diagram.CylinderDiagram method)</a>
 </li>
       <li><a href="flat_surfaces/origamis/origami_database.html#surface_dynamics.flat_surfaces.origamis.origami_database.OrigamiDatabase.max_nb_squares">max_nb_squares() (surface_dynamics.flat_surfaces.origamis.origami_database.OrigamiDatabase method)</a>
+</li>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.mean_and_standard_error">mean_and_standard_error() (in module surface_dynamics.misc.statistics)</a>
 </li>
       <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.mean_and_std_dev">mean_and_std_dev() (in module surface_dynamics.misc.statistics)</a>
 </li>
@@ -1965,6 +1966,8 @@ document.write(`
 </li>
         <li><a href="interval_exchanges/rauzy_class_cardinality.html#module-surface_dynamics.interval_exchanges.rauzy_class_cardinality">surface_dynamics.interval_exchanges.rauzy_class_cardinality</a>
 </li>
+        <li><a href="interval_exchanges/rauzy_walks.html#module-surface_dynamics.interval_exchanges.rauzy_walks">surface_dynamics.interval_exchanges.rauzy_walks</a>
+</li>
         <li><a href="interval_exchanges/reduced.html#module-surface_dynamics.interval_exchanges.reduced">surface_dynamics.interval_exchanges.reduced</a>
 </li>
         <li><a href="interval_exchanges/template.html#module-surface_dynamics.interval_exchanges.template">surface_dynamics.interval_exchanges.template</a>
@@ -1988,6 +1991,8 @@ document.write(`
         <li><a href="misc/linalg.html#module-surface_dynamics.misc.linalg">surface_dynamics.misc.linalg</a>
 </li>
         <li><a href="misc/multiplicative_multivariate_generating_series.html#module-surface_dynamics.misc.multiplicative_multivariate_generating_series">surface_dynamics.misc.multiplicative_multivariate_generating_series</a>
+</li>
+        <li><a href="misc/necklaces.html#module-surface_dynamics.misc.necklaces">surface_dynamics.misc.necklaces</a>
 </li>
         <li><a href="misc/permutation.html#module-surface_dynamics.misc.permutation">surface_dynamics.misc.permutation</a>
 </li>
@@ -2198,22 +2203,26 @@ document.write(`
 </li>
       <li><a href="flat_surfaces/origamis/teichmueller_curve.html#surface_dynamics.flat_surfaces.origamis.teichmueller_curve.TeichmuellerCurveOfOrigami_class.orbit_graph">orbit_graph() (surface_dynamics.flat_surfaces.origamis.teichmueller_curve.TeichmuellerCurveOfOrigami_class method)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.orbit_substitution">orbit_substitution() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.orbit_substitution">orbit_substitution() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path.orbit_substitution">(surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path method)</a>
 </li>
       </ul></li>
+      <li><a href="misc/group_representation.html#surface_dynamics.misc.group_representation.orbital_idempotents">orbital_idempotents() (in module surface_dynamics.misc.group_representation)</a>
+</li>
+      <li><a href="misc/group_representation.html#surface_dynamics.misc.group_representation.orbitals">orbitals() (in module surface_dynamics.misc.group_representation)</a>
+</li>
       <li><a href="flat_surfaces/origamis/origami_database.html#surface_dynamics.flat_surfaces.origamis.origami_database.OrigamiQuery.order">order() (surface_dynamics.flat_surfaces.origamis.origami_database.OrigamiQuery method)</a>
 </li>
       <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.OrientablePermutationIET.order_of_rauzy_action">order_of_rauzy_action() (surface_dynamics.interval_exchanges.template.OrientablePermutationIET method)</a>
 </li>
       <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.OrientablePermutationIET">OrientablePermutationIET (class in surface_dynamics.interval_exchanges.template)</a>
 </li>
-      <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.OrientablePermutationLI">OrientablePermutationLI (class in surface_dynamics.interval_exchanges.template)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.OrientablePermutationLI">OrientablePermutationLI (class in surface_dynamics.interval_exchanges.template)</a>
+</li>
       <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.orientation_cover">orientation_cover() (in module surface_dynamics.flat_surfaces.separatrix_diagram)</a>
 
       <ul>
@@ -2546,6 +2555,12 @@ document.write(`
         <li><a href="flat_surfaces/strata.html#surface_dynamics.flat_surfaces.strata.StratumComponent.rank">(surface_dynamics.flat_surfaces.strata.StratumComponent method)</a>
 </li>
       </ul></li>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.ratio_and_standard_error">ratio_and_standard_error() (in module surface_dynamics.misc.statistics)</a>
+</li>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.ratio_covariance">ratio_covariance() (in module surface_dynamics.misc.statistics)</a>
+</li>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.ratio_gap_and_standard_error">ratio_gap_and_standard_error() (in module surface_dynamics.misc.statistics)</a>
+</li>
       <li><a href="flat_surfaces/abelian_strata.html#surface_dynamics.flat_surfaces.abelian_strata.AbelianStratumComponent.rauzy_class_cardinality">rauzy_class_cardinality() (surface_dynamics.flat_surfaces.abelian_strata.AbelianStratumComponent method)</a>
 
       <ul>
@@ -2560,6 +2575,8 @@ document.write(`
         <li><a href="interval_exchanges/reduced.html#surface_dynamics.interval_exchanges.reduced.ReducedPermutationIET.rauzy_class_cardinality">(surface_dynamics.interval_exchanges.reduced.ReducedPermutationIET method)</a>
 </li>
       </ul></li>
+      <li><a href="interval_exchanges/constructors.html#surface_dynamics.interval_exchanges.constructors.rauzy_closed_walks">rauzy_closed_walks() (in module surface_dynamics.interval_exchanges.constructors)</a>
+</li>
       <li><a href="flat_surfaces/abelian_strata.html#surface_dynamics.flat_surfaces.abelian_strata.AbelianStratumComponent.rauzy_diagram">rauzy_diagram() (surface_dynamics.flat_surfaces.abelian_strata.AbelianStratumComponent method)</a>
 
       <ul>
@@ -2580,7 +2597,7 @@ document.write(`
         <li><a href="interval_exchanges/reduced.html#surface_dynamics.interval_exchanges.reduced.ReducedPermutationLI.rauzy_diagram">(surface_dynamics.interval_exchanges.reduced.ReducedPermutationLI method)</a>
 </li>
       </ul></li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.rauzy_move">rauzy_move() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.rauzy_move">rauzy_move() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/iet.html#surface_dynamics.interval_exchanges.iet.IntervalExchangeTransformation.rauzy_move">(surface_dynamics.interval_exchanges.iet.IntervalExchangeTransformation method)</a>
@@ -2612,6 +2629,8 @@ document.write(`
 </li>
       <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.RauzyDiagram.Path">RauzyDiagram.Path (class in surface_dynamics.interval_exchanges.template)</a>
 </li>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence">RauzyFlipSequence (class in surface_dynamics.interval_exchanges.flip_sequence)</a>
+</li>
       <li><a href="misc/group_representation.html#surface_dynamics.misc.group_representation.real_characters">real_characters() (in module surface_dynamics.misc.group_representation)</a>
 </li>
       <li><a href="misc/group_representation.html#surface_dynamics.misc.group_representation.real_isotypic_projection_matrices">real_isotypic_projection_matrices() (in module surface_dynamics.misc.group_representation)</a>
@@ -2642,7 +2661,13 @@ document.write(`
 </li>
       <li><a href="interval_exchanges/reduced.html#surface_dynamics.interval_exchanges.reduced.ReducedPermutationsIET_iterator">ReducedPermutationsIET_iterator() (in module surface_dynamics.interval_exchanges.reduced)</a>
 </li>
-      <li><a href="interval_exchanges/reduced.html#surface_dynamics.interval_exchanges.reduced.ReducedRauzyDiagram">ReducedRauzyDiagram (class in surface_dynamics.interval_exchanges.reduced)</a>
+      <li><a href="interval_exchanges/rauzy_walks.html#surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram">ReducedRauzyDiagram (class in surface_dynamics.interval_exchanges.rauzy_walks)</a>
+
+      <ul>
+        <li><a href="interval_exchanges/reduced.html#surface_dynamics.interval_exchanges.reduced.ReducedRauzyDiagram">(class in surface_dynamics.interval_exchanges.reduced)</a>
+</li>
+      </ul></li>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.ZeroTest.reference">reference (surface_dynamics.misc.statistics.ZeroTest attribute)</a>
 </li>
       <li><a href="misc/sql_db.html#surface_dynamics.misc.sql_db.regexp">regexp() (in module surface_dynamics.misc.sql_db)</a>
 </li>
@@ -2656,6 +2681,8 @@ document.write(`
 </li>
       <li><a href="flat_surfaces/quadratic_strata.html#surface_dynamics.flat_surfaces.quadratic_strata.RegularExceptionalQuadraticStratumComponent">RegularExceptionalQuadraticStratumComponent (class in surface_dynamics.flat_surfaces.quadratic_strata)</a>
 </li>
+      <li><a href="flat_surfaces/origamis/generators.html#surface_dynamics.flat_surfaces.origamis.generators.OrigamiGenerators.RegularOrigami">RegularOrigami() (surface_dynamics.flat_surfaces.origamis.generators.OrigamiGenerators static method)</a>
+</li>
       <li><a href="flat_surfaces/homology.html#surface_dynamics.flat_surfaces.homology.RibbonGraph.relabel">relabel() (surface_dynamics.flat_surfaces.homology.RibbonGraph method)</a>
 
       <ul>
@@ -2663,7 +2690,7 @@ document.write(`
 </li>
         <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.SeparatrixDiagram.relabel">(surface_dynamics.flat_surfaces.separatrix_diagram.SeparatrixDiagram method)</a>
 </li>
-        <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.relabel">(surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+        <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.relabel">(surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 </li>
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledPermutation.relabel">(surface_dynamics.interval_exchanges.labelled.LabelledPermutation method)</a>
 </li>
@@ -2672,6 +2699,10 @@ document.write(`
         <li><a href="topology/fat_graph.html#surface_dynamics.topology.fat_graph.FatGraph.relabel">(surface_dynamics.topology.fat_graph.FatGraph method)</a>
 </li>
       </ul></li>
+      <li><a href="interval_exchanges/rauzy_walks.html#surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram.relabelling_generators">relabelling_generators() (surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram method)</a>
+</li>
+      <li><a href="interval_exchanges/rauzy_walks.html#surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram.relabelling_orbits">relabelling_orbits() (surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram method)</a>
+</li>
       <li><a href="misc/linalg.html#surface_dynamics.misc.linalg.relation_space">relation_space() (in module surface_dynamics.misc.linalg)</a>
 </li>
       <li><a href="topology/fat_graph.html#surface_dynamics.topology.fat_graph.FatGraph.remove_edge">remove_edge() (surface_dynamics.topology.fat_graph.FatGraph method)</a>
@@ -2734,13 +2765,13 @@ document.write(`
 </li>
       <li><a href="misc/sql_db.html#surface_dynamics.misc.sql_db.SQLDatabase.save">save() (surface_dynamics.misc.sql_db.SQLDatabase method)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.self_similar_iet">self_similar_iet() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.self_similar_iet">self_similar_iet() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path.self_similar_iet">(surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path method)</a>
 </li>
       </ul></li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.self_similar_interval_exchange_transformation">self_similar_interval_exchange_transformation() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.self_similar_interval_exchange_transformation">self_similar_interval_exchange_transformation() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 </li>
       <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.CylinderDiagram.separatrix_diagram">separatrix_diagram() (surface_dynamics.flat_surfaces.separatrix_diagram.CylinderDiagram method)</a>
 </li>
@@ -2873,7 +2904,9 @@ document.write(`
       <li><a href="flat_surfaces/origamis/origami.html#surface_dynamics.flat_surfaces.origamis.origami.OrigamiEdges.start">start() (surface_dynamics.flat_surfaces.origamis.origami.OrigamiEdges method)</a>
 
       <ul>
-        <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.start">(surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+        <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.start">(surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
+</li>
+        <li><a href="interval_exchanges/rauzy_walks.html#surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram.start">(surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram method)</a>
 </li>
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.RauzyDiagram.Path.start">(surface_dynamics.interval_exchanges.template.RauzyDiagram.Path method)</a>
 </li>
@@ -2936,12 +2969,14 @@ document.write(`
       </ul></li>
       <li><a href="misc/multiplicative_multivariate_generating_series.html#surface_dynamics.misc.multiplicative_multivariate_generating_series.MultiplicativeMultivariateGeneratingSeries.subs_numerator">subs_numerator() (surface_dynamics.misc.multiplicative_multivariate_generating_series.MultiplicativeMultivariateGeneratingSeries method)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.substitution">substitution() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.substitution">substitution() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/labelled.html#surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path.substitution">(surface_dynamics.interval_exchanges.labelled.LabelledRauzyDiagram.Path method)</a>
 </li>
       </ul></li>
+      <li><a href="interval_exchanges/rauzy_walks.html#surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram.successor">successor() (surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram method)</a>
+</li>
       <li><a href="flat_surfaces/origamis/teichmueller_curve.html#surface_dynamics.flat_surfaces.origamis.teichmueller_curve.TeichmuellerCurveOfOrigami_class.sum_of_lyapunov_exponents">sum_of_lyapunov_exponents() (surface_dynamics.flat_surfaces.origamis.teichmueller_curve.TeichmuellerCurveOfOrigami_class method)</a>
 </li>
       <li><a href="misc/multiplicative_multivariate_generating_series.html#surface_dynamics.misc.multiplicative_multivariate_generating_series.MultiplicativeMultivariateGeneratingSeries.summands">summands() (surface_dynamics.misc.multiplicative_multivariate_generating_series.MultiplicativeMultivariateGeneratingSeries method)</a>
@@ -3118,6 +3153,13 @@ document.write(`
 </li>
       </ul></li>
       <li>
+    surface_dynamics.interval_exchanges.rauzy_walks
+
+      <ul>
+        <li><a href="interval_exchanges/rauzy_walks.html#module-surface_dynamics.interval_exchanges.rauzy_walks">module</a>
+</li>
+      </ul></li>
+      <li>
     surface_dynamics.interval_exchanges.reduced
 
       <ul>
@@ -3199,6 +3241,13 @@ document.write(`
 
       <ul>
         <li><a href="misc/multiplicative_multivariate_generating_series.html#module-surface_dynamics.misc.multiplicative_multivariate_generating_series">module</a>
+</li>
+      </ul></li>
+      <li>
+    surface_dynamics.misc.necklaces
+
+      <ul>
+        <li><a href="misc/necklaces.html#module-surface_dynamics.misc.necklaces">module</a>
 </li>
       </ul></li>
       <li>
@@ -3376,7 +3425,7 @@ document.write(`
 </li>
       <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.SeparatrixDiagram.top">top() (surface_dynamics.flat_surfaces.separatrix_diagram.SeparatrixDiagram method)</a>
 </li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.top_bottom_inverse">top_bottom_inverse() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.top_bottom_inverse">top_bottom_inverse() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.Permutation.top_bottom_inverse">(surface_dynamics.interval_exchanges.template.Permutation method)</a>
@@ -3478,10 +3527,10 @@ document.write(`
 </li>
       <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.RauzyDiagram.vertex_iterator">vertex_iterator() (surface_dynamics.interval_exchanges.template.RauzyDiagram method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="topology/fat_graph.html#surface_dynamics.topology.fat_graph.FatGraph.vertex_max_degree">vertex_max_degree() (surface_dynamics.topology.fat_graph.FatGraph method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="topology/fat_graph.html#surface_dynamics.topology.fat_graph.FatGraph.vertex_min_degree">vertex_min_degree() (surface_dynamics.topology.fat_graph.FatGraph method)</a>
 </li>
       <li><a href="flat_surfaces/homology.html#surface_dynamics.flat_surfaces.homology.RibbonGraph.vertex_orbit">vertex_orbit() (surface_dynamics.flat_surfaces.homology.RibbonGraph method)</a>
@@ -3503,6 +3552,8 @@ document.write(`
       <ul>
         <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.SeparatrixDiagram.vertices">(surface_dynamics.flat_surfaces.separatrix_diagram.SeparatrixDiagram method)</a>
 </li>
+        <li><a href="interval_exchanges/rauzy_walks.html#surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram.vertices">(surface_dynamics.interval_exchanges.rauzy_walks.ReducedRauzyDiagram method)</a>
+</li>
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.RauzyDiagram.vertices">(surface_dynamics.interval_exchanges.template.RauzyDiagram method)</a>
 </li>
         <li><a href="topology/fat_graph.html#surface_dynamics.topology.fat_graph.FatGraph.vertices">(surface_dynamics.topology.fat_graph.FatGraph method)</a>
@@ -3522,6 +3573,8 @@ document.write(`
 </li>
       <li><a href="topology/fat_graph_exhaustive_generation.html#surface_dynamics.topology.fat_graph_exhaustive_generation.FatGraphs.weighted_cardinality">weighted_cardinality() (surface_dynamics.topology.fat_graph_exhaustive_generation.FatGraphs method)</a>
 </li>
+      <li><a href="misc/necklaces.html#surface_dynamics.misc.necklaces.weighted_necklaces">weighted_necklaces() (in module surface_dynamics.misc.necklaces)</a>
+</li>
       <li><a href="flat_surfaces/origamis/teichmueller_curve.html#surface_dynamics.flat_surfaces.origamis.teichmueller_curve.Cusp.width">width() (surface_dynamics.flat_surfaces.origamis.teichmueller_curve.Cusp method)</a>
 </li>
       <li><a href="flat_surfaces/separatrix_diagram.html#surface_dynamics.flat_surfaces.separatrix_diagram.CylinderDiagram.widths_and_heights_iterator">widths_and_heights_iterator() (surface_dynamics.flat_surfaces.separatrix_diagram.CylinderDiagram method)</a>
@@ -3540,13 +3593,13 @@ document.write(`
         <li><a href="flat_surfaces/origamis/origami.html#surface_dynamics.flat_surfaces.origamis.origami.OrigamiEdges.winding">(surface_dynamics.flat_surfaces.origamis.origami.OrigamiEdges method)</a>
 </li>
       </ul></li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.winners">winners() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.winners">winners() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 
       <ul>
         <li><a href="interval_exchanges/template.html#surface_dynamics.interval_exchanges.template.RauzyDiagram.Path.winners">(surface_dynamics.interval_exchanges.template.RauzyDiagram.Path method)</a>
 </li>
       </ul></li>
-      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence.winners_losers">winners_losers() (surface_dynamics.interval_exchanges.flip_sequence.IETFlipSequence method)</a>
+      <li><a href="interval_exchanges/flip_sequence.html#surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence.winners_losers">winners_losers() (surface_dynamics.interval_exchanges.flip_sequence.RauzyFlipSequence method)</a>
 </li>
       <li><a href="misc/factored_denominator.html#surface_dynamics.misc.factored_denominator.AbstractMSumRing.with_extra_var">with_extra_var() (surface_dynamics.misc.factored_denominator.AbstractMSumRing method)</a>
 </li>
@@ -3566,11 +3619,13 @@ document.write(`
 </li>
       <li><a href="misc/generalized_multiple_zeta_values.html#surface_dynamics.misc.generalized_multiple_zeta_values.Z3_sort_abc">Z3_sort_abc() (in module surface_dynamics.misc.generalized_multiple_zeta_values)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="misc/factored_denominator.html#surface_dynamics.misc.factored_denominator.AbstractMSumRing.zero">zero() (surface_dynamics.misc.factored_denominator.AbstractMSumRing method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="flat_surfaces/strata.html#surface_dynamics.flat_surfaces.strata.Stratum.zeros">zeros() (surface_dynamics.flat_surfaces.strata.Stratum method)</a>
+</li>
+      <li><a href="misc/statistics.html#surface_dynamics.misc.statistics.ZeroTest">ZeroTest (class in surface_dynamics.misc.statistics)</a>
 </li>
       <li><a href="topological_recursion/no_pi.html#surface_dynamics.topological_recursion.no_pi.zeta_no_pi">zeta_no_pi() (in module surface_dynamics.topological_recursion.no_pi)</a>
 </li>
@@ -3641,8 +3696,8 @@ By the surface-dynamics authors
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script src="_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
-<script src="_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <script defer src="_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
 
   <footer class="bd-footer">
   </footer>

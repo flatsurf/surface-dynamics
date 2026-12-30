@@ -56,6 +56,7 @@ Demos of some of the capabilities of surface-dynamics:
 
    examples/interval_exchanges
    examples/square_tiled_surfaces
+   examples/zero_lyapunov_exponents
    examples/rank2_genus3_classification
 
 Module Reference
@@ -85,7 +86,7 @@ interactive SageMath session with |help|_.)
 Citation
 --------
 
-To cite surface-dynamics, please follow the instructions on our `zenodo website <https://zenodo.org/badge/latestdoi/347440823>`_.
+To cite surface-dynamics, please follow the instructions on our `zenodo website <https://doi.org/10.5281/zenodo.13356803>`_.
 
 See our :doc:`references` for everything that is cited in this documentation.
 

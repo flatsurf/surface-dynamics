@@ -1,0 +1,753 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Zero Lyapunov exponents of square-tiled surfaces &#8212; surface-dynamics 0.7.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=0eb12c1b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=c62cc9a0"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/zero_lyapunov_exponents';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Filtering Possible \(\mathcal M\)-Parallel Classes" href="rank2_genus3_classification.html" />
+    <link rel="prev" title="Square-tiled Surfaces" href="square_tiled_surfaces.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-light" alt="surface-dynamics 0.7.0 documentation - Home"/>
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark pst-js-only" alt="surface-dynamics 0.7.0 documentation - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://flatsurf.github.io" title="flatsurf" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><img src="https://flatsurf.github.io/assets/logo.svg" class="icon-link-image" alt="flatsurf"/></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/flatsurf/surface-dynamics" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://sagemath.zulipchat.com/#narrow/channel/271193-flatsurf" title="Zulip" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-regular fa-comments fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">Zulip</span></a>
+        </li>
+</ul></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        <ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Installing surface-dynamics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developer.html">Developer’s guide</a></li>
+</ul>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="interval_exchanges.html">Interval Exchange Transformations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="square_tiled_surfaces.html">Square-tiled Surfaces</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Zero Lyapunov exponents of square-tiled surfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rank2_genus3_classification.html">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</a></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../databases/flat_surfaces.html">The databases.flat_surfaces Module</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../flat_surfaces.html">The flat_surfaces Package</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/abelian_strata.html"><code class="docutils literal notranslate"><span class="pre">abelian_strata</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/homology.html"><code class="docutils literal notranslate"><span class="pre">homology</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/masur_veech_volumes.html"><code class="docutils literal notranslate"><span class="pre">masur_veech_volumes</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/quadratic_strata.html"><code class="docutils literal notranslate"><span class="pre">quadratic_strata</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/separatrix_diagram.html"><code class="docutils literal notranslate"><span class="pre">separatrix_diagram</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/single_cylinder.html"><code class="docutils literal notranslate"><span class="pre">single_cylinder</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/strata.html"><code class="docutils literal notranslate"><span class="pre">strata</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/twist_space.html"><code class="docutils literal notranslate"><span class="pre">twist_space</span></code></a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../flat_surfaces/origamis.html">The origamis Package</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/origamis/generators.html"><code class="docutils literal notranslate"><span class="pre">generators</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/origamis/origami.html"><code class="docutils literal notranslate"><span class="pre">origami</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/origamis/origami_database.html"><code class="docutils literal notranslate"><span class="pre">origami_database</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/origamis/pillowcase_cover.html"><code class="docutils literal notranslate"><span class="pre">pillowcase_cover</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../flat_surfaces/origamis/teichmueller_curve.html"><code class="docutils literal notranslate"><span class="pre">teichmueller_curve</span></code></a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../interval_exchanges.html">The interval_exchanges Package</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/constructors.html"><code class="docutils literal notranslate"><span class="pre">constructors</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/conversion.html"><code class="docutils literal notranslate"><span class="pre">conversion</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/cover.html"><code class="docutils literal notranslate"><span class="pre">cover</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/flip_sequence.html"><code class="docutils literal notranslate"><span class="pre">flip_sequence</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/iet.html"><code class="docutils literal notranslate"><span class="pre">iet</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/labelled.html"><code class="docutils literal notranslate"><span class="pre">labelled</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/marked_partition.html"><code class="docutils literal notranslate"><span class="pre">marked_partition</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_class_cardinality.html"><code class="docutils literal notranslate"><span class="pre">rauzy_class_cardinality</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/rauzy_walks.html"><code class="docutils literal notranslate"><span class="pre">rauzy_walks</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/reduced.html"><code class="docutils literal notranslate"><span class="pre">reduced</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../interval_exchanges/template.html"><code class="docutils literal notranslate"><span class="pre">template</span></code></a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../misc.html">The misc Package</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../misc/additive_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">additive_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/constellation.html"><code class="docutils literal notranslate"><span class="pre">constellation</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/even_permutation.html"><code class="docutils literal notranslate"><span class="pre">even_permutation</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/factored_denominator.html"><code class="docutils literal notranslate"><span class="pre">factored_denominator</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/generalized_multiple_zeta_values.html"><code class="docutils literal notranslate"><span class="pre">generalized_multiple_zeta_values</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/group_representation.html"><code class="docutils literal notranslate"><span class="pre">group_representation</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/iscc.html"><code class="docutils literal notranslate"><span class="pre">iscc</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/latex.html"><code class="docutils literal notranslate"><span class="pre">latex</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/linalg.html"><code class="docutils literal notranslate"><span class="pre">linalg</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/multiplicative_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">multiplicative_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/necklaces.html"><code class="docutils literal notranslate"><span class="pre">necklaces</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/permutation.html"><code class="docutils literal notranslate"><span class="pre">permutation</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/plane_tree.html"><code class="docutils literal notranslate"><span class="pre">plane_tree</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/ppl_utils.html"><code class="docutils literal notranslate"><span class="pre">ppl_utils</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/sql_db.html"><code class="docutils literal notranslate"><span class="pre">sql_db</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../misc/statistics.html"><code class="docutils literal notranslate"><span class="pre">statistics</span></code></a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../topological_recursion.html">The topological_recursion Package</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../topological_recursion/kontsevich.html"><code class="docutils literal notranslate"><span class="pre">kontsevich</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../topological_recursion/masur_veech.html"><code class="docutils literal notranslate"><span class="pre">masur_veech</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../topological_recursion/no_pi.html"><code class="docutils literal notranslate"><span class="pre">no_pi</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../topological_recursion/topological_recursion.html"><code class="docutils literal notranslate"><span class="pre">topological_recursion</span></code></a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../topology.html">The topology Package</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../topology/fat_graph.html"><code class="docutils literal notranslate"><span class="pre">fat_graph</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../topology/fat_graph_exhaustive_generation.html"><code class="docutils literal notranslate"><span class="pre">fat_graph_exhaustive_generation</span></code></a></li>
+</ul>
+</details></li>
+</ul>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../references.html">References</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<a href="https://github.com/flatsurf/surface-dynamics/edit/master/doc/source/examples/zero_lyapunov_exponents.rst" target="_blank"
+   class="btn btn-sm btn-source-edit-button"
+   title="Suggest edit"
+   data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-pencil-alt"></i>
+  </span>
+
+</a>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../_sources/examples/zero_lyapunov_exponents.rst" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Zero Lyapunov exponents of square-tiled surfaces</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-eierlegende-wollmilchsau">The Eierlegende Wollmilchsau</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-heisenberg-group-mod-3">The Heisenberg group mod 3</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-heisenberg-group-mod-5">The Heisenberg group mod 5</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-group-sl-2-mathbb-f-5">The group <cite>SL(2, mathbb{F}_5)</cite></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-group-sl-2-mathbb-f-7">The group <cite>SL(2, mathbb{F}_7)</cite></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#beyond-regular-origamis">Beyond regular origamis</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="zero-lyapunov-exponents-of-square-tiled-surfaces">
+<h1>Zero Lyapunov exponents of square-tiled surfaces<a class="headerlink" href="#zero-lyapunov-exponents-of-square-tiled-surfaces" title="Link to this heading">#</a></h1>
+<p>The automorphism group <cite>G</cite> of a square-tiled surface <cite>M</cite> of genus <cite>g</cite> acts on
+the part <cite>H_1^{(0)}(M)</cite> of its homology that projects to zero in the homology
+of the torus, of dimension <cite>2g - 2</cite>. This part splits into isotypic components
+along the irreducible characters <cite>chi</cite> of <cite>G</cite>, and the Kontsevich-Zorich
+cocycle preserves each of them. Some components force zero Lyapunov
+exponents, which a numerical experiment can then confirm.</p>
+<p>For a regular square-tiled surface (the automorphism group acts transitively
+on the squares), let <cite>c = r u r^{-1} u^{-1}</cite> be the commutator of the two
+permutations, <cite>N</cite> its order and <cite>m_i</cite> the multiplicity of the eigenvalue
+<cite>e^{2 i pi i / N}</cite> of <cite>c</cite> in the representation of <cite>chi</cite>. Then</p>
+<ul>
+<li><p>the multiplicity of <cite>chi</cite> in <cite>H_1^{(0)}</cite> is <cite>l = dim chi - m_0</cite>
+(<a class="reference internal" href="../references.html#matyoczmi12" id="id1"><span>[MatYocZmi12]</span></a>, Corollary 3.5);</p></li>
+<li><p>its multiplicities in <cite>H^{1,0}</cite> and <cite>H^{0,1}</cite> are <cite>p = l - q</cite> and</p>
+<div class="math notranslate nohighlight">
+\[q = \frac{l}{2} + \frac{1}{N} \sum_{i=1}^{N-1} \left(i - \frac{N}{2}\right) m_i\]</div>
+<p>(<a class="reference internal" href="../references.html#filformat18" id="id2"><span>[FilForMat18]</span></a>, Theorem 1.4); <cite>p = q</cite> when <cite>chi</cite> is real-valued;</p>
+</li>
+<li><p>among the nonnegative exponents <cite>lambda_2, ldots, lambda_g</cite>, a pair of
+conjugate characters of complex type gives at least <cite>|p - q| dim chi</cite>
+zeros (<a class="reference internal" href="../references.html#matyoczmi12" id="id3"><span>[MatYocZmi12]</span></a>, Proposition 4.11), and a character of quaternionic
+type with <cite>l/2</cite> odd at least <cite>dim chi</cite> zeros (<a class="reference internal" href="../references.html#matyoczmi16" id="id4"><span>[MatYocZmi16]</span></a>); the real
+characters, and the quaternionic ones with <cite>l/2</cite> even, force none.</p></li>
+</ul>
+<p>The type is given by the Frobenius-Schur indicator of <cite>chi</cite>. The count is a
+lower bound only: it is the number of zeros when the cocycle restricted to the
+components is Zariski dense in <cite>SU(p, q)</cite> or <cite>SO^*(l)</cite>, which is not decided
+here.</p>
+<p>These numbers are computed by <code class="docutils literal notranslate"><span class="pre">isotypic_hodge_data()</span></code> (one row per character
+up to complex conjugation) and <code class="docutils literal notranslate"><span class="pre">lyapunov_exponents_forced_zeros()</span></code> (their
+total).</p>
+<section id="the-eierlegende-wollmilchsau">
+<h2>The Eierlegende Wollmilchsau<a class="headerlink" href="#the-eierlegende-wollmilchsau" title="Link to this heading">#</a></h2>
+<p>Its automorphism group is the quaternion group of order 8, whose character of
+dimension 2 is quaternionic and appears with multiplicity <cite>l = 2</cite>. Both
+nonnegative exponents are zero:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="n">Origami</span><span class="p">,</span> <span class="n">origamis</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">origamis</span><span class="o">.</span><span class="n">EierlegendeWollmilchsau</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">stratum</span><span class="p">()</span>
+<span class="n">H_3</span><span class="p">(</span><span class="mi">1</span><span class="o">^</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">[(</span><span class="n">row</span><span class="p">[</span><span class="s1">'dimension'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'type'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'signature'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'zeros'</span><span class="p">])</span>
+<span class="o">....</span><span class="p">:</span>  <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">o</span><span class="o">.</span><span class="n">isotypic_hodge_data</span><span class="p">()]</span>
+<span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'real'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">),</span>
+ <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'real'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">),</span>
+ <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'real'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">),</span>
+ <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s1">'real'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">0</span><span class="p">),</span>
+ <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'quaternionic'</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">2</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">lyapunov_exponents_forced_zeros</span><span class="p">()</span>
+<span class="mi">2</span>
+</pre></div>
+</div>
+<p>A zero test on the exponent <cite>lambda_2</cite>, with only the exponent <cite>lambda_1 = 1</cite>
+before it, does not tell it from zero (its growth exponent <cite>alpha</cite> stays close
+to the reference of a zero exponent, within four standard errors):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">lexp</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">lyapunov_exponents_approx</span><span class="p">(</span><span class="n">nb_vectors</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">zero_test</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="o">....</span><span class="p">:</span>                                       <span class="n">nb_experiments</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">teichmueller_time</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">lexp</span><span class="p">,</span> <span class="n">t</span>  <span class="c1"># random</span>
+<span class="p">([</span><span class="mf">0.9988</span><span class="p">],</span> <span class="n">ZeroTest</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.1364</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="mf">0.0972</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="mf">0.1523</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">alpha</span> <span class="o">-</span> <span class="n">t</span><span class="o">.</span><span class="n">reference</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">t</span><span class="o">.</span><span class="n">error</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+</section>
+<section id="the-heisenberg-group-mod-3">
+<h2>The Heisenberg group mod 3<a class="headerlink" href="#the-heisenberg-group-mod-3" title="Link to this heading">#</a></h2>
+<p>The group of upper unitriangular matrices over <cite>mathbb{F}_3</cite>, generated by
+two elementary matrices (<a class="reference internal" href="../references.html#matyoczmi12" id="id5"><span>[MatYocZmi12]</span></a>, Section 5.4). Its two characters of
+dimension 3 are complex and conjugate, with signatures <cite>(2, 1)</cite> and <cite>(1, 2)</cite>;
+they force 3 zeros among the 9 nonnegative exponents:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">libgap</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="s1">'[[1,1,0],[0,1,0],[0,0,1]] * One(GF(3))'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">libgap</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="s1">'[[1,0,0],[0,1,1],[0,0,1]] * One(GF(3))'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">origamis</span><span class="o">.</span><span class="n">RegularOrigami</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">nb_squares</span><span class="p">(),</span> <span class="n">o</span><span class="o">.</span><span class="n">stratum</span><span class="p">(),</span> <span class="n">o</span><span class="o">.</span><span class="n">is_normal</span><span class="p">()</span>
+<span class="p">(</span><span class="mi">27</span><span class="p">,</span> <span class="n">H_10</span><span class="p">(</span><span class="mi">2</span><span class="o">^</span><span class="mi">9</span><span class="p">),</span> <span class="kc">True</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">[(</span><span class="n">row</span><span class="p">[</span><span class="s1">'dimension'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'type'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'signature'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'zeros'</span><span class="p">])</span>
+<span class="o">....</span><span class="p">:</span>  <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">o</span><span class="o">.</span><span class="n">isotypic_hodge_data</span><span class="p">()</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">]]</span>
+<span class="p">[(</span><span class="mi">3</span><span class="p">,</span> <span class="s1">'complex'</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">3</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">lyapunov_exponents_forced_zeros</span><span class="p">()</span>
+<span class="mi">3</span>
+</pre></div>
+</div>
+<p>The other 6 exponents are far from zero, and the zero test on the exponent
+after them, the 1 being the first of the 7 exponents returned, does not tell
+it from zero:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">lexp</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">lyapunov_exponents_approx</span><span class="p">(</span><span class="n">nb_vectors</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">zero_test</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="o">....</span><span class="p">:</span>                                       <span class="n">nb_experiments</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">teichmueller_time</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">lexp</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.5</span>
+<span class="kc">True</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span>  <span class="c1"># random</span>
+<span class="n">ZeroTest</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.1946</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="mf">0.0888</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="mf">0.1524</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">alpha</span> <span class="o">-</span> <span class="n">t</span><span class="o">.</span><span class="n">reference</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">t</span><span class="o">.</span><span class="n">error</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+</section>
+<section id="the-heisenberg-group-mod-5">
+<h2>The Heisenberg group mod 5<a class="headerlink" href="#the-heisenberg-group-mod-5" title="Link to this heading">#</a></h2>
+<p>Over <cite>mathbb{F}_5</cite> the four characters of dimension 5 are complex, with
+signatures <cite>(4, 1)</cite>, <cite>(3, 2)</cite> and their conjugates: they force <cite>15 + 5 = 20</cite>
+zeros among the 50 nonnegative exponents:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">libgap</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="s1">'[[1,1,0],[0,1,0],[0,0,1]] * One(GF(5))'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">libgap</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="s1">'[[1,0,0],[0,1,1],[0,0,1]] * One(GF(5))'</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">origamis</span><span class="o">.</span><span class="n">RegularOrigami</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">nb_squares</span><span class="p">(),</span> <span class="n">o</span><span class="o">.</span><span class="n">stratum</span><span class="p">()</span>
+<span class="p">(</span><span class="mi">125</span><span class="p">,</span> <span class="n">H_51</span><span class="p">(</span><span class="mi">4</span><span class="o">^</span><span class="mi">25</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">[(</span><span class="n">row</span><span class="p">[</span><span class="s1">'dimension'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'type'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'signature'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'zeros'</span><span class="p">])</span>
+<span class="o">....</span><span class="p">:</span>  <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">o</span><span class="o">.</span><span class="n">isotypic_hodge_data</span><span class="p">()</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">]]</span>
+<span class="p">[(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'complex'</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">15</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="s1">'complex'</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">5</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">lyapunov_exponents_forced_zeros</span><span class="p">()</span>
+<span class="mi">20</span>
+</pre></div>
+</div>
+</section>
+<section id="the-group-sl-2-mathbb-f-5">
+<h2>The group <cite>SL(2, mathbb{F}_5)</cite><a class="headerlink" href="#the-group-sl-2-mathbb-f-5" title="Link to this heading">#</a></h2>
+<p>Generated by the parabolic matrices <cite>begin{pmatrix} 1 &amp; 1 \ 0 &amp; 1
+end{pmatrix}</cite> and <cite>begin{pmatrix} 1 &amp; 0 \ 1 &amp; 1 end{pmatrix}</cite>, whose
+commutator has order 10 (<a class="reference internal" href="../references.html#matyoczmi12" id="id6"><span>[MatYocZmi12]</span></a>, Section 5.3). The multiplicities
+<cite>l</cite> agree with the list of the parabolic case in <a class="reference internal" href="../references.html#matyoczmi12" id="id7"><span>[MatYocZmi12]</span></a> (with <cite>p = 5</cite>:
+<cite>p - 1</cite> for <cite>V</cite>, <cite>(p - 1)/2</cite> for <cite>W’</cite> and <cite>W’’</cite>, <cite>p - 1</cite> for <cite>X_phi</cite>,
+<cite>(p - 1)/2</cite> for <cite>X’</cite> and <cite>X’’</cite>, <cite>p - tau(-1)</cite> for <cite>W_tau</cite>, <cite>0</cite> for <cite>U</cite>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">SL</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">G</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">G</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">origamis</span><span class="o">.</span><span class="n">RegularOrigami</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">nb_squares</span><span class="p">(),</span> <span class="n">o</span><span class="o">.</span><span class="n">stratum</span><span class="p">()</span>
+<span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="n">H_55</span><span class="p">(</span><span class="mi">9</span><span class="o">^</span><span class="mi">12</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">data</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">isotypic_hodge_data</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">((</span><span class="n">row</span><span class="p">[</span><span class="s1">'dimension'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">)</span>
+<span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">)]</span>
+</pre></div>
+</div>
+<p>All the characters are real-valued, so that <cite>p = q</cite>. The quaternionic
+characters of dimension 2, 2 and 6 have <cite>l/2</cite> odd and force <cite>2 + 2 + 6 = 10</cite>
+zeros among the 54 nonnegative exponents (<a class="reference internal" href="../references.html#matyoczmi16" id="id8"><span>[MatYocZmi16]</span></a>); the quaternionic
+character of dimension 4 has <cite>l/2 = 2</cite> and forces none:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="p">[(</span><span class="n">row</span><span class="p">[</span><span class="s1">'dimension'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'zeros'</span><span class="p">])</span>
+<span class="o">....</span><span class="p">:</span>  <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'quaternionic'</span><span class="p">]</span>
+<span class="p">[(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">lyapunov_exponents_forced_zeros</span><span class="p">()</span>
+<span class="mi">10</span>
+</pre></div>
+</div>
+<p>The other 44 exponents are away from zero, and the zero test on the exponent
+after them, the 1 being the first of the 45 exponents returned, does not
+tell it from zero:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">lexp</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">lyapunov_exponents_approx</span><span class="p">(</span><span class="n">nb_vectors</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">zero_test</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="o">....</span><span class="p">:</span>                                       <span class="n">nb_experiments</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">teichmueller_time</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">lexp</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.05</span>
+<span class="kc">True</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span>  <span class="c1"># random</span>
+<span class="n">ZeroTest</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.1544</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="mf">0.0576</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="mf">0.1523</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">alpha</span> <span class="o">-</span> <span class="n">t</span><span class="o">.</span><span class="n">reference</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">t</span><span class="o">.</span><span class="n">error</span>
+<span class="kc">True</span>
+</pre></div>
+</div>
+</section>
+<section id="the-group-sl-2-mathbb-f-7">
+<h2>The group <cite>SL(2, mathbb{F}_7)</cite><a class="headerlink" href="#the-group-sl-2-mathbb-f-7" title="Link to this heading">#</a></h2>
+<p>With the same generators, the commutator is elliptic, of order 8. The
+multiplicities <cite>l</cite> agree with the elliptic case of <a class="reference internal" href="../references.html#matyoczmi12" id="id9"><span>[MatYocZmi12]</span></a> (with
+<cite>p = 7</cite>: <cite>6</cite> for <cite>V</cite>, <cite>8</cite> and <cite>6</cite> for the two <cite>W_tau</cite>, <cite>4</cite> for <cite>W’</cite> and
+<cite>W’’</cite>, <cite>6</cite>, <cite>4</cite> and <cite>6</cite> for the three <cite>X_phi</cite>, <cite>2</cite> for <cite>X’</cite> and <cite>X’’</cite>, <cite>0</cite>
+for <cite>U</cite>); a complex pair is counted twice:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">G</span> <span class="o">=</span> <span class="n">SL</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">r</span> <span class="o">=</span> <span class="n">G</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">u</span> <span class="o">=</span> <span class="n">G</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">origamis</span><span class="o">.</span><span class="n">RegularOrigami</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">nb_squares</span><span class="p">(),</span> <span class="n">o</span><span class="o">.</span><span class="n">stratum</span><span class="p">()</span>
+<span class="p">(</span><span class="mi">336</span><span class="p">,</span> <span class="n">H_148</span><span class="p">(</span><span class="mi">7</span><span class="o">^</span><span class="mi">42</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">data</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">isotypic_hodge_data</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sum</span><span class="p">(([(</span><span class="n">row</span><span class="p">[</span><span class="s1">'dimension'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">])]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">2</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'complex'</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+<span class="o">....</span><span class="p">:</span>             <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">),</span> <span class="p">[]))</span>
+<span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)]</span>
+</pre></div>
+</div>
+<p>The complex characters have <cite>p = q</cite> and force no zero; the two quaternionic
+characters of dimension 6 have <cite>l/2 = 3</cite> and force 12 zeros among the 147
+nonnegative exponents:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="p">[(</span><span class="n">row</span><span class="p">[</span><span class="s1">'dimension'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'signature'</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'complex'</span><span class="p">]</span>
+<span class="p">[(</span><span class="mi">3</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="p">[(</span><span class="n">row</span><span class="p">[</span><span class="s1">'dimension'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'multiplicity'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'zeros'</span><span class="p">])</span>
+<span class="o">....</span><span class="p">:</span>  <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'quaternionic'</span><span class="p">]</span>
+<span class="p">[(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span><span class="o">.</span><span class="n">lyapunov_exponents_forced_zeros</span><span class="p">()</span>
+<span class="mi">12</span>
+</pre></div>
+</div>
+</section>
+<section id="beyond-regular-origamis">
+<h2>Beyond regular origamis<a class="headerlink" href="#beyond-regular-origamis" title="Link to this heading">#</a></h2>
+<p>The other examples of the articles cited above are not regular: the
+quaternionic covers <cite>tilde{L}</cite> and <cite>tilde{X}(d)</cite> of <a class="reference internal" href="../references.html#filformat18" id="id10"><span>[FilForMat18]</span></a>, the
+quasi-regular origamis <cite>M_n</cite> and the cyclic covers of <a class="reference internal" href="../references.html#matyoczmi12" id="id11"><span>[MatYocZmi12]</span></a>. Their
+forced zeros need the decomposition of the homology of an origami that is not
+regular, which <code class="docutils literal notranslate"><span class="pre">isotypic_hodge_data()</span></code> does not compute yet: it raises
+<code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> on them.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="square_tiled_surfaces.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Square-tiled Surfaces</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="rank2_genus3_classification.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-eierlegende-wollmilchsau">The Eierlegende Wollmilchsau</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-heisenberg-group-mod-3">The Heisenberg group mod 3</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-heisenberg-group-mod-5">The Heisenberg group mod 5</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-group-sl-2-mathbb-f-5">The group <cite>SL(2, mathbb{F}_5)</cite></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-group-sl-2-mathbb-f-7">The group <cite>SL(2, mathbb{F}_7)</cite></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#beyond-regular-origamis">Beyond regular origamis</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By the surface-dynamics authors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2021-2025, the surface-dynamics authors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

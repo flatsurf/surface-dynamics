@@ -16,32 +16,35 @@
     document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
     document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
   </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-
-  
-  <link href="../../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet" />
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" />
-<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" />
+  <link href="../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
-    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=eba8b062" />
-    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.4510f1fc1dee50b3e5859aac5469c37c29e427902b24a333a5f9fcb2f0b3ac41.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=3c74b3bc" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=0eb12c1b" />
   
+  <!-- So that users can add custom icons -->
+  <script src="../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" />
-  <script src="../../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
 
     <script src="../../_static/documentation_options.js?v=c62cc9a0"></script>
     <script src="../../_static/doctools.js?v=9a2dae69"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'flat_surfaces/origamis/origami_database';</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
@@ -49,6 +52,7 @@
     <link rel="prev" title="origami" href="origami.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
   </head>
   
   
@@ -64,19 +68,8 @@
     <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-primary-sidebar-checkbox"/>
-  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
-  
-  <input type="checkbox"
-          class="sidebar-toggle"
-          id="pst-secondary-sidebar-checkbox"/>
-  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
-  
-  <div class="search-button__wrapper">
-    <div class="search-button__overlay"></div>
-    <div class="search-button__search-container">
+  <dialog id="pst-search-dialog">
+    
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
       method="get">
@@ -84,7 +77,6 @@
   <input type="search"
          class="form-control"
          name="q"
-         id="search-input"
          placeholder="Search..."
          aria-label="Search..."
          autocomplete="off"
@@ -92,8 +84,8 @@
          autocapitalize="off"
          spellcheck="false"/>
   <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
-</form></div>
-  </div>
+</form>
+  </dialog>
 
   <div class="pst-async-banner-revealer d-none">
   <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
@@ -109,7 +101,8 @@
       
       
       
-      <div class="bd-sidebar-primary bd-sidebar">
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
         
 
   
@@ -139,7 +132,7 @@
     
     
     <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-light" alt="surface-dynamics 0.7.0 documentation - Home"/>
-    <script>document.write(`<img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark" alt="surface-dynamics 0.7.0 documentation - Home"/>`);</script>
+    <img src="https://github.com/flatsurf/surface-dynamics/raw/master/doc/source/static/logo.svg?sanitize=true" class="logo__image only-dark pst-js-only" alt="surface-dynamics 0.7.0 documentation - Home"/>
   
   
 </a></div>
@@ -183,15 +176,11 @@
 </ul></div>
         <div class="sidebar-primary-item">
 
- <script>
- document.write(`
-   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="fa-solid fa-magnifying-glass"></i>
-    <span class="search-button__default-text">Search</span>
-    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
-   </button>
- `);
- </script></div>
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
         <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
     <div class="bd-toc-item navbar-nav active">
         <ul class="nav bd-sidenav">
@@ -201,6 +190,7 @@
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../examples/interval_exchanges.html">Interval Exchange Transformations</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../examples/square_tiled_surfaces.html">Square-tiled Surfaces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../examples/zero_lyapunov_exponents.html">Zero Lyapunov exponents of square-tiled surfaces</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../examples/rank2_genus3_classification.html">Filtering Possible <span class="math notranslate nohighlight">\(\mathcal M\)</span>-Parallel Classes</a></li>
 </ul>
 <ul class="current nav bd-sidenav">
@@ -233,6 +223,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../interval_exchanges/labelled.html"><code class="docutils literal notranslate"><span class="pre">labelled</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../interval_exchanges/marked_partition.html"><code class="docutils literal notranslate"><span class="pre">marked_partition</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../interval_exchanges/rauzy_class_cardinality.html"><code class="docutils literal notranslate"><span class="pre">rauzy_class_cardinality</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../interval_exchanges/rauzy_walks.html"><code class="docutils literal notranslate"><span class="pre">rauzy_walks</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../interval_exchanges/reduced.html"><code class="docutils literal notranslate"><span class="pre">reduced</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../interval_exchanges/template.html"><code class="docutils literal notranslate"><span class="pre">template</span></code></a></li>
 </ul>
@@ -248,6 +239,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../misc/latex.html"><code class="docutils literal notranslate"><span class="pre">latex</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../misc/linalg.html"><code class="docutils literal notranslate"><span class="pre">linalg</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../misc/multiplicative_multivariate_generating_series.html"><code class="docutils literal notranslate"><span class="pre">multiplicative_multivariate_generating_series</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../misc/necklaces.html"><code class="docutils literal notranslate"><span class="pre">necklaces</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../misc/permutation.html"><code class="docutils literal notranslate"><span class="pre">permutation</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../misc/plane_tree.html"><code class="docutils literal notranslate"><span class="pre">plane_tree</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../misc/ppl_utils.html"><code class="docutils literal notranslate"><span class="pre">ppl_utils</span></code></a></li>
@@ -278,9 +270,14 @@
   
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
   </div>
-  
-  <div id="rtd-footer-container"></div>
 
 
       </div>
@@ -378,7 +375,7 @@
 
 
 <button onclick="toggleFullScreen()"
-  class="btn btn-sm btn-fullscreen-button"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
   title="Fullscreen mode"
   data-bs-placement="bottom" data-bs-toggle="tooltip"
 >
@@ -392,25 +389,17 @@
 
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
-    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
-    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
-    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
-  </button>
-`);
-</script>
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button>
 
 
-<script>
-document.write(`
-  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
-  </button>
-`);
-</script>
-<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <span class="fa-solid fa-list"></span>
 </button>
 </div></div>
@@ -542,7 +531,7 @@ display the result on the screen in a table, one can use
 </pre></div>
 </div>
 <p>We can display much more information by modifying the displayed columns:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s1">&#39;nb_squares&#39;</span><span class="p">,</span> <span class="s1">&#39;stratum&#39;</span><span class="p">,</span> <span class="s1">&#39;component&#39;</span><span class="p">,</span> <span class="s1">&#39;regular&#39;</span><span class="p">,</span> <span class="s1">&#39;quasi_regular&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s1">'nb_squares'</span><span class="p">,</span> <span class="s1">'stratum'</span><span class="p">,</span> <span class="s1">'component'</span><span class="p">,</span> <span class="s1">'regular'</span><span class="p">,</span> <span class="s1">'quasi_regular'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 <span class="n">Nb</span> <span class="n">squares</span>  <span class="n">Stratum</span>   <span class="n">Comp</span><span class="o">.</span>  <span class="n">Regular</span>   <span class="n">Quasi</span> <span class="n">regular</span>
 <span class="o">----------------------------------------------------</span>
@@ -552,23 +541,23 @@ display the result on the screen in a table, one can use
 </div>
 <p>And the complete list of columns in the database is obtained through:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">cols</span><span class="p">()</span>
-<span class="p">[</span><span class="s1">&#39;representative&#39;</span><span class="p">,</span>
- <span class="s1">&#39;stratum&#39;</span><span class="p">,</span>
- <span class="s1">&#39;component&#39;</span><span class="p">,</span>
- <span class="s1">&#39;primitive&#39;</span><span class="p">,</span>
- <span class="s1">&#39;quasi_primitive&#39;</span><span class="p">,</span>
- <span class="s1">&#39;orientation_cover&#39;</span><span class="p">,</span>
- <span class="s1">&#39;hyperelliptic&#39;</span><span class="p">,</span>
- <span class="s1">&#39;regular&#39;</span><span class="p">,</span>
- <span class="s1">&#39;quasi_regular&#39;</span><span class="p">,</span>
+<span class="p">[</span><span class="s1">'representative'</span><span class="p">,</span>
+ <span class="s1">'stratum'</span><span class="p">,</span>
+ <span class="s1">'component'</span><span class="p">,</span>
+ <span class="s1">'primitive'</span><span class="p">,</span>
+ <span class="s1">'quasi_primitive'</span><span class="p">,</span>
+ <span class="s1">'orientation_cover'</span><span class="p">,</span>
+ <span class="s1">'hyperelliptic'</span><span class="p">,</span>
+ <span class="s1">'regular'</span><span class="p">,</span>
+ <span class="s1">'quasi_regular'</span><span class="p">,</span>
 <span class="o">...</span>
- <span class="s1">&#39;relative_monodromy_nilpotent&#39;</span><span class="p">,</span>
- <span class="s1">&#39;relative_monodromy_gap_primitive_id&#39;</span><span class="p">,</span>
- <span class="s1">&#39;orientation_stratum&#39;</span><span class="p">,</span>
- <span class="s1">&#39;orientation_genus&#39;</span><span class="p">,</span>
- <span class="s1">&#39;pole_partition&#39;</span><span class="p">,</span>
- <span class="s1">&#39;automorphism_group_order&#39;</span><span class="p">,</span>
- <span class="s1">&#39;automorphism_group_name&#39;</span><span class="p">]</span>
+ <span class="s1">'relative_monodromy_nilpotent'</span><span class="p">,</span>
+ <span class="s1">'relative_monodromy_gap_primitive_id'</span><span class="p">,</span>
+ <span class="s1">'orientation_stratum'</span><span class="p">,</span>
+ <span class="s1">'orientation_genus'</span><span class="p">,</span>
+ <span class="s1">'pole_partition'</span><span class="p">,</span>
+ <span class="s1">'automorphism_group_order'</span><span class="p">,</span>
+ <span class="s1">'automorphism_group_name'</span><span class="p">]</span>
 </pre></div>
 </div>
 <p>Now, we do some simple counting of the number of primitive arithmetic
@@ -577,7 +566,7 @@ Teichmueller curves in H(2) from Hubert-Lelievre and McMullen:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">A</span> <span class="o">=</span> <span class="n">Stratum</span><span class="p">([</span><span class="mi">2</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">17</span><span class="p">):</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">stratum</span><span class="o">=</span><span class="n">A</span><span class="p">,</span> <span class="n">nb_squares</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
-<span class="o">....</span><span class="p">:</span>     <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%2d</span><span class="s2"> </span><span class="si">%d</span><span class="s2">&quot;</span><span class="o">%</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">number_of</span><span class="p">()))</span>
+<span class="o">....</span><span class="p">:</span>     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%2d</span><span class="s2"> </span><span class="si">%d</span><span class="s2">"</span><span class="o">%</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">number_of</span><span class="p">()))</span>
  <span class="mi">3</span> <span class="mi">1</span>
  <span class="mi">4</span> <span class="mi">1</span>
  <span class="mi">5</span> <span class="mi">2</span>
@@ -598,7 +587,7 @@ Teichmueller curves in H(2) from Hubert-Lelievre and McMullen:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">A</span> <span class="o">=</span> <span class="n">Stratum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">20</span><span class="p">):</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">stratum</span><span class="o">=</span><span class="n">A</span><span class="p">,</span> <span class="n">nb_squares</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">primitive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="o">....</span><span class="p">:</span>     <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%2d</span><span class="s2"> </span><span class="si">%d</span><span class="s2">&quot;</span><span class="o">%</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">number_of</span><span class="p">()))</span>
+<span class="o">....</span><span class="p">:</span>     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%2d</span><span class="s2"> </span><span class="si">%d</span><span class="s2">"</span><span class="o">%</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">number_of</span><span class="p">()))</span>
  <span class="mi">4</span> <span class="mi">1</span>
  <span class="mi">5</span> <span class="mi">1</span>
  <span class="mi">6</span> <span class="mi">2</span>
@@ -642,7 +631,7 @@ Teichmueller curves in H(2) from Hubert-Lelievre and McMullen:</p>
 <p>Here is a last example of the list of regular origamis (i.e. such that their
 group of translation acts transitively on the set of squares):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">regular</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s1">&#39;nb_squares&#39;</span><span class="p">,</span> <span class="s1">&#39;stratum&#39;</span><span class="p">,</span> <span class="s1">&#39;automorphism_group_name&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s1">'nb_squares'</span><span class="p">,</span> <span class="s1">'stratum'</span><span class="p">,</span> <span class="s1">'automorphism_group_name'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 <span class="n">Nb</span> <span class="n">squares</span>  <span class="n">Stratum</span>   <span class="n">Automorphism</span>
 <span class="o">----------------------------------</span>
@@ -683,26 +672,26 @@ mantissa, exponent.</p>
 
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">real_tuple_to_data</span><span class="p">((</span><span class="mf">1.23</span><span class="p">,</span><span class="o">-</span><span class="mf">4.0</span><span class="p">))</span>
-<span class="s1">&#39;1h 1 1ijk9vqiyzy -1g -1 18ce53un18g -1e&#39;</span>
+<span class="s1">'1h 1 1ijk9vqiyzy -1g -1 18ce53un18g -1e'</span>
 </pre></div>
 </div>
 <p>We may check that the first part consists of the precision:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;1h&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'1h'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
 <span class="mi">53</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RR</span><span class="o">.</span><span class="n">precision</span><span class="p">()</span>
 <span class="mi">53</span>
 </pre></div>
 </div>
 <p>And then of the two real numbers we input:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">mantissa</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;1ijk9vqiyzy&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">exponent</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;-1g&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'1'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">mantissa</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'1ijk9vqiyzy'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">exponent</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'-1g'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RR</span><span class="p">(</span><span class="n">sign</span> <span class="o">*</span> <span class="n">mantissa</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="n">exponent</span><span class="p">)</span>
 <span class="mf">1.23000000000000</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;-1&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">mantissa</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;18ce53un18g&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">exponent</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;-1e&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'-1'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">mantissa</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'18ce53un18g'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">exponent</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'-1e'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RR</span><span class="p">(</span><span class="n">sign</span> <span class="o">*</span> <span class="n">mantissa</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="n">exponent</span><span class="p">)</span>
 <span class="o">-</span><span class="mf">4.00000000000000</span>
 </pre></div>
@@ -759,7 +748,7 @@ Hubert-Lelievre and McMullen:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">A</span> <span class="o">=</span> <span class="n">Stratum</span><span class="p">([</span><span class="mi">2</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">15</span><span class="p">):</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">stratum</span><span class="o">=</span><span class="n">A</span><span class="p">,</span> <span class="n">nb_squares</span><span class="o">=</span><span class="n">n</span><span class="p">)</span>
-<span class="o">....</span><span class="p">:</span>     <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%2d</span><span class="s2"> </span><span class="si">%d</span><span class="s2">&quot;</span><span class="o">%</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">number_of</span><span class="p">()))</span>
+<span class="o">....</span><span class="p">:</span>     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%2d</span><span class="s2"> </span><span class="si">%d</span><span class="s2">"</span><span class="o">%</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">number_of</span><span class="p">()))</span>
  <span class="mi">3</span> <span class="mi">1</span>
  <span class="mi">4</span> <span class="mi">1</span>
  <span class="mi">5</span> <span class="mi">2</span>
@@ -792,11 +781,16 @@ during the process.</p></li>
 </ul>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
-
-<span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</pre></div>
+</div>
+<p>The bias warning of the Lyapunov exponents fires at random, at its
+nominal rate, on any exponent; a fixed seed keeps this example
+deterministic:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
-<span class="n">sage</span><span class="p">:</span> <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>
-<span class="o">....</span><span class="p">:</span>     <span class="n">db_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="s1">&#39;my_db.db&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>  <span class="c1"># long time</span>
+<span class="o">....</span><span class="p">:</span>     <span class="n">set_random_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="o">....</span><span class="p">:</span>     <span class="n">db_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="s1">'my_db.db'</span><span class="p">)</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">D</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">(</span><span class="n">db_name</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">D</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">Stratum</span><span class="p">([</span><span class="mi">4</span><span class="p">],</span><span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">odd_component</span><span class="p">(),</span> <span class="mi">8</span><span class="p">)</span>  <span class="c1"># optional: gap_packages</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">D</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>                                       <span class="c1"># optional: gap_packages</span>
@@ -822,7 +816,7 @@ during the process.</p></li>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">O</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">O</span><span class="o">.</span><span class="n">cols</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="s2">&quot;representative&quot;</span> <span class="ow">in</span> <span class="n">cols</span>
+<span class="n">sage</span><span class="p">:</span> <span class="s2">"representative"</span> <span class="ow">in</span> <span class="n">cols</span>
 <span class="kc">True</span>
 <span class="n">sage</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">cols</span><span class="p">)</span>
 <span class="mi">45</span>
@@ -896,7 +890,7 @@ database. By default, returns only the found origamis.</p>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">stratum</span><span class="o">=</span><span class="n">Stratum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nb_squares</span><span class="o">=</span><span class="mi">6</span><span class="p">):</span>
-<span class="o">....</span><span class="p">:</span>     <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%s</span><span class="se">\n</span><span class="s2">---------------&quot;</span> <span class="o">%</span> <span class="n">o</span><span class="p">)</span>
+<span class="o">....</span><span class="p">:</span>     <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%s</span><span class="se">\n</span><span class="s2">---------------"</span> <span class="o">%</span> <span class="n">o</span><span class="p">)</span>
 <span class="p">(</span><span class="mi">1</span><span class="p">)(</span><span class="mi">2</span><span class="p">)(</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">6</span><span class="p">)</span>
 <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)(</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">6</span><span class="p">)</span>
 <span class="o">---------------</span>
@@ -918,7 +912,7 @@ database. By default, returns only the found origamis.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="surface_dynamics.flat_surfaces.origamis.origami_database.OrigamiDatabase.rebuild">
-<span class="sig-name descname"><span class="pre">rebuild</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">q</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lyapunov_exponents</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">global_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nb_iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4096</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nb_experiments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.flat_surfaces.origamis.origami_database.OrigamiDatabase.rebuild" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">rebuild</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">q</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lyapunov_exponents</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">global_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">teichmueller_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nb_experiments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.flat_surfaces.origamis.origami_database.OrigamiDatabase.rebuild" title="Link to this definition">#</a></dt>
 <dd><p>Rebuild some of the data for the origami in the query <code class="docutils literal notranslate"><span class="pre">q</span></code>.</p>
 <p>INPUT:</p>
 <ul class="simple">
@@ -928,8 +922,9 @@ database. By default, returns only the found origamis.</p>
 exponents approximation (time consuming).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">global_data</span></code> - boolean - whether or not rebuild global data (time
 and memory consuming).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">nb_experiments</span></code>, <code class="docutils literal notranslate"><span class="pre">nb_iterations</span></code> - integers - option for the
-computation of Lyapunov exponents.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nb_experiments</span></code>, <code class="docutils literal notranslate"><span class="pre">teichmueller_time</span></code> - the number of
+experiments and the Teichmüller time of each in the computation of
+the Lyapunov exponents (see <a class="reference internal" href="#surface_dynamics.flat_surfaces.origamis.origami_database.build_lyapunov_exponents" title="surface_dynamics.flat_surfaces.origamis.origami_database.build_lyapunov_exponents"><code class="xref py py-func docutils literal notranslate"><span class="pre">build_lyapunov_exponents()</span></code></a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">verbose</span></code> - boolean - if True displays nice information in real
 time.</p></li>
 </ul>
@@ -950,12 +945,17 @@ transfer.</p></li>
 </ul>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
-
-<span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</pre></div>
+</div>
+<p>The bias warning of the Lyapunov exponents fires at random, at its
+nominal rate, on any exponent; a fixed seed keeps this example
+deterministic:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
-<span class="n">sage</span><span class="p">:</span> <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>
-<span class="o">....</span><span class="p">:</span>     <span class="n">db1_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="s1">&#39;the_first_one.db&#39;</span><span class="p">)</span>
-<span class="o">....</span><span class="p">:</span>     <span class="n">db2_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="s1">&#39;the_second_one.db&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmpdir</span><span class="p">:</span>  <span class="c1"># long time</span>
+<span class="o">....</span><span class="p">:</span>     <span class="n">set_random_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="o">....</span><span class="p">:</span>     <span class="n">db1_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="s1">'the_first_one.db'</span><span class="p">)</span>
+<span class="o">....</span><span class="p">:</span>     <span class="n">db2_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">tmpdir</span><span class="p">,</span> <span class="s1">'the_second_one.db'</span><span class="p">)</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">D1</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">(</span><span class="n">db1_name</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">D2</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">(</span><span class="n">db2_name</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="o">....</span><span class="p">:</span>     <span class="n">D1</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">Stratum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span><span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">unique_component</span><span class="p">(),</span> <span class="mi">7</span><span class="p">)</span>  <span class="c1"># optional: gap_packages</span>
@@ -995,13 +995,13 @@ and types; and since it is immutable, we can treat these as a guarantee).</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">O</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">O</span><span class="o">.</span><span class="n">query</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">()</span>
-<span class="p">[</span><span class="s1">&#39;representative&#39;</span><span class="p">]</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s2">&quot;nb_squares&quot;</span><span class="p">)</span>
+<span class="p">[</span><span class="s1">'representative'</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s2">"nb_squares"</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">()</span>
-<span class="p">[</span><span class="s1">&#39;nb_squares&#39;</span><span class="p">]</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s2">&quot;veech_group_index&quot;</span><span class="p">,</span><span class="s2">&quot;primitive&quot;</span><span class="p">)</span>
+<span class="p">[</span><span class="s1">'nb_squares'</span><span class="p">]</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s2">"veech_group_index"</span><span class="p">,</span><span class="s2">"primitive"</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">()</span>
-<span class="p">[</span><span class="s1">&#39;veech_group_index&#39;</span><span class="p">,</span> <span class="s1">&#39;primitive&#39;</span><span class="p">]</span>
+<span class="p">[</span><span class="s1">'veech_group_index'</span><span class="p">,</span> <span class="s1">'primitive'</span><span class="p">]</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1032,19 +1032,19 @@ and types; and since it is immutable, we can treat these as a guarantee).</p>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">stratum</span><span class="o">=</span><span class="n">Stratum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span><span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="n">nb_squares</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s1">&#39;teich_curve_genus&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s1">'teich_curve_genus'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">dict</span><span class="p">()</span>
-<span class="p">[{</span><span class="s1">&#39;teich_curve_genus&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
- <span class="p">{</span><span class="s1">&#39;teich_curve_genus&#39;</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
- <span class="p">{</span><span class="s1">&#39;teich_curve_genus&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
- <span class="p">{</span><span class="s1">&#39;teich_curve_genus&#39;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}]</span>
+<span class="p">[{</span><span class="s1">'teich_curve_genus'</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+ <span class="p">{</span><span class="s1">'teich_curve_genus'</span><span class="p">:</span> <span class="mi">1</span><span class="p">},</span>
+ <span class="p">{</span><span class="s1">'teich_curve_genus'</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+ <span class="p">{</span><span class="s1">'teich_curve_genus'</span><span class="p">:</span> <span class="mi">0</span><span class="p">}]</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s1">&#39;pole_partition&#39;</span><span class="p">,</span> <span class="s1">&#39;primitive&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">(</span><span class="s1">'pole_partition'</span><span class="p">,</span> <span class="s1">'primitive'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">dict</span><span class="p">()</span>
-<span class="p">[{</span><span class="s1">&#39;pole_partition&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s1">&#39;primitive&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
- <span class="p">{</span><span class="s1">&#39;pole_partition&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s1">&#39;primitive&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
- <span class="p">{</span><span class="s1">&#39;pole_partition&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s1">&#39;primitive&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
- <span class="p">{</span><span class="s1">&#39;pole_partition&#39;</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s1">&#39;primitive&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">}]</span>
+<span class="p">[{</span><span class="s1">'pole_partition'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s1">'primitive'</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+ <span class="p">{</span><span class="s1">'pole_partition'</span><span class="p">:</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s1">'primitive'</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+ <span class="p">{</span><span class="s1">'pole_partition'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s1">'primitive'</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+ <span class="p">{</span><span class="s1">'pole_partition'</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="s1">'primitive'</span><span class="p">:</span> <span class="kc">False</span><span class="p">}]</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1059,12 +1059,12 @@ into a sql query.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">D</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">((</span><span class="s1">&#39;stratum&#39;</span><span class="p">,</span><span class="s1">&#39;=&#39;</span><span class="p">,</span><span class="n">Stratum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)),</span> <span class="p">(</span><span class="s1">&#39;nb_squares&#39;</span><span class="p">,</span><span class="s1">&#39;&lt;&#39;</span><span class="p">,</span> <span class="mi">13</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">query</span><span class="p">((</span><span class="s1">'stratum'</span><span class="p">,</span><span class="s1">'='</span><span class="p">,</span><span class="n">Stratum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)),</span> <span class="p">(</span><span class="s1">'nb_squares'</span><span class="p">,</span><span class="s1">'&lt;'</span><span class="p">,</span> <span class="mi">13</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">get_query_string</span><span class="p">()</span>
-<span class="s2">&quot;SELECT representative FROM origamis WHERE stratum=&#39;1 1&#39; AND nb_squares&lt;13 ORDER BY nb_squares ASC&quot;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">order</span><span class="p">((</span><span class="s2">&quot;nb_squares&quot;</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="s2">&quot;pole_partition&quot;</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="s2">"SELECT representative FROM origamis WHERE stratum='1 1' AND nb_squares&lt;13 ORDER BY nb_squares ASC"</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">order</span><span class="p">((</span><span class="s2">"nb_squares"</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="s2">"pole_partition"</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">get_query_string</span><span class="p">()</span>
-<span class="s2">&quot;SELECT representative FROM origamis WHERE stratum=&#39;1 1&#39; AND nb_squares&lt;13 ORDER BY nb_squares ASC,pole_partition DESC&quot;</span>
+<span class="s2">"SELECT representative FROM origamis WHERE stratum='1 1' AND nb_squares&lt;13 ORDER BY nb_squares ASC,pole_partition DESC"</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1081,7 +1081,7 @@ entries of columns.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">S</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">(</span><span class="n">read_only</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">query</span><span class="p">((</span><span class="s1">&#39;stratum&#39;</span><span class="p">,</span><span class="s1">&#39;=&#39;</span><span class="p">,</span><span class="n">Stratum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span><span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)),(</span><span class="s1">&#39;nb_squares&#39;</span><span class="p">,</span><span class="s1">&#39;=&#39;</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">S</span><span class="o">.</span><span class="n">query</span><span class="p">((</span><span class="s1">'stratum'</span><span class="p">,</span><span class="s1">'='</span><span class="p">,</span><span class="n">Stratum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span><span class="n">k</span><span class="o">=</span><span class="mi">1</span><span class="p">)),(</span><span class="s1">'nb_squares'</span><span class="p">,</span><span class="s1">'='</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">list</span><span class="p">()</span>
 <span class="p">[(</span><span class="mi">1</span><span class="p">)(</span><span class="mi">2</span><span class="p">)(</span><span class="mi">3</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">6</span><span class="p">)</span>
 <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)(</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">)(</span><span class="mi">2</span><span class="p">)(</span><span class="mi">3</span><span class="p">)(</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">6</span><span class="p">)</span>
@@ -1112,12 +1112,12 @@ to the clause ‘ORDER BY’.</p>
 
 <span class="n">sage</span><span class="p">:</span> <span class="n">O</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">()</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">O</span><span class="o">.</span><span class="n">query</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">order</span><span class="p">((</span><span class="s2">&quot;nb_squares&quot;</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="s2">&quot;pole_partition&quot;</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">order</span><span class="p">((</span><span class="s2">"nb_squares"</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="s2">"pole_partition"</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">get_query_string</span><span class="p">()</span>
-<span class="s1">&#39;SELECT representative FROM origamis ORDER BY nb_squares ASC,pole_partition ASC&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">order</span><span class="p">((</span><span class="s2">&quot;nb_squares&quot;</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+<span class="s1">'SELECT representative FROM origamis ORDER BY nb_squares ASC,pole_partition ASC'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">order</span><span class="p">((</span><span class="s2">"nb_squares"</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">get_query_string</span><span class="p">()</span>
-<span class="s1">&#39;SELECT representative FROM origamis ORDER BY nb_squares DESC&#39;</span>
+<span class="s1">'SELECT representative FROM origamis ORDER BY nb_squares DESC'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1132,8 +1132,8 @@ to the clause ‘ORDER BY’.</p>
 </div>
 <p>There is a problem with show method the SQLQuery:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">O</span> <span class="o">=</span> <span class="n">OrigamiDatabase</span><span class="p">()</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">O</span><span class="o">.</span><span class="n">query</span><span class="p">((</span><span class="s2">&quot;nb_squares&quot;</span><span class="p">,</span><span class="s2">&quot;=&quot;</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">((</span><span class="s2">&quot;stratum&quot;</span><span class="p">,</span><span class="s2">&quot;sum_of_L_exp&quot;</span><span class="p">,</span><span class="s2">&quot;L_exp_approx&quot;</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span> <span class="o">=</span> <span class="n">O</span><span class="o">.</span><span class="n">query</span><span class="p">((</span><span class="s2">"nb_squares"</span><span class="p">,</span><span class="s2">"="</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">cols</span><span class="p">((</span><span class="s2">"stratum"</span><span class="p">,</span><span class="s2">"sum_of_L_exp"</span><span class="p">,</span><span class="s2">"L_exp_approx"</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">q</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 <span class="n">Stratum</span>    <span class="n">Sum</span> <span class="n">of</span> <span class="n">L</span> <span class="n">exp</span>  <span class="n">L</span> <span class="n">exp</span> <span class="n">approx</span>
 <span class="o">---------------------------------------------------------------</span>
@@ -1156,8 +1156,8 @@ to the clause ‘ORDER BY’.</p>
 <dd><p>Test whether the two skeleton <code class="docutils literal notranslate"><span class="pre">sk1</span></code> and <code class="docutils literal notranslate"><span class="pre">sk2</span></code> are equals.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="kn">import</span> <span class="n">are_skeleton_equal</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">sk1</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;table1&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;col1&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;TEXT&#39;</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span> <span class="s1">&#39;col2&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">}}}</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">sk2</span> <span class="o">=</span> <span class="p">{</span><span class="s1">&#39;table1&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;col1&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;TEXT&#39;</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span> <span class="s1">&#39;col2&#39;</span><span class="p">:</span> <span class="p">{</span><span class="s1">&#39;sql&#39;</span><span class="p">:</span> <span class="s1">&#39;INTEGER&#39;</span><span class="p">,</span> <span class="s1">&#39;unique&#39;</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}}</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">sk1</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'table1'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'col1'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'TEXT'</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span> <span class="s1">'col2'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">}}}</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">sk2</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'table1'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'col1'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'TEXT'</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span> <span class="s1">'col2'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'sql'</span><span class="p">:</span> <span class="s1">'INTEGER'</span><span class="p">,</span> <span class="s1">'unique'</span><span class="p">:</span> <span class="kc">False</span><span class="p">}}}</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">are_skeleton_equal</span><span class="p">(</span><span class="n">sk1</span><span class="p">,</span><span class="n">sk2</span><span class="p">)</span>
 <span class="kc">True</span>
 </pre></div>
@@ -1173,10 +1173,10 @@ recomputed from scratch (and may be long).</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">&#39;(1,2)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">'(1,2)'</span><span class="p">,</span> <span class="s1">'(1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_global_data</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">data</span> <span class="o">=</span> <span class="n">build_global_data</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">data</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">%-25s</span><span class="s2"> </span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="n">item</span><span class="p">]))</span>
+<span class="n">sage</span><span class="p">:</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">data</span><span class="p">):</span> <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">%-25s</span><span class="s2"> </span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="n">item</span><span class="p">]))</span>
 <span class="n">max_hom_dim</span>               <span class="mi">2</span>
 <span class="n">max_nb_of_cyls</span>            <span class="mi">2</span>
 <span class="n">min_hom_dim</span>               <span class="mi">1</span>
@@ -1207,12 +1207,12 @@ and <a class="reference internal" href="#surface_dynamics.flat_surfaces.origamis
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">&#39;(1,2)&#39;</span><span class="p">,</span><span class="s1">&#39;(1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">'(1,2)'</span><span class="p">,</span><span class="s1">'(1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">data</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">build_local_data</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>  <span class="c1"># optional: gap_packages</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s1">&#39;stratum&#39;</span><span class="p">]</span>                 <span class="c1"># optional: gap_packages</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s1">'stratum'</span><span class="p">]</span>                 <span class="c1"># optional: gap_packages</span>
 <span class="n">H_2</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s1">&#39;nb_squares&#39;</span><span class="p">]</span>              <span class="c1"># optional: gap_packages</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s1">'nb_squares'</span><span class="p">]</span>              <span class="c1"># optional: gap_packages</span>
 <span class="mi">3</span>
 </pre></div>
 </div>
@@ -1220,17 +1220,34 @@ and <a class="reference internal" href="#surface_dynamics.flat_surfaces.origamis
 
 <dl class="py function">
 <dt class="sig sig-object py" id="surface_dynamics.flat_surfaces.origamis.origami_database.build_lyapunov_exponents">
-<span class="sig-prename descclassname"><span class="pre">surface_dynamics.flat_surfaces.origamis.origami_database.</span></span><span class="sig-name descname"><span class="pre">build_lyapunov_exponents</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nb_iterations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nb_experiments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.flat_surfaces.origamis.origami_database.build_lyapunov_exponents" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">surface_dynamics.flat_surfaces.origamis.origami_database.</span></span><span class="sig-name descname"><span class="pre">build_lyapunov_exponents</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">o</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">teichmueller_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nb_experiments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.flat_surfaces.origamis.origami_database.build_lyapunov_exponents" title="Link to this definition">#</a></dt>
 <dd><p>Compute the lyapunov exponents for the origami <code class="docutils literal notranslate"><span class="pre">o</span></code> and update the
 database.</p>
+<p>The entry <code class="docutils literal notranslate"><span class="pre">L_exp_approx</span></code> holds the approximations of <cite>lambda_2,
+ldots, lambda_g</cite>, without the top exponent 1, computed by
+<code class="docutils literal notranslate"><span class="pre">Origami_dense_pyx.lyapunov_exponents_approx</span></code>
+with <code class="docutils literal notranslate"><span class="pre">nb_experiments</span></code> experiments (default 10) of Teichmüller time
+<code class="docutils literal notranslate"><span class="pre">teichmueller_time</span></code> each (default <cite>2^{16}</cite>).</p>
+<p>On a regular origami, the zeros forced by the automorphism group (see
+<code class="docutils literal notranslate"><span class="pre">Origami_dense_pyx.lyapunov_exponents_forced_zeros</span></code>) are left out of
+the computation and the entry ends with them as exact zeros: the
+estimate of a zero exponent is a bias of order <cite>log T / T</cite> in the
+Teichmüller time <cite>T</cite>, not a fluctuation around zero.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">&#39;(1,2)&#39;</span><span class="p">,</span> <span class="s1">&#39;(1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">'(1,2)'</span><span class="p">,</span> <span class="s1">'(1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">data</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">build_lyapunov_exponents</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">data</span>       <span class="c1"># abs tol .1</span>
-<span class="p">{</span><span class="s1">&#39;L_exp_approx&#39;</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.333348091</span><span class="p">]}</span>
+<span class="p">{</span><span class="s1">'L_exp_approx'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.333348091</span><span class="p">]}</span>
+</pre></div>
+</div>
+<p>Both exponents <cite>lambda_2</cite> and <cite>lambda_3</cite> of the Eierlegende
+Wollmilchsau are forced zeros:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">origamis</span><span class="o">.</span><span class="n">EierlegendeWollmilchsau</span><span class="p">()</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">build_lyapunov_exponents</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
+<span class="p">{</span><span class="s1">'L_exp_approx'</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.000000000000000</span><span class="p">,</span> <span class="mf">0.000000000000000</span><span class="p">]}</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1298,9 +1315,9 @@ database.</p>
 <span class="sig-prename descclassname"><span class="pre">surface_dynamics.flat_surfaces.origamis.origami_database.</span></span><span class="sig-name descname"><span class="pre">data_to_pole_partition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#surface_dynamics.flat_surfaces.origamis.origami_database.data_to_pole_partition" title="Link to this definition">#</a></dt>
 <dd><p>TESTS:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_pole_partition</span><span class="p">(</span><span class="s1">&#39;0aFe&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_pole_partition</span><span class="p">(</span><span class="s1">'0aFe'</span><span class="p">)</span>
 <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">14</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_pole_partition</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_pole_partition</span><span class="p">(</span><span class="s1">''</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
 <span class="kc">True</span>
 </pre></div>
 </div>
@@ -1345,9 +1362,9 @@ database.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_small_positive_integer_tuple</span><span class="p">(</span><span class="s1">&#39;14m&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_small_positive_integer_tuple</span><span class="p">(</span><span class="s1">'14m'</span><span class="p">)</span>
 <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">22</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_small_positive_integer_tuple</span><span class="p">(</span><span class="s1">&#39;&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_small_positive_integer_tuple</span><span class="p">(</span><span class="s1">''</span><span class="p">)</span>
 <span class="p">()</span>
 </pre></div>
 </div>
@@ -1360,7 +1377,7 @@ database.</p>
 <p>For encoding convention, see <cite>meth:stratum_to_data</cite>.</p>
 <p>EXAMPLES:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_stratum</span><span class="p">(</span><span class="s1">&#39;f f 2&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">data_to_stratum</span><span class="p">(</span><span class="s1">'f f 2'</span><span class="p">)</span>
 <span class="n">H_17</span><span class="p">(</span><span class="mi">15</span><span class="o">^</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -1374,7 +1391,7 @@ database.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">pole_partition_to_data</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">format_pole_partition</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-<span class="s1">&#39;0 (3,5,1)&#39;</span>
+<span class="s1">'0 (3,5,1)'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1390,10 +1407,10 @@ convert into ‘15 374’.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">&#39;(1,2)&#39;</span><span class="p">,</span><span class="s1">&#39;(1,3)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">'(1,2)'</span><span class="p">,</span><span class="s1">'(1,3)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">representative_to_data</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">format_representative</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-<span class="s1">&#39;r=12  u=13&#39;</span>
+<span class="s1">'r=12  u=13'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -1411,8 +1428,8 @@ base 36 separated by space.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">12435123</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">integer_tuple_to_data</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span>
-<span class="s1">&#39;0 -7ej03 3&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="mi">36</span><span class="p">),</span> <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">)))</span>
+<span class="s1">'0 -7ej03 3'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="mi">36</span><span class="p">),</span> <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)))</span>
 <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">12435123</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -1431,8 +1448,8 @@ base 36 separated by space.</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">12435123</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">integer_tuple_to_data</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span>
-<span class="s1">&#39;0 -7ej03 3&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="mi">36</span><span class="p">),</span> <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">)))</span>
+<span class="s1">'0 -7ej03 3'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="mi">36</span><span class="p">),</span> <span class="n">s</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">' '</span><span class="p">)))</span>
 <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">12435123</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -1468,7 +1485,7 @@ b, …, z).</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">small_positive_integer_tuple_to_data</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span>
-<span class="s1">&#39;0zp2c&#39;</span>
+<span class="s1">'0zp2c'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">36</span><span class="p">),</span> <span class="n">s</span><span class="p">))</span>
 <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">]</span>
 </pre></div>
@@ -1488,26 +1505,26 @@ mantissa, exponent.</p>
 
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">real_tuple_to_data</span><span class="p">((</span><span class="mf">1.23</span><span class="p">,</span><span class="o">-</span><span class="mf">4.0</span><span class="p">))</span>
-<span class="s1">&#39;1h 1 1ijk9vqiyzy -1g -1 18ce53un18g -1e&#39;</span>
+<span class="s1">'1h 1 1ijk9vqiyzy -1g -1 18ce53un18g -1e'</span>
 </pre></div>
 </div>
 <p>We may check that the first part consists of the precision:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;1h&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'1h'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
 <span class="mi">53</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RR</span><span class="o">.</span><span class="n">precision</span><span class="p">()</span>
 <span class="mi">53</span>
 </pre></div>
 </div>
 <p>And then of the two real numbers we input:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;1&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">mantissa</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;1ijk9vqiyzy&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">exponent</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;-1g&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'1'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">mantissa</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'1ijk9vqiyzy'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">exponent</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'-1g'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RR</span><span class="p">(</span><span class="n">sign</span> <span class="o">*</span> <span class="n">mantissa</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="n">exponent</span><span class="p">)</span>
 <span class="mf">1.23000000000000</span>
 
-<span class="n">sage</span><span class="p">:</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;-1&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">mantissa</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;18ce53un18g&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">exponent</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">&#39;-1e&#39;</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'-1'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">mantissa</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'18ce53un18g'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">exponent</span> <span class="o">=</span> <span class="n">Integer</span><span class="p">(</span><span class="s1">'-1e'</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">RR</span><span class="p">(</span><span class="n">sign</span> <span class="o">*</span> <span class="n">mantissa</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">**</span> <span class="n">exponent</span><span class="p">)</span>
 <span class="o">-</span><span class="mf">4.00000000000000</span>
 </pre></div>
@@ -1535,10 +1552,10 @@ concatenation of the two permutations that define the origami.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sage</span><span class="p">:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">surface_dynamics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 
 <span class="n">sage</span><span class="p">:</span> <span class="kn">import</span><span class="w"> </span><span class="nn">surface_dynamics.flat_surfaces.origamis.origami_database</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">odb</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">&#39;(1,2,3)&#39;</span><span class="p">,</span><span class="s1">&#39;(3,2,1)&#39;</span><span class="p">)</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">'(1,2,3)'</span><span class="p">,</span><span class="s1">'(3,2,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">odb</span><span class="o">.</span><span class="n">representative_to_data</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
-<span class="s1">&#39;120201&#39;</span>
-<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">&#39;(1,2,4,3)(5,7,6)(10,9)&#39;</span><span class="p">,</span><span class="s1">&#39;(10,8,6,2,4,3,1)&#39;</span><span class="p">)</span>
+<span class="s1">'120201'</span>
+<span class="n">sage</span><span class="p">:</span> <span class="n">o</span> <span class="o">=</span> <span class="n">Origami</span><span class="p">(</span><span class="s1">'(1,2,4,3)(5,7,6)(10,9)'</span><span class="p">,</span><span class="s1">'(10,8,6,2,4,3,1)'</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">representative_to_data</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="nb">str</span><span class="p">)</span>
 <span class="kc">True</span>
@@ -1572,7 +1589,7 @@ b, …, z).</p>
 <span class="n">sage</span><span class="p">:</span> <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span> <span class="o">=</span> <span class="n">odb</span><span class="o">.</span><span class="n">small_positive_integer_tuple_to_data</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
 <span class="n">sage</span><span class="p">:</span> <span class="n">s</span>
-<span class="s1">&#39;0zp2c&#39;</span>
+<span class="s1">'0zp2c'</span>
 <span class="n">sage</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">Integer</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">36</span><span class="p">),</span> <span class="n">s</span><span class="p">))</span>
 <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">12</span><span class="p">]</span>
 </pre></div>
@@ -1640,14 +1657,16 @@ b, …, z).</p>
             
             
               
-                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
 
 
-  <div class="sidebar-secondary-item">
-  <div class="page-toc tocsection onthispage">
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
     <i class="fa-solid fa-list"></i> Contents
   </div>
-  <nav class="bd-toc-nav page-toc">
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.flat_surfaces.origamis.origami_database.EnhancedSQLQuery"><code class="docutils literal notranslate"><span class="pre">EnhancedSQLQuery</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#surface_dynamics.flat_surfaces.origamis.origami_database.L_exp_approx_to_data"><code class="docutils literal notranslate"><span class="pre">L_exp_approx_to_data()</span></code></a></li>
@@ -1746,8 +1765,8 @@ By the surface-dynamics authors
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script src="../../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
-<script src="../../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
 
   <footer class="bd-footer">
   </footer>
