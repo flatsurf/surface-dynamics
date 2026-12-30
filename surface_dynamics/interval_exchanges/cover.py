@@ -699,7 +699,7 @@ class PermutationCover:
     @cached_method
     def automorphism_group(self):
         r"""
-        Return the Deck group of the cover.
+        Return the deck group of the cover.
 
         EXAMPLES::
 
@@ -722,7 +722,7 @@ class PermutationCover:
 
     def stratum(self, fake_zeros=True):
         r"""
-        Return the stratum of the covering translation surface.
+        Return the stratum of the covering translation or half-translation surface.
 
         EXAMPLES::
 
@@ -800,7 +800,17 @@ class PermutationCover:
 
     def isotypic_projection_matrix(self, i, floating_point=False):
         r"""
-        TESTS::
+        Return the projection onto the ``i``-th isotypic component.
+
+        INPUT:
+
+        - ``i`` -- integer
+
+        - ``floating_point`` -- boolean (default ``False``), if ``False`` return
+          an exact SageMath matrix and if ``True`` return a numpy array of
+          floating point numbers
+
+        EXAMPLES::
 
             sage: from surface_dynamics import *
             sage: p = iet.GeneralizedPermutation('a b b','c c a')
@@ -1615,7 +1625,7 @@ class PermutationCover:
                                   return_covariance=False, zero_test=False,
                                   isotypic_group='deck'):
         r"""
-        Compute the H^+ Lyapunov exponents in  the covering locus.
+        Compute the H^+ Lyapunov exponents in the covering locus.
 
         This method calls a C-library that performs renormalization (i.e. Rauzy
         induction and orthogonalization of vectors under the Kontsevich-Zorich
@@ -2822,11 +2832,7 @@ class RegularCover(PermutationCover):
         self._gap_elts = list(map(to_gap, gap_elts))
 
         # monodromy as permutations
-        try:
-            d = self._grp.cardinality()
-        except AttributeError:
-            # cardinality not implemented yet on GroupLibGAP
-            d = self._grp._libgap.Size().sage()
+        d = self._grp.cardinality()
 
         plist = []
         Glist = self._gap_grp.AsList()
@@ -2836,25 +2842,58 @@ class RegularCover(PermutationCover):
         PermutationCover.__init__(self, base, d, plist)
 
     def group(self):
+        r"""
+        Return the (multiplicative) deck group of this regular cover.
+
+        EXAMPLES::
+
+            sage: from surface_dynamics import *
+            sage: p = iet.Permutation('a b c', 'c b a')
+            sage: G = Zmod(3)
+            sage: pp = p.regular_cover(G, [1, 0, 2])
+            sage: pp.group()
+            Multiplicative Abelian group isomorphic to C3
+        """
         return self._grp
 
     def __repr__(self) -> str:
         return 'Regular cover of degree {} with group {} of the permutation:\n{}'.format(self.degree(), self.group(), str(self._base))
 
     def monodromy(self):
+        r"""
+        Return the list of group elements that determine this regular cover.
+
+        EXAMPLES::
+
+            sage: from surface_dynamics import *
+            sage: p = iet.Permutation('a b c', 'c b a')
+            sage: G = Zmod(3)
+            sage: pp = p.regular_cover(G, [1, 0, 2])
+            sage: pp.monodromy()
+            [f, 1, f^2]
+        """
         return self._elts
 
     def degree(self):
-        try:
-            from sage.rings.integer_ring import ZZ
-            d = ZZ(self._grp.cardinality())
-        except AttributeError:
-            # cardinality not implemented yet on GroupLibGAP
-            d = self._grp._libgap.Size().sage()
-        return d
+        r"""
+        Return the degree of this regular cover, the cardinality of its deck
+        group.
+
+        EXAMPLES::
+
+            sage: from surface_dynamics import *
+            sage: p = iet.Permutation('a b c', 'c b a')
+            sage: G = Zmod(3)
+            sage: pp = p.regular_cover(G, [1, 0, 2])
+            sage: pp.degree()
+            3
+        """
+        return self._grp.cardinality()
 
     def profile(self):
         r"""
+        Return the singularity profile of this iet cover.
+
         TESTS::
 
             sage: from surface_dynamics import *
@@ -2917,6 +2956,8 @@ class RegularCover(PermutationCover):
 
     def is_orientable(self) -> bool:
         r"""
+        Return whether this regular cover parametrizes translation surfaces.
+
         EXAMPLES::
 
             sage: from surface_dynamics import *

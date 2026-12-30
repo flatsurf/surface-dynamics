@@ -45,6 +45,11 @@
   square-tiled surfaces", which tests the regular examples of Matheus,
   Yoccoz and Zmiaikou.
 
+* Added ``origamis.RegularOrigami``, the regular origami of a finite group with
+  two generators: its squares are the elements of the group, and the two
+  generators give the right and the top neighbours. The group and the
+  generators come from SageMath or from libgap.
+
 * Added the argument ``orthogonalization_time`` to the Lyapunov exponents
   computations of interval exchanges and of their covers
   (``PermutationCover.lyapunov_exponents_H_plus``,

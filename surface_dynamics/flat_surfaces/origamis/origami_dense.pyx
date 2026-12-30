@@ -1848,8 +1848,9 @@ cdef class Origami_dense_pyx:
         Approximation of Lyapunov exponents of the Kontsevich-Zorich cocycle.
 
         An origami defines a Teichmuller curve in the moduli space of
-        translation surfaces. The Kontsevich-Zorich cocycle above this
-        Teichmuller curve (for the Haar measure) has the following form
+        translation surfaces. The Lyapunov exponents of the Kontsevich-Zorich
+        cocycle on the cohomology bundle above this Teichmuller curve (for the
+        Haar measure) have the following form
 
         .. MATH::
 
@@ -1858,12 +1859,12 @@ cdef class Origami_dense_pyx:
 
         This function returns the approximations of `\lambda_1, \lambda_2,
         \ldots, \lambda_g` as a list, the computed `\lambda_1` close to 1
-        included. With an involution `S` of the squares that commutes with
-        `r` and `u`, the cocycle splits into the parts `E^+` and `E^-`
-        invariant and anti-invariant by `S`, and the function returns the
-        pair of their exponents: those of `E^+`, the cohomology of the
-        quotient of genus `g'`, start with the 1; those of `E^-`, the `g -
-        g'` exponents `\lambda_1^-, \lambda_2^-, \ldots`, have no 1.
+        included.
+
+        If the origami has non-trivial automorphism group, then the cocycle
+        splits. Several options control the computation of this splitting:
+        ``involution``, ``isotypic_decomposition``, ``isotypic_group``,
+        ``return_char``.
 
         The computation runs the code of the interval exchanges on the cover
         ``iet.Permutation('a b', 'b a').cover([self.r(), self.u()])`` of the
@@ -4062,6 +4063,16 @@ cdef class Origami_dense_pyx:
         - ``'zeros'`` -- the number of zeros forced among the Lyapunov
           exponents `\lambda_2, \ldots, \lambda_g` (counting the two
           characters of a complex pair)
+
+        .. TODO::
+
+            The formulas assume a torus as base with a single branch point:
+            the multiplicity `\dim \chi - m_0` and the Hodge multiplicity `q`
+            read the eigenvalues of the single commutator `c`. A regular
+            cover of a surface of higher genus or with several branch points
+            (:class:`~surface_dynamics.interval_exchanges.cover.RegularCover`)
+            needs one such term for the local monodromy of each branch point
+            and a term for the genus of the base (Chevalley-Weil formula).
 
         EXAMPLES:
 
