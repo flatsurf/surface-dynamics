@@ -118,39 +118,39 @@ def iet_from_pyintervalxt(T, alphabet=None):
 
     EXAMPLES::
 
-        sage: import pyintervalxt  # optional: gmpxxyy  # optional: pyintervalxt
+        sage: import pyintervalxt  # optional: pyintervalxt
         sage: from surface_dynamics.interval_exchanges.conversion import iet_from_pyintervalxt
         sage: perm = (int(1), int(0))
-        sage: T = pyintervalxt.IntervalExchangeTransformation((int(18), int(3)), perm)  # optional: gmpxxyy  # optional: pyintervalxt
-        sage: iet_from_pyintervalxt(T)  # optional: gmpxxyy  # optional: pyintervalxt
+        sage: T = pyintervalxt.IntervalExchangeTransformation((int(18), int(3)), perm)  # optional: pyintervalxt
+        sage: iet_from_pyintervalxt(T)  # optional: pyintervalxt
         Interval exchange transformation of [0, 21[ with permutation
         a b
         b a
 
-        sage: from cppyy.gbl import mpz_class  # optional: gmpxxyy  # optional: pyintervalxt
-        sage: l1 = mpz_class(12384758375127328356724597182479485)  # optional: gmpxxyy  # optional: pyintervalxt
-        sage: l2 = mpz_class(571349847513463874558781940004928374)  # optional: gmpxxyy  # optional: pyintervalxt
+        sage: from cppyy.gbl import mpz_class  # optional: gmpxxyy
+        sage: l1 = mpz_class(12384758375127328356724597182479485)  # optional: gmpxxyy
+        sage: l2 = mpz_class(571349847513463874558781940004928374)  # optional: gmpxxyy
         sage: T = pyintervalxt.IntervalExchangeTransformation((l1, l2), perm)  # optional: gmpxxyy  # optional: pyintervalxt
         sage: iet_from_pyintervalxt(T)  # optional: gmpxxyy  # optional: pyintervalxt
         Interval exchange transformation of [0, 583734605888591187546058532203790336[ with permutation
         a b
         b a
 
-        sage: from cppyy.gbl import mpq_class  # optional: gmpxxyy  # optional: pyintervalxt
-        sage: l1 = mpq_class(1, 123847585)  # optional: gmpxxyy  # optional: pyintervalxt
-        sage: l2 = mpq_class(4928374, 3)  # optional: gmpxxyy  # optional: pyintervalxt
+        sage: from cppyy.gbl import mpq_class  # optional: gmpxxyy
+        sage: l1 = mpq_class(1, 123847585)  # optional: gmpxxyy
+        sage: l2 = mpq_class(4928374, 3)  # optional: gmpxxyy
         sage: T = pyintervalxt.IntervalExchangeTransformation((l1, l2), perm)  # optional: gmpxxyy  # optional: pyintervalxt
         sage: iet_from_pyintervalxt(T)  # optional: gmpxxyy  # optional: pyintervalxt
         Interval exchange transformation of [0, 610367217876793/371542755[ with permutation
         a b
         b a
 
-        sage: from pyeantic.real_embedded_number_field import RealEmbeddedNumberField  # optional: pyeantic  # optional: pyintervalxt
+        sage: from pyeantic.real_embedded_number_field import RealEmbeddedNumberField  # optional: pyeantic
         sage: x = polygen(QQ)
         sage: K.<sqrt2> = NumberField(x^2 - 2, embedding=AA(2).sqrt())
-        sage: L = RealEmbeddedNumberField(K)  # optional: pyeantic  # optional: pyintervalxt
-        sage: l1 = L(sqrt2).renf_elem  # optional: pyeantic  # optional: pyintervalxt
-        sage: l2 = L(4*sqrt2 - 3).renf_elem  # optional: pyeantic  # optional: pyintervalxt
+        sage: L = RealEmbeddedNumberField(K)  # optional: pyeantic
+        sage: l1 = L(sqrt2).renf_elem  # optional: pyeantic
+        sage: l2 = L(4*sqrt2 - 3).renf_elem  # optional: pyeantic
         sage: T = pyintervalxt.IntervalExchangeTransformation((l1, l2), perm)  # optional: pyeantic  # optional: pyintervalxt
         sage: iet_from_pyintervalxt(T)  # optional: pyeantic  # optional: pyintervalxt
         Interval exchange transformation of [0, 5*sqrt2 - 3[ with permutation

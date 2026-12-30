@@ -82,4 +82,6 @@ linkcheck_ignore = [
     r'https://repology.org/project/python:surface-dynamics/packages',
     # bugseng/PPL limits requests by GitHub runners so this URL incorrectly is reported as broken in the CI.
     r'https://www.bugseng.com/ppl',
+    # Zenodo refuses requests by GitHub runners (403) so this URL incorrectly is reported as broken in the CI.
+    r'https://doi.org/10.5281/zenodo.13356803',
 ]

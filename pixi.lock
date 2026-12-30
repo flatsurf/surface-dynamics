@@ -2,13 +2,13 @@ version: 7
 platforms:
 - name: linux-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=x86_64
 - name: osx-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __osx=13.0
   - __archspec=0=x86_64
 environments:
@@ -135,6 +135,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.10-h7cc23a3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.10-np2py314h79f1162_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py314hd3a7d6b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1.p5-ha34ca2f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sirocco-2.1.1-ha2cd14c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
@@ -395,6 +396,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.10-hd115831_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.10-np2py314hf1a09e7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py314h0c5b323_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1.p5-h20094f1_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sirocco-2.1.1-hd3b01ec_0.conda
@@ -574,6 +576,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.10-h7cc23a3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.10-np2py313h29e62f1_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py313hb5f73ae_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1.p5-ha34ca2f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sirocco-2.1.1-ha2cd14c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sqlalchemy-2.1.8-py313hd42f317_0.conda
@@ -1051,6 +1054,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.10-hd115831_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.10-np2py314hf1a09e7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py314h0c5b323_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1.p5-h20094f1_1.conda
@@ -1223,6 +1227,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.0-py311h0af1a61_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.2.1.p3-h1ea75ed_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -1533,6 +1538,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.0-py311h2cc7121_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.2.1.p3-hac851df_2.conda
@@ -1665,6 +1671,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.0-py311h0af1a61_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.2.1.p3-h1ea75ed_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -1917,6 +1924,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.0-py311h2cc7121_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.2.1.p3-hac851df_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.0.1-hf0c8a7f_0.conda
@@ -2079,6 +2087,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.1-py311h0af1a61_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.2.1.p3-h1ea75ed_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -2389,6 +2398,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.1-py311h2cc7121_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.2.1.p3-hac851df_2.conda
@@ -2521,6 +2531,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.1-py311h0af1a61_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.2.1.p3-h1ea75ed_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -2773,6 +2784,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.1-py311h2cc7121_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.2.1.p3-hac851df_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.0.1-hf0c8a7f_0.conda
@@ -2938,6 +2950,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.10-h7cc23a3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.10-np2py314h79f1162_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py314hd3a7d6b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1.p5-ha34ca2f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sirocco-2.1.1-ha2cd14c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
@@ -3254,6 +3267,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.10-hd115831_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.10-np2py314hf1a09e7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py314h0c5b323_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1.p5-h20094f1_1.conda
@@ -3390,6 +3404,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.10-h7cc23a3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.10-np2py314h79f1162_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py314hd3a7d6b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1.p5-ha34ca2f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sirocco-2.1.1-ha2cd14c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
@@ -3650,6 +3665,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.10-hd115831_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.10-np2py314hf1a09e7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py314h0c5b323_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1.p5-h20094f1_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sirocco-2.1.1-hd3b01ec_0.conda
@@ -3813,6 +3829,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.2-py311hbe93d5b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.3.2.p8-h1ea75ed_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -4123,6 +4140,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.2-py311hf9b2163_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.3.2.p8-h4b0608c_1.conda
@@ -4255,6 +4273,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.2-py311hbe93d5b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.3.2.p8-h1ea75ed_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -4507,6 +4526,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.2-py311hf9b2163_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.3.2.p8-h4b0608c_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.0.1-hf0c8a7f_0.conda
@@ -4666,6 +4686,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.3-py312h6627be4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py312h54fa4ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.3.2.p8-h33f5c3f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -4977,6 +4998,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.3-py312hcc179ff_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py312h6309490_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.3.2.p8-h0d51a9f_1.conda
@@ -5107,6 +5129,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.3-py312h6627be4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py312h54fa4ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.3.2.p8-h33f5c3f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -5361,6 +5384,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.3-py312hcc179ff_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py312h6309490_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.3.2.p8-h0d51a9f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.0.1-hf0c8a7f_0.conda
@@ -5520,6 +5544,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.4-py312h38178fd_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py312h54fa4ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.3.2.p8-h33f5c3f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -5831,6 +5856,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.4-py312h1f73b89_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py312h6309490_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.3.2.p8-h0d51a9f_1.conda
@@ -5961,6 +5987,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.4-py312h38178fd_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py312h54fa4ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.3.2.p8-h33f5c3f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -6215,6 +6242,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.4-py312h1f73b89_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py312h6309490_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.3.2.p8-h0d51a9f_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.0.1-hf0c8a7f_0.conda
@@ -6365,6 +6393,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.5-py312h6fe95cb_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py312h54fa4ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.0-hc910cb2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -6662,6 +6691,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.5-py312h73cc695_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py312h6309490_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.0-h604985e_1.conda
@@ -6792,6 +6822,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.5-py312h6fe95cb_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py312h54fa4ab_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.0-hc910cb2_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -7046,6 +7077,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.5-py312h73cc695_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py312h6309490_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.0-h604985e_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.0.1-hf0c8a7f_0.conda
@@ -7205,6 +7237,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.6-py312h047bf7c_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py312he827f4e_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1-h7ee4ccf_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -7516,6 +7549,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.6-py312h4918fa4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py312hbbb90ee_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1-haa275bf_1.conda
@@ -7646,6 +7680,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.6-py312h047bf7c_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py312he827f4e_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1-h7ee4ccf_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -7900,6 +7935,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.6-py312h4918fa4_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py312hbbb90ee_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1-haa275bf_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.0.1-hf0c8a7f_0.conda
@@ -8059,6 +8095,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.7-py312h95f2bd0_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py312he827f4e_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1-he05be84_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -8370,6 +8407,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.7-py312he1355b3_3.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py312hbbb90ee_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1-h49d23d5_2.conda
@@ -8500,6 +8538,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.7-py312h95f2bd0_3.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py312he827f4e_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1-he05be84_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -8754,6 +8793,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.7-py312he1355b3_3.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py312hbbb90ee_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1-h49d23d5_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.1.0-h8616949_0.conda
@@ -8915,6 +8955,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.8-np2py313h99781f1_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py313hb5f73ae_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1.p5-h0d6ddee_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sirocco-2.1.1-ha2cd14c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
@@ -9229,6 +9270,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.8-np2py313h094c271_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py313h6be2641_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1.p5-hca1a512_0.conda
@@ -9361,6 +9403,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.8-np2py313h99781f1_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py313hb5f73ae_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1.p5-h0d6ddee_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sirocco-2.1.1-ha2cd14c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
@@ -9619,6 +9662,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.8-np2py313h094c271_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py313h6be2641_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1.p5-hca1a512_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sirocco-2.1.1-hd3b01ec_0.conda
@@ -9782,6 +9826,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.9-np2py314h48e75e5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py314hd3a7d6b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1.p5-h0d6ddee_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sirocco-2.1.1-ha2cd14c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
@@ -10095,6 +10140,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.9-np2py314h2002717_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py314h0c5b323_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1.p5-hca1a512_0.conda
@@ -10228,6 +10274,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-10.9-np2py314h48e75e5_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py314hd3a7d6b_4.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.4.1.p5-h0d6ddee_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sirocco-2.1.1-ha2cd14c_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.1.0-hb03c661_0.conda
@@ -10485,6 +10532,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-10.9-np2py314h2002717_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py314h0c5b323_4.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.4.1.p5-hca1a512_0.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sirocco-2.1.1-hd3b01ec_0.conda
@@ -10648,6 +10696,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-9.8-py311h9409a4c_5.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.2.1.p3-h1ea75ed_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -10958,6 +11007,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-9.8-py311h3b1e84e_5.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.2.1.p3-hac851df_2.conda
@@ -11090,6 +11140,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/rw-0.9-hd590300_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagelib-9.8-py311h9409a4c_5.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/sagemath-db-conway-polynomials-0.5.0-ha878542_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.2.1.p3-h1ea75ed_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/symmetrica-3.0.1-hcb278e6_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
@@ -11342,6 +11393,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-64/rw-0.9-h10d778d_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagelib-9.8-py311h3b1e84e_5.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sagemath-db-conway-polynomials-0.5.0-h033912b_1.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-codesign-0.1.3-h8c25ef7_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/singular-4.2.1.p3-hac851df_2.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-64/symmetrica-3.0.1-hf0c8a7f_0.conda
@@ -12336,7 +12388,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/debugpy?source=compressed-mapping
+  - pkg:pypi/debugpy?source=hash-mapping
   run_exports: {}
   size: 2844460
   timestamp: 1793558452448
@@ -17827,6 +17879,118 @@ packages:
   run_exports: {}
   size: 163058
   timestamp: 1605282291322
+- conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py311hbe70eeb_1.conda
+  sha256: 3ae2ff1d1cc5930de2ca6ac03216118bdf13b2af6098e28e827f1ba25bfcbc4e
+  md5: 089de2ee37e4e19885c985a4fe4aaf14
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libblas >=3.9.0,<4.0a0
+  - libcblas >=3.9.0,<4.0a0
+  - libgcc >=14
+  - libgfortran
+  - libgfortran5 >=14.3.0
+  - liblapack >=3.9.0,<4.0a0
+  - libstdcxx >=14
+  - numpy <2.7
+  - numpy >=1.23,<3
+  - numpy >=1.25.2
+  - python >=3.11,<3.12.0a0
+  - python_abi 3.11.* *_cp311
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 17303931
+  timestamp: 1779874783665
+- conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.17.1-py312h54fa4ab_1.conda
+  sha256: d5ac05ad45c0d48731eb189c2cbb2bb99f0e3cb7e1acaad373cb2f1f2597fc75
+  md5: 15995ecb2ef890778ba9a3750190f09d
+  depends:
+  - __glibc >=2.17,<3.0.a0
+  - libblas >=3.9.0,<4.0a0
+  - libcblas >=3.9.0,<4.0a0
+  - libgcc >=14
+  - libgfortran
+  - libgfortran5 >=14.3.0
+  - liblapack >=3.9.0,<4.0a0
+  - libstdcxx >=14
+  - numpy <2.7
+  - numpy >=1.23,<3
+  - numpy >=1.25.2
+  - python >=3.12,<3.13.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 16828243
+  timestamp: 1779874781187
+- conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py312he827f4e_4.conda
+  sha256: a07178410c89fedf6e8e45be236d6db664293651a1ed71ff0a5595e3b3623e05
+  md5: 4575d22c0fd54c8188ec251ee1d44578
+  depends:
+  - python
+  - numpy <2.8
+  - numpy >=2.0.0
+  - libgfortran5 >=15.3.0
+  - libgfortran
+  - libgcc >=15
+  - libstdcxx >=15
+  - __glibc >=2.17,<3.0.a0
+  - python_abi 3.12.* *_cp312
+  - libcblas >=3.9.0,<4.0a0
+  - libblas >=3.9.0,<4.0a0
+  - numpy >=1.25,<3
+  - liblapack >=3.9.0,<4.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 17859391
+  timestamp: 1795136062557
+- conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py313hb5f73ae_4.conda
+  sha256: 2054e851c58e4a973feb3da5384e3fb7852c7e28cc092536538b2d37d039e1db
+  md5: 0cc2536dec30d36fb1d6478529a1f5bf
+  depends:
+  - python
+  - numpy <2.8
+  - numpy >=2.0.0
+  - libgcc >=15
+  - libstdcxx >=15
+  - __glibc >=2.17,<3.0.a0
+  - libgfortran5 >=15.3.0
+  - libgfortran
+  - numpy >=1.25,<3
+  - libblas >=3.9.0,<4.0a0
+  - libcblas >=3.9.0,<4.0a0
+  - liblapack >=3.9.0,<4.0a0
+  - python_abi 3.13.* *_cp313
+  license: BSD-3-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/scipy?source=compressed-mapping
+  run_exports: {}
+  size: 18075472
+  timestamp: 1795136026086
+- conda: https://conda.anaconda.org/conda-forge/linux-64/scipy-1.18.1-py314hd3a7d6b_4.conda
+  sha256: 4451083282eb89c89453c2ac53eda7a3cd0d603cc5b9afcae2296b090fd7b5e5
+  md5: 39e55bd564b1b5186547ab8b2fd52146
+  depends:
+  - python
+  - numpy <2.8
+  - numpy >=2.0.0
+  - __glibc >=2.17,<3.0.a0
+  - libstdcxx >=15
+  - libgcc >=15
+  - libgfortran5 >=15.3.0
+  - libgfortran
+  - numpy >=1.25,<3
+  - liblapack >=3.9.0,<4.0a0
+  - libblas >=3.9.0,<4.0a0
+  - python_abi 3.14.* *_cp314
+  - libcblas >=3.9.0,<4.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 18159268
+  timestamp: 1795136047410
 - conda: https://conda.anaconda.org/conda-forge/linux-64/singular-4.2.1.p3-h1ea75ed_2.conda
   sha256: 066f4702da17e1aa49b4dde7f04097a9100bc11ceefe67ecfcc0d7411f54d51d
   md5: 5517ed3cc8d11d7d458a5cdb73ca996a
@@ -18023,7 +18187,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/sqlalchemy?source=compressed-mapping
+  - pkg:pypi/sqlalchemy?source=hash-mapping
   run_exports: {}
   size: 4290084
   timestamp: 1793775693838
@@ -20703,7 +20867,7 @@ packages:
   license: MIT
   license_family: MIT
   purls:
-  - pkg:pypi/brotli?source=compressed-mapping
+  - pkg:pypi/brotli?source=hash-mapping
   run_exports: {}
   size: 386022
   timestamp: 1792654689951
@@ -26094,7 +26258,7 @@ packages:
   license: BSD-3-Clause
   license_family: BSD
   purls:
-  - pkg:pypi/pyzmq?source=compressed-mapping
+  - pkg:pypi/pyzmq?source=hash-mapping
   run_exports: {}
   size: 202161
   timestamp: 1793791839063
@@ -27067,6 +27231,116 @@ packages:
   run_exports: {}
   size: 163023
   timestamp: 1605282310790
+- conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py311h556693a_1.conda
+  sha256: 4e68affca9e1d14cdb1fe6910c459ec4bd01b1217a867f7cfbf40830951f80aa
+  md5: 972007d34efaf5755603391a91e7d50f
+  depends:
+  - __osx >=11.0
+  - libblas >=3.9.0,<4.0a0
+  - libcblas >=3.9.0,<4.0a0
+  - libcxx >=19
+  - libgfortran
+  - libgfortran5 >=14.3.0
+  - liblapack >=3.9.0,<4.0a0
+  - numpy <2.7
+  - numpy >=1.23,<3
+  - numpy >=1.25.2
+  - python >=3.11,<3.12.0a0
+  - python_abi 3.11.* *_cp311
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 15513987
+  timestamp: 1779875850168
+- conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.17.1-py312h6309490_1.conda
+  sha256: 4b3663a4f1a92c881ba0fc4d317eee04831adc44400d85bac5b27c503445f6ad
+  md5: 284f71322e48e8ae8ce23d48356df042
+  depends:
+  - __osx >=11.0
+  - libblas >=3.9.0,<4.0a0
+  - libcblas >=3.9.0,<4.0a0
+  - libcxx >=19
+  - libgfortran
+  - libgfortran5 >=14.3.0
+  - liblapack >=3.9.0,<4.0a0
+  - numpy <2.7
+  - numpy >=1.23,<3
+  - numpy >=1.25.2
+  - python >=3.12,<3.13.0a0
+  - python_abi 3.12.* *_cp312
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 15137152
+  timestamp: 1779876260804
+- conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py312hbbb90ee_4.conda
+  sha256: 9ba1138aa449a677d6ffbac673f3d447cad6f22de83e51fd09c70bbb55186dc3
+  md5: 36d5b4aa2984418c833de2efe1f0bceb
+  depends:
+  - python
+  - numpy <2.8
+  - numpy >=2.0.0
+  - libcxx >=21
+  - __osx >=11.0
+  - libgfortran5 >=15.3.0
+  - libgfortran
+  - libgcc >=15
+  - libcblas >=3.9.0,<4.0a0
+  - python_abi 3.12.* *_cp312
+  - numpy >=1.25,<3
+  - libblas >=3.9.0,<4.0a0
+  - liblapack >=3.9.0,<4.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 16121884
+  timestamp: 1795136061406
+- conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py313h6be2641_4.conda
+  sha256: 061eeaf32bb35efbb187e27888a92f8dc44851ae7f8ceeb67896dbe844a43aba
+  md5: 6b5f4b87430399033aace9d8abdb19b0
+  depends:
+  - python
+  - numpy <2.8
+  - numpy >=2.0.0
+  - __osx >=11.0
+  - libcxx >=21
+  - libgfortran5 >=15.3.0
+  - libgfortran
+  - libgcc >=15
+  - libcblas >=3.9.0,<4.0a0
+  - numpy >=1.25,<3
+  - libblas >=3.9.0,<4.0a0
+  - python_abi 3.13.* *_cp313
+  - liblapack >=3.9.0,<4.0a0
+  license: BSD-3-Clause
+  license_family: BSD
+  run_exports: {}
+  size: 16438406
+  timestamp: 1795136052494
+- conda: https://conda.anaconda.org/conda-forge/osx-64/scipy-1.18.1-py314h0c5b323_4.conda
+  sha256: 9e588bea71d6d7b394d0e3aa714beb0820bcdef45b330ed5d5fba62d2839aa34
+  md5: a80e88b8624381722de8981e67ced8bd
+  depends:
+  - python
+  - numpy <2.8
+  - numpy >=2.0.0
+  - libgfortran5 >=15.3.0
+  - libgfortran
+  - libgcc >=15
+  - __osx >=11.0
+  - libcxx >=21
+  - liblapack >=3.9.0,<4.0a0
+  - numpy >=1.25,<3
+  - libblas >=3.9.0,<4.0a0
+  - libcblas >=3.9.0,<4.0a0
+  - python_abi 3.14.* *_cp314
+  license: BSD-3-Clause
+  license_family: BSD
+  purls:
+  - pkg:pypi/scipy?source=hash-mapping
+  run_exports: {}
+  size: 16531632
+  timestamp: 1795136062620
 - conda: https://conda.anaconda.org/conda-forge/osx-64/sigtool-0.1.3-h8c25ef7_1.conda
   sha256: 0ff3d8efd911571d11abecd3deec0adf1841274f5842559fed9bcf430a35bf11
   md5: f22e23c457b5582b8b63f88b2f865b69

@@ -367,6 +367,14 @@ class TeichmuellerCurveOfOrigami_class(TeichmuellerCurve):
             sage: o.sum_of_lyapunov_exponents()
             3/2
 
+        On a torus the sum is 1::
+
+            sage: o = Origami('(1,2,3,4)','(1,2,3,4)')
+            sage: o.stratum()
+            H_1(0)
+            sage: o.sum_of_lyapunov_exponents()
+            1
+
         ALGORITHM:
 
         Kontsevich-Zorich formula
@@ -374,7 +382,7 @@ class TeichmuellerCurveOfOrigami_class(TeichmuellerCurve):
         K = Integer(1)/Integer(12) * sum(Integer(m)*Integer(m+2)/Integer(m+1) for m in self.stratum().signature())
         KK = 0
         for o in self._mapping:
-            KK += sum(Rational((w, h)) for h, w in o.widths_and_heights())
+            KK += sum(Rational((height, width)) for width, height in o.widths_and_heights())
         return K + Integer(1)/Integer(len(self._mapping)) * KK
 
     # TODO: mysterious signs and interversion problems...

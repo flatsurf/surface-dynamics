@@ -40,7 +40,7 @@ sage: o
 sage: o.sum_of_lyapunov_exponents()
 4/3
 sage: o.lyapunov_exponents_approx()    # abs tol 0.05
-[0.33441823619678734]
+[1.00000000000000, 0.333333333333333]
 sage: o.veech_group()
 Arithmetic subgroup with permutations of right cosets
  S2=(2,3)
@@ -74,9 +74,9 @@ sage: for o in q:
 (1,2,3)(4)(5)
 - - - - - - - -
 sage: Q12_reg = QuadraticStratum(12).regular_component()
-sage: Q12_reg.lyapunov_exponents_H_plus(nb_iterations=2**20)   # abs tol 0.05
+sage: Q12_reg.lyapunov_exponents_H_plus()  # abs tol 0.05
 [0.6634, 0.4496, 0.2305, 0.0871]
-sage: Q12_reg.lyapunov_exponents_H_minus(nb_iterations=2**20)  # abs tol 0.05
+sage: Q12_reg.lyapunov_exponents_H_minus()  # abs tol 0.05
 [1.0000, 0.3087, 0.1192]
 ```
 
@@ -180,7 +180,7 @@ case.
 ## Authors
 
 See [AUTHORS](./AUTHORS) for a list of authors or visit [our zenodo
-page](https://zenodo.org/badge/latestdoi/347440823).
+page](https://doi.org/10.5281/zenodo.13356803).
 
 ## License
 
@@ -192,7 +192,7 @@ option) any later version. See https://www.gnu.org/licenses/.
 ## How to cite this project
 
 If you have used this project to prepare a publication please cite us as
-described [on our zenodo page](https://zenodo.org/badge/latestdoi/347440823).
+described [on our zenodo page](https://doi.org/10.5281/zenodo.13356803).
 
 ## Versions
 

@@ -46,3 +46,25 @@ some computations might fail in this setup::
 To uninstall surface-dynamics again later::
 
         pip uninstall --user surface-dynamics
+
+.. _installation-lapack:
+
+Build with a system LAPACK
+--------------------------
+
+The orthogonalization of the vectors in the computation of Lyapunov exponents
+calls the LAPACK routines ``dgelqf`` and ``dorglq``. By default they are the
+routines of SciPy, so that the extension links to no LAPACK library. When
+building from source, the environment variable ``SURFACE_DYNAMICS_LAPACK``
+changes this:
+
+* unset, empty or ``scipy``: the routines of SciPy (the default);
+* ``system``: link ``-llapack``;
+* any other value: the name of a pkg-config package, whose ``--cflags`` and
+  ``--libs`` are used; the build stops if pkg-config does not find it.
+
+For example::
+
+        SURFACE_DYNAMICS_LAPACK=system pip install --no-build-isolation .
+
+SciPy is still required in every case.
